@@ -1,19 +1,23 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import ApiProgress from "./ApiProgress";
 import ExcelTable from "./ExcelTable";
-import { fetchAggregate, fetchAllTrips, startPrefetch } from "../api/swp";
-import type { SwpAggregate, SwpPrefetchStatus, SwpTripsResponse, TripEdits } from "../api/swp";
+import { arriveTripInSwp, fetchAggregate, fetchAllTrips, fetchWritebackEnabled, startPrefetch } from "../api/swp";
+import type { SwpAggregate, SwpPrefetchStatus, SwpTrip, SwpTripsResponse, TripEdits } from "../api/swp";
 import {
   ARRIVED,
   IN_TRANSIT,
   SENSOR_OPTIONS,
   formatDateTime,
+  fromUtcInput,
   kpisOf,
   matchingTrips,
   parseTripIds,
   selectedTrips,
   tripsInView,
   unknownTripIds,
+  utcInputValue,
+  utcLabel,
+  utcMs,
 } from "../utils/swpTrips";
 import type { SwpConfigState } from "../utils/swpTrips";
 import { Spinner } from "./ThinkingLoader";
@@ -21,7 +25,6 @@ import { IconDownload, IconSnowflake } from "./icons";
 import "../pages/UploadPage.css";
 import "../pages/TripsPage.css";
 
-const MAX_LISTED_TRIPS = 300;
 const AGGREGATE = "Aggregate";
 type View = typeof IN_TRANSIT | typeof ARRIVED | typeof AGGREGATE;
 
@@ -34,6 +37,20 @@ interface SwpConfigPanelProps {
   edits: TripEdits;
   onEditsChange: (edits: TripEdits) => void;
   disabled?: boolean;
+}
+
+/** A trip as listed: what SWP returned with the changes made in the app laid over. */
+type ListedTrip = SwpTrip & { edited: boolean };
+
+/** Why this arrival time (ISO, UTC) cannot be used for the trip, or null when it can. */
+function arrivalProblem(trip: SwpTrip, iso: string): string | null {
+  if (!iso) return "Enter a valid arrival date and time.";
+  const arrival = utcMs(iso);
+  if (arrival > Date.now() + 2 * 60_000) return "The arrival cannot be in the future.";
+  if (trip.departure && arrival <= utcMs(trip.departure)) {
+    return `The arrival must be after the departure (${utcLabel(trip.departure)}).`;
+  }
+  return null;
 }
 
 function formatWait(seconds: number): string {
@@ -55,6 +72,21 @@ export default function SwpConfigPanel({ config, onConfigChange, trips, onTripsC
   const [retry, setRetry] = useState(0);
   const [aggregate, setAggregate] = useState<SwpAggregate | null>(null);
   const [aggregateError, setAggregateError] = useState<string | null>(null);
+  // Moving trips from in transit to arrived: the arrival date typed per trip (datetime-local text), whether the server may
+  // write to SWP, the trip being written right now, and the last message.
+  const [writeback, setWriteback] = useState(false);
+  const [arrivalDraft, setArrivalDraft] = useState<Record<string, string>>({});
+  const [swpBusy, setSwpBusy] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [actionNote, setActionNote] = useState<string | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    fetchWritebackEnabled().then((on) => live && setWriteback(on));
+    return () => {
+      live = false;
+    };
+  }, []);
 
   const fetchTrips = useCallback(
     async (refresh: boolean) => {
@@ -167,17 +199,119 @@ export default function SwpConfigPanel({ config, onConfigChange, trips, onTripsC
     const rows = q
       ? inView.filter((t) => [t.trip_id, t.number, t.trailer_id, t.product, t.origin, t.destination, t.carrier].some((v) => (v ?? "").toLowerCase().includes(q)))
       : inView;
-    return rows.slice(0, MAX_LISTED_TRIPS);
+    return rows;
   }, [inView, search]);
 
   const toggleSensor = (name: string) =>
     update({ sensors: config.sensors.includes(name) ? config.sensors.filter((s) => s !== name) : [...config.sensors, name] });
 
-  const markArrived = (tripId: string) => onEditsChange({ ...edits, [tripId]: { ...edits[tripId], status: ARRIVED } });
+  const clearDraft = (tripId: string) =>
+    setArrivalDraft((drafts) => {
+      const next = { ...drafts };
+      delete next[tripId];
+      return next;
+    });
+
+  /** The arrival date in an in-transit row's box (UTC): what the user typed, else the arrival SWP already has for the trip
+   * (pre-filled), else empty. */
+  const shownArrival = (trip: ListedTrip) => arrivalDraft[trip.trip_id] ?? utcInputValue(trip.arrival);
+
+  /** The arrival (ISO UTC) for what the box shows. The box only has minutes, so when it still shows SWP's own date the exact time
+   * from SWP (with its seconds) is used, not the rounded one. */
+  const arrivalToSend = (trip: ListedTrip, text: string) =>
+    trip.arrival && text === utcInputValue(trip.arrival) ? new Date(utcMs(trip.arrival)).toISOString() : fromUtcInput(text);
+
+  /** Mark an in-transit trip arrived in this app only (nothing is sent to SWP), with the arrival date in the box if there is one. */
+  const markArrived = (trip: ListedTrip) => {
+    setActionError(null);
+    setActionNote(null);
+    const text = shownArrival(trip);
+    let arrival: string | undefined;
+    if (text) {
+      arrival = arrivalToSend(trip, text);
+      const problem = arrivalProblem(trip, arrival);
+      if (problem) {
+        setActionError(problem);
+        return;
+      }
+    }
+    onEditsChange({ ...edits, [trip.trip_id]: { ...edits[trip.trip_id], status: ARRIVED, ...(arrival ? { arrival } : {}) } });
+    clearDraft(trip.trip_id);
+  };
+
+  /** Add or change the arrival date of a trip already marked arrived. Emptying the field takes the date off again. */
+  const changeArrival = (trip: ListedTrip, text: string) => {
+    setArrivalDraft((drafts) => ({ ...drafts, [trip.trip_id]: text }));
+    setActionNote(null);
+    if (!text) {
+      const rest = { ...edits[trip.trip_id] };
+      delete rest.arrival;
+      onEditsChange({ ...edits, [trip.trip_id]: rest });
+      setActionError(null);
+      return;
+    }
+    const iso = fromUtcInput(text);
+    const problem = arrivalProblem(trip, iso);
+    setActionError(problem);
+    if (!problem) onEditsChange({ ...edits, [trip.trip_id]: { ...edits[trip.trip_id], arrival: iso } });
+  };
+
+  /** Move an in-transit trip to Arrived in SWP itself: the arrival date in the box (the pre-filled one from SWP, or what the user
+   * typed; none = the server uses the arrival SWP has, else now) is written to the trip and the status is read back. The app then
+   * shows the trip as arrived. */
+  const updateInSwp = async (trip: ListedTrip) => {
+    setActionError(null);
+    setActionNote(null);
+    const text = shownArrival(trip);
+    const arrival = text ? arrivalToSend(trip, text) : null;
+    if (text) {
+      const problem = arrivalProblem(trip, arrival ?? "");
+      if (problem) {
+        setActionError(problem);
+        return;
+      }
+    }
+    const name = trip.number ?? trip.trip_id;
+    const when = arrival ? `with arrival ${utcLabel(arrival)}` : "using the arrival time SWP already has (or now, if it has none)";
+    if (
+      !window.confirm(
+        `Move trip ${name} to Arrived in SWP, ${when}?\n\nThis changes the real trip in SWP. SWP has no call that takes an arrival time away again, so it cannot be undone from this app.`
+      )
+    ) {
+      return;
+    }
+    setSwpBusy(trip.trip_id);
+    try {
+      const result = await arriveTripInSwp(config.programId, trip.trip_id, arrival);
+      if (!result.ok) {
+        setActionError(result.error ?? "SWP refused the change.");
+        return;
+      }
+      if (!result.confirmed) {
+        setActionError(
+          `SWP accepted the calls, but still reports trip ${name} as ${result.status_after ?? "unknown"}. Check the trip in SWP; it was not marked arrived here.`
+        );
+        return;
+      }
+      onEditsChange({ ...edits, [trip.trip_id]: { ...edits[trip.trip_id], status: ARRIVED, arrival: result.arrival_utc } });
+      clearDraft(trip.trip_id);
+      setActionNote(
+        `Trip ${name} is Arrived in SWP (arrival ${utcLabel(result.arrival_utc)}), confirmed by reading it back. Use Refresh from SWP to reload the list.`
+      );
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Could not update the trip in SWP.");
+    } finally {
+      setSwpBusy(null);
+    }
+  };
+
   const undo = (tripId: string) => {
     const next = { ...edits };
     delete next[tripId];
     onEditsChange(next);
+    clearDraft(tripId);
+    setActionError(null);
+    setActionNote(null);
   };
 
   const tile = (label: string, value: string) => (
@@ -195,7 +329,10 @@ export default function SwpConfigPanel({ config, onConfigChange, trips, onTripsC
         </span>
         <div>
           <h2 className="swp-card__title">SWP API</h2>
-          <p className="swp-card__sub">Pull a program's trips straight from SensiWatch. Nothing is written back.</p>
+          <p className="swp-card__sub">
+            Pull a program's trips straight from SensiWatch.{" "}
+            {writeback ? "Nothing is written back unless you use Update in SWP on an in-transit trip." : "Nothing is written back."}
+          </p>
         </div>
       </div>
 
@@ -222,13 +359,13 @@ export default function SwpConfigPanel({ config, onConfigChange, trips, onTripsC
 
         <div className="swp-field">
           <span className="swp-field__label">
-            <span className="swp-step">2</span> Departure date (UTC) <span className="swp-optional">Optional</span>
+            <span className="swp-step">2</span> Arrival date (UTC)<span className="swp-optional">Optional</span>
           </span>
           <span className="swp-dates">
             <input
               className="swp-field__input"
               type="date"
-              aria-label="Departure from"
+              aria-label="Arrival from"
               value={config.dateFrom}
               max={config.dateTo || undefined}
               onChange={(e) => update({ dateFrom: e.target.value })}
@@ -240,7 +377,7 @@ export default function SwpConfigPanel({ config, onConfigChange, trips, onTripsC
             <input
               className="swp-field__input"
               type="date"
-              aria-label="Departure to"
+              aria-label="Arrival to"
               value={config.dateTo}
               min={config.dateFrom || undefined}
               onChange={(e) => update({ dateTo: e.target.value })}
@@ -350,10 +487,14 @@ export default function SwpConfigPanel({ config, onConfigChange, trips, onTripsC
             />
             <span className="swp-field__hint">
               {view === IN_TRANSIT
-                ? "Trips still on their way are not analysed. Mark one arrived to include it (changes this app only, not SWP)."
-                : "These are the trips that go on to the audit."}
+                ? `Trips still on their way are not analysed. Mark one arrived to include it, optionally with its arrival date (changes this app only${
+                    writeback ? "; Update in SWP also moves the trip to Arrived in SWP" : ", not SWP"
+                  }).`
+                : "These are the trips that go on to the audit. A trip you marked arrived has an arrival date you can add or change."}
             </span>
           </div>
+          {actionError && <div className="upload-page__error">{actionError}</div>}
+          {actionNote && <p className="swp-card__note">{actionNote}</p>}
           <div className="trips-table-wrap swp-trips-list">
             <table className="trips-table">
               <thead>
@@ -365,7 +506,7 @@ export default function SwpConfigPanel({ config, onConfigChange, trips, onTripsC
                   <th>Arrival</th>
                   <th>Mean °C</th>
                   <th>Segment days</th>
-                  <th aria-label="Actions" />
+                  <th aria-label="Actions">{view === IN_TRANSIT ? "Arrival date (UTC, optional)" : null}</th>
                 </tr>
               </thead>
               <tbody>
@@ -385,14 +526,50 @@ export default function SwpConfigPanel({ config, onConfigChange, trips, onTripsC
                     <td>{t.product ?? "–"}</td>
                     <td>{t.origin || t.destination ? `${t.origin ?? "?"} → ${t.destination ?? "?"}` : "–"}</td>
                     <td>{formatDateTime(t.departure)}</td>
-                    <td>{formatDateTime(t.arrival)}</td>
+                    <td>
+                      {view === ARRIVED && edits[t.trip_id]?.status === ARRIVED ? (
+                        <>
+                          <input
+                            type="datetime-local"
+                            className="swp-arrival-input"
+                            aria-label={`Arrival date for trip ${t.number ?? t.trip_id}`}
+                            value={arrivalDraft[t.trip_id] ?? utcInputValue(t.arrival)}
+                            onChange={(e) => changeArrival(t, e.target.value)}
+                            disabled={disabled}
+                          />
+                          {!t.arrival && <span className="trips-edited"> add arrival date</span>}
+                        </>
+                      ) : (
+                        formatDateTime(t.arrival)
+                      )}
+                    </td>
                     <td>{show(t.mean_temp)}</td>
                     <td>{show(t.segment_days)}</td>
-                    <td className="trips-table__actions">
+                    <td className={`trips-table__actions${view === IN_TRANSIT ? " trips-table__actions--arrive" : ""}`}>
                       {view === IN_TRANSIT ? (
-                        <button type="button" className="btn btn--secondary btn--small" onClick={() => markArrived(t.trip_id)} disabled={disabled}>
-                          Mark arrived
-                        </button>
+                        <>
+                          <input
+                            type="datetime-local"
+                            className="swp-arrival-input"
+                            aria-label={`Arrival date for trip ${t.number ?? t.trip_id} (optional)`}
+                            value={shownArrival(t)}
+                            title={t.arrival && arrivalDraft[t.trip_id] === undefined ? "The arrival SWP already has for this trip. Change it, or leave it." : undefined}
+                            max={new Date().toISOString().slice(0, 16)}
+                            onChange={(e) => {
+                              setArrivalDraft((drafts) => ({ ...drafts, [t.trip_id]: e.target.value }));
+                              setActionError(null);
+                            }}
+                            disabled={disabled || swpBusy !== null}
+                          />
+                          <button type="button" className="btn btn--secondary btn--small" onClick={() => markArrived(t)} disabled={disabled || swpBusy !== null}>
+                            Mark arrived
+                          </button>
+                          {writeback && (
+                            <button type="button" className="btn btn--primary btn--small" onClick={() => void updateInSwp(t)} disabled={disabled || swpBusy !== null}>
+                              {swpBusy === t.trip_id ? "Updating…" : "Update in SWP"}
+                            </button>
+                          )}
+                        </>
                       ) : (
                         t.edited && (
                           <button type="button" className="swp-link" onClick={() => undo(t.trip_id)} disabled={disabled}>
@@ -406,7 +583,6 @@ export default function SwpConfigPanel({ config, onConfigChange, trips, onTripsC
               </tbody>
             </table>
           </div>
-          {inView.length > listed.length && !search && <p className="swp-card__note">Showing the first {MAX_LISTED_TRIPS}; search or set dates to narrow the list.</p>}
           </>
           )}
 

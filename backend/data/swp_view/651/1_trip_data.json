@@ -1,0 +1,3486 @@
+{
+  "enabled": true,
+  "programId": 651,
+  "tripStatus": 3,
+  "tripStatusGuid": "6b611752-bdc9-4ecf-8f3b-ee2d55f4ba30",
+  "createDate": "2026-11-10T09:18:03.23",
+  "lastUpdatedDate": "2026-11-12T10:25:40.55",
+  "acknowledged": false,
+  "alarmed": false,
+  "acknowledgedLocation": null,
+  "alarmedLocation": "48.039157, 12.571424",
+  "tripOrigin": {
+    "driverName": null,
+    "driverCell": null,
+    "internalTripID": null,
+    "plannedDepartureTime": null,
+    "actualDepartureTime": "2026-11-10T09:34:19",
+    "administerMedicineTime": null,
+    "carrier": {
+      "id": 8723,
+      "name": "GEA",
+      "enabled": true,
+      "carrierTypeId": 1
+    },
+    "managingCarrier": null,
+    "locations": {
+      "locationID": 41190,
+      "locationName": "Agrimessina",
+      "locationAddress": ",,,,, IT",
+      "latitude": 41.00279,
+      "longitude": 17.03016,
+      "plannedArrivalTime": null,
+      "plannedDepartureTime": null,
+      "actualArrivalTime": null,
+      "actualDepartureTime": "2026-11-10T09:34:19",
+      "courierEstimatedDeliveryTime": null,
+      "ianaId": "Europe/Rome",
+      "timezoneAbbreviation": "CET",
+      "locationSegmentName": null
+    }
+  },
+  "waypoints": null,
+  "destinations": [
+    {
+      "poNumber": null,
+      "orderNumber": null,
+      "destinationType": "aa7dd78f-33b9-4937-9da8-d05cb1133b94",
+      "modeOfTransportationGuid": null,
+      "modeOfTransportation": "",
+      "containerNumber": null,
+      "masterBillofLading": null,
+      "bookingNumber": null,
+      "products": [],
+      "locationID": 41310,
+      "locationName": "GHB Sudbayern - Trostberg",
+      "locationAddress": ",,,,, DE",
+      "latitude": 48.03511,
+      "longitude": 12.56973,
+      "plannedArrivalTime": null,
+      "plannedDepartureTime": null,
+      "actualArrivalTime": "2026-11-12T10:19:19",
+      "actualDepartureTime": null,
+      "courierEstimatedDeliveryTime": null,
+      "ianaId": "Europe/Berlin",
+      "timezoneAbbreviation": "CET",
+      "locationSegmentName": null
+    }
+  ],
+  "containers": [
+    {
+      "containerID": -1,
+      "containerName": "",
+      "zones": [
+        {
+          "zoneId": -1,
+          "zoneName": "",
+          "zoneType": "",
+          "monitors": [
+            {
+              "monitorID": 9008407,
+              "serialNumber": "QGH1W06P40",
+              "model": "TempTale GEO Eagle",
+              "monitorName": null,
+              "isMonitorAlreadyAssignedToTrip": false,
+              "tripIds": null,
+              "shelfLifeExpiration": null,
+              "locationId": 0,
+              "positionId": null
+            }
+          ],
+          "zoneProducts": []
+        }
+      ]
+    }
+  ],
+  "isProgramEligibleForExtendedStops": false,
+  "isProgramEligibleForSPT": false,
+  "tripTemplateId": 961,
+  "lastStatusChangeDate": "2026-11-12T10:19:19+00:00",
+  "tripActualArrivalTime": "2026-11-12T10:19:19+00:00",
+  "notes": null,
+  "trailerID": null,
+  "courierId": null,
+  "carrierId": 8723,
+  "managingCarrierId": null,
+  "atSupplierThresholdTimeInMinutes": null,
+  "preDepartureTimeInMinutes": 0,
+  "postArrivalTimeInMinutes": 0,
+  "tripID": "801e71c1-343e-4eca-9ab6-952d57433ca7",
+  "id": 4922534,
+  "canEdit": true,
+  "canView": true,
+  "tripRecentData": {
+    "longitude": 12.571424,
+    "latitude": 48.039157,
+    "address": "Söldenhofstraße 6, 83308 Trostberg an der Alz, Germany",
+    "time": "2026-11-12T10:19:19Z",
+    "temperature": 44.3,
+    "light": 0.0,
+    "humidity": null,
+    "cO2": null,
+    "fixType": "Cell",
+    "temperatureProbe": null
+  },
+  "tripExcursions": null,
+  "tripRoute": {
+    "tripId": "801e71c1-343e-4eca-9ab6-952d57433ca7",
+    "tripCoordinates": [
+      {
+        "monitorLocationDataId": 5411735800,
+        "lat": 41.247887,
+        "long": 16.36322,
+        "createdOn": "2026-11-10T09:34:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5411776234,
+        "lat": 41.228396,
+        "long": 16.065902,
+        "createdOn": "2026-11-10T09:49:41Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5411814212,
+        "lat": 41.3179171621622,
+        "long": 15.8724547837838,
+        "createdOn": "2026-11-10T10:04:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5411855451,
+        "lat": 41.4404004950495,
+        "long": 15.6250862277228,
+        "createdOn": "2026-11-10T10:19:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5411893626,
+        "lat": 41.5687291666667,
+        "long": 15.5041122,
+        "createdOn": "2026-11-10T10:34:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5411934900,
+        "lat": 41.7732052365591,
+        "long": 15.3841801397849,
+        "createdOn": "2026-11-10T10:49:54Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5411975126,
+        "lat": 41.905997,
+        "long": 15.227531,
+        "createdOn": "2026-11-10T11:04:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5412014370,
+        "lat": 41.9763419772727,
+        "long": 15.0064293181818,
+        "createdOn": "2026-11-10T11:19:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5412053341,
+        "lat": 42.056968,
+        "long": 14.763466,
+        "createdOn": "2026-11-10T11:34:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5412100043,
+        "lat": 42.111487,
+        "long": 14.682661,
+        "createdOn": "2026-11-10T11:49:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5412133388,
+        "lat": 42.256208,
+        "long": 14.442188,
+        "createdOn": "2026-11-10T12:04:22Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5412173560,
+        "lat": 42.3678136666667,
+        "long": 14.3250006666667,
+        "createdOn": "2026-11-10T12:19:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5412215065,
+        "lat": 42.387456,
+        "long": 14.150407,
+        "createdOn": "2026-11-10T12:34:22Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5412253530,
+        "lat": 42.534166,
+        "long": 14.109541,
+        "createdOn": "2026-11-10T12:49:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5412332895,
+        "lat": 42.519958,
+        "long": 14.138164,
+        "createdOn": "2026-11-10T13:19:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5412373620,
+        "lat": 42.614719,
+        "long": 14.019467,
+        "createdOn": "2026-11-10T13:34:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5412412097,
+        "lat": 42.7845787692308,
+        "long": 13.9319729230769,
+        "createdOn": "2026-11-10T13:49:26Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5412451436,
+        "lat": 42.950717,
+        "long": 13.861424,
+        "createdOn": "2026-11-10T14:04:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5412492461,
+        "lat": 43.077332,
+        "long": 13.843212,
+        "createdOn": "2026-11-10T14:19:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5412530766,
+        "lat": 43.24416,
+        "long": 13.733894,
+        "createdOn": "2026-11-10T14:34:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5412570418,
+        "lat": 43.425352,
+        "long": 13.647032,
+        "createdOn": "2026-11-10T14:49:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5412609229,
+        "lat": 43.5721768823529,
+        "long": 13.4618045882353,
+        "createdOn": "2026-11-10T15:04:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5412688076,
+        "lat": 43.7717099,
+        "long": 13.1189994,
+        "createdOn": "2026-11-10T15:34:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5412729182,
+        "lat": 43.896677392638,
+        "long": 12.8710744171779,
+        "createdOn": "2026-11-10T15:49:54Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5412766687,
+        "lat": 43.970229,
+        "long": 12.645456,
+        "createdOn": "2026-11-10T16:04:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5412806147,
+        "lat": 44.08854,
+        "long": 12.463829,
+        "createdOn": "2026-11-10T16:19:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5412845875,
+        "lat": 44.1900923214286,
+        "long": 12.2307069285714,
+        "createdOn": "2026-11-10T16:34:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5412886990,
+        "lat": 44.2873623043478,
+        "long": 11.9882221304348,
+        "createdOn": "2026-11-10T16:49:51Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5412925292,
+        "lat": 44.370217,
+        "long": 11.765917,
+        "createdOn": "2026-11-10T17:04:34Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5413799998,
+        "lat": 44.4232836,
+        "long": 11.6049026,
+        "createdOn": "2026-11-10T22:34:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5413879119,
+        "lat": 44.4275999074074,
+        "long": 11.600463,
+        "createdOn": "2026-11-10T23:04:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5414077926,
+        "lat": 44.4278109818182,
+        "long": 11.6003271090909,
+        "createdOn": "2026-11-11T00:19:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5414117142,
+        "lat": 44.42341875,
+        "long": 11.60503615625,
+        "createdOn": "2026-11-11T00:34:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5414295583,
+        "lat": 44.4233838181818,
+        "long": 11.6050016363636,
+        "createdOn": "2026-11-11T01:49:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5414580961,
+        "lat": 44.4234430746269,
+        "long": 11.6050601940299,
+        "createdOn": "2026-11-11T03:34:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5414700591,
+        "lat": 44.422266,
+        "long": 11.603897,
+        "createdOn": "2026-11-11T04:19:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5414740425,
+        "lat": 44.439209,
+        "long": 11.592989,
+        "createdOn": "2026-11-11T04:34:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5414780365,
+        "lat": 44.69405,
+        "long": 11.48502,
+        "createdOn": "2026-11-11T04:49:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5414820379,
+        "lat": 44.5291813103448,
+        "long": 11.1346345689655,
+        "createdOn": "2026-11-11T05:04:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5414859999,
+        "lat": 44.630497,
+        "long": 10.877516,
+        "createdOn": "2026-11-11T05:19:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5414901800,
+        "lat": 44.79329276,
+        "long": 10.86006848,
+        "createdOn": "2026-11-11T05:34:26Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5414940186,
+        "lat": 44.98735675,
+        "long": 10.8536285,
+        "createdOn": "2026-11-11T05:49:26Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5414979235,
+        "lat": 45.1986045490196,
+        "long": 10.8564098431373,
+        "createdOn": "2026-11-11T06:04:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5415019153,
+        "lat": 45.3460473913043,
+        "long": 10.8929015217391,
+        "createdOn": "2026-11-11T06:19:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5415059026,
+        "lat": 45.475425,
+        "long": 10.811449,
+        "createdOn": "2026-11-11T06:34:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5415098677,
+        "lat": 45.623221,
+        "long": 10.863867,
+        "createdOn": "2026-11-11T06:49:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5415139841,
+        "lat": 45.7706875365854,
+        "long": 11.0046496829268,
+        "createdOn": "2026-11-11T07:04:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5415179140,
+        "lat": 45.918262,
+        "long": 11.060028,
+        "createdOn": "2026-11-11T07:19:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5415219621,
+        "lat": 46.0859561946903,
+        "long": 11.1045537256637,
+        "createdOn": "2026-11-11T07:34:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5415258684,
+        "lat": 46.241476,
+        "long": 11.193768,
+        "createdOn": "2026-11-11T07:49:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5415298513,
+        "lat": 46.416372,
+        "long": 11.308501,
+        "createdOn": "2026-11-11T08:04:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5415339609,
+        "lat": 46.5101502894737,
+        "long": 11.4487743289474,
+        "createdOn": "2026-11-11T08:19:48Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5415379516,
+        "lat": 46.592628875,
+        "long": 11.5331168125,
+        "createdOn": "2026-11-11T08:34:34Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5415418344,
+        "lat": 46.5928124347826,
+        "long": 11.5332437826087,
+        "createdOn": "2026-11-11T08:49:34Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5415457284,
+        "lat": 46.581652,
+        "long": 11.525524,
+        "createdOn": "2026-11-11T09:04:22Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5415497766,
+        "lat": 46.5974092954545,
+        "long": 11.5359397272727,
+        "createdOn": "2026-11-11T09:19:36Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5415539063,
+        "lat": 46.68321375,
+        "long": 11.6223489833333,
+        "createdOn": "2026-11-11T09:34:49Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5415578489,
+        "lat": 46.7358235294118,
+        "long": 11.6349439647059,
+        "createdOn": "2026-11-11T09:49:51Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5415616350,
+        "lat": 46.7893495,
+        "long": 11.60161828,
+        "createdOn": "2026-11-11T10:04:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5415658124,
+        "lat": 46.8940917029703,
+        "long": 11.4419930990099,
+        "createdOn": "2026-11-11T10:19:51Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5415737353,
+        "lat": 47.1238008640777,
+        "long": 11.4512342912621,
+        "createdOn": "2026-11-11T10:50:08Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5415779482,
+        "lat": 47.1992453150685,
+        "long": 11.402098739726,
+        "createdOn": "2026-11-11T11:04:30Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5415825144,
+        "lat": 47.2801361521739,
+        "long": 11.5175648913043,
+        "createdOn": "2026-11-11T11:19:36Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5415865674,
+        "lat": 47.3567822236025,
+        "long": 11.708103826087,
+        "createdOn": "2026-11-11T11:34:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5415910087,
+        "lat": 47.453574,
+        "long": 11.914988,
+        "createdOn": "2026-11-11T11:49:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5415955597,
+        "lat": 47.5227384631579,
+        "long": 12.0816281368421,
+        "createdOn": "2026-11-11T12:04:22Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5415996764,
+        "lat": 47.553809,
+        "long": 12.167098,
+        "createdOn": "2026-11-11T12:19:28Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5416136757,
+        "lat": 47.568962,
+        "long": 12.157851,
+        "createdOn": "2026-11-11T13:19:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5416177415,
+        "lat": 47.5691230526316,
+        "long": 12.1565441052632,
+        "createdOn": "2026-11-11T13:34:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5416220809,
+        "lat": 47.6831567846154,
+        "long": 12.1692696769231,
+        "createdOn": "2026-11-11T13:49:51Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5416260960,
+        "lat": 47.817869,
+        "long": 12.026223,
+        "createdOn": "2026-11-11T14:04:53Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5416299634,
+        "lat": 47.856955,
+        "long": 11.852623,
+        "createdOn": "2026-11-11T14:19:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5416339011,
+        "lat": 47.991782,
+        "long": 11.678962,
+        "createdOn": "2026-11-11T14:34:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5416379787,
+        "lat": 48.1559143880597,
+        "long": 11.750415119403,
+        "createdOn": "2026-11-11T14:49:32Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5416419457,
+        "lat": 48.236115,
+        "long": 11.636619,
+        "createdOn": "2026-11-11T15:04:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5416620245,
+        "lat": 48.2535940769231,
+        "long": 11.6191963846154,
+        "createdOn": "2026-11-11T16:19:24Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5416964302,
+        "lat": 48.2618270625,
+        "long": 11.6293110625,
+        "createdOn": "2026-11-11T18:19:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5417392864,
+        "lat": 48.262281,
+        "long": 11.629970119403,
+        "createdOn": "2026-11-11T20:49:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5417566172,
+        "lat": 48.2596503703704,
+        "long": 11.6294416790123,
+        "createdOn": "2026-11-11T22:19:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5418233927,
+        "lat": 48.271965,
+        "long": 11.64403,
+        "createdOn": "2026-11-12T02:34:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5418270475,
+        "lat": 48.2628148615385,
+        "long": 11.6307452153846,
+        "createdOn": "2026-11-12T02:49:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5418309627,
+        "lat": 48.2630921384615,
+        "long": 11.6311477846154,
+        "createdOn": "2026-11-12T03:04:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5418518205,
+        "lat": 48.253419,
+        "long": 11.62047,
+        "createdOn": "2026-11-12T04:19:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5418548554,
+        "lat": 48.253942,
+        "long": 11.617863,
+        "createdOn": "2026-11-12T04:34:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5418588763,
+        "lat": 48.253341,
+        "long": 11.620639,
+        "createdOn": "2026-11-12T04:49:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5419027966,
+        "lat": 48.254952,
+        "long": 11.617136,
+        "createdOn": "2026-11-12T07:34:22Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5419068356,
+        "lat": 48.190669,
+        "long": 11.703061,
+        "createdOn": "2026-11-12T07:49:24Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5419108289,
+        "lat": 48.085988,
+        "long": 11.816873,
+        "createdOn": "2026-11-12T08:04:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5419148098,
+        "lat": 48.047364,
+        "long": 11.974601,
+        "createdOn": "2026-11-12T08:19:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5419228808,
+        "lat": 48.072127,
+        "long": 12.150432,
+        "createdOn": "2026-11-12T08:34:40Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5419228800,
+        "lat": 48.061529,
+        "long": 12.269994,
+        "createdOn": "2026-11-12T08:49:30Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5419270439,
+        "lat": 48.0050356153846,
+        "long": 12.4174274615385,
+        "createdOn": "2026-11-12T09:04:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      },
+      {
+        "monitorLocationDataId": 5419466594,
+        "lat": 48.039157,
+        "long": 12.571424,
+        "createdOn": "2026-11-12T10:19:19Z",
+        "extendedStopDetected": true,
+        "hasExcursion": false,
+        "excursionCount": 0,
+        "serialNumber": "QGH1W06P40"
+      }
+    ],
+    "isDataPointLimitExceed": false
+  },
+  "sensorData": [
+    {
+      "name": null,
+      "serialNumber": "QGH1W06P40",
+      "temperatureData": [
+        {
+          "dateTime": "2026-11-10T09:49:00Z",
+          "value": 48.2,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T10:04:00Z",
+          "value": 48.5,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T10:19:00Z",
+          "value": 48.5,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T10:34:00Z",
+          "value": 48.7,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T10:49:00Z",
+          "value": 48.8,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T11:04:00Z",
+          "value": 49.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T11:19:00Z",
+          "value": 48.2,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T11:34:00Z",
+          "value": 46.3,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T11:49:00Z",
+          "value": 47.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T12:04:00Z",
+          "value": 47.4,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T12:19:00Z",
+          "value": 47.9,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T12:34:00Z",
+          "value": 48.2,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T12:49:00Z",
+          "value": 46.2,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T13:04:00Z",
+          "value": 46.1,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T13:19:00Z",
+          "value": 46.7,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T13:34:00Z",
+          "value": 47.3,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T13:49:00Z",
+          "value": 45.5,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T14:04:00Z",
+          "value": 46.3,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T14:19:00Z",
+          "value": 46.4,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T14:34:00Z",
+          "value": 46.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T14:49:00Z",
+          "value": 46.6,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T15:04:00Z",
+          "value": 45.3,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T15:19:00Z",
+          "value": 45.8,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T15:34:00Z",
+          "value": 46.5,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T15:49:00Z",
+          "value": 44.9,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T16:04:00Z",
+          "value": 45.8,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T16:19:00Z",
+          "value": 45.7,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T16:34:00Z",
+          "value": 44.9,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T16:49:00Z",
+          "value": 45.6,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T17:04:00Z",
+          "value": 44.8,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T17:19:00Z",
+          "value": 45.3,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T17:34:00Z",
+          "value": 45.7,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T17:49:00Z",
+          "value": 46.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T18:04:00Z",
+          "value": 46.1,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T18:19:00Z",
+          "value": 46.3,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T18:34:00Z",
+          "value": 46.4,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T18:49:00Z",
+          "value": 46.5,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T19:04:00Z",
+          "value": 46.6,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T19:19:00Z",
+          "value": 44.7,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T19:34:00Z",
+          "value": 44.7,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T19:49:00Z",
+          "value": 45.2,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T20:04:00Z",
+          "value": 44.5,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T20:19:00Z",
+          "value": 44.6,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T20:34:00Z",
+          "value": 45.1,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T20:49:00Z",
+          "value": 45.4,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T21:04:00Z",
+          "value": 45.6,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T21:19:00Z",
+          "value": 45.7,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T21:34:00Z",
+          "value": 45.7,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T21:49:00Z",
+          "value": 44.9,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T22:04:00Z",
+          "value": 45.3,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T22:19:00Z",
+          "value": 45.5,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T22:34:00Z",
+          "value": 45.6,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T22:49:00Z",
+          "value": 45.8,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T23:04:00Z",
+          "value": 44.8,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T23:19:00Z",
+          "value": 44.9,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T23:34:00Z",
+          "value": 45.3,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T23:49:00Z",
+          "value": 45.5,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T00:04:00Z",
+          "value": 45.6,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T00:19:00Z",
+          "value": 45.7,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T00:34:00Z",
+          "value": 44.7,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T00:49:00Z",
+          "value": 44.8,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T01:04:00Z",
+          "value": 45.1,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T01:19:00Z",
+          "value": 45.3,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T01:34:00Z",
+          "value": 45.4,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T01:49:00Z",
+          "value": 45.5,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T02:04:00Z",
+          "value": 45.6,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T02:19:00Z",
+          "value": 44.5,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T02:34:00Z",
+          "value": 44.8,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T02:49:00Z",
+          "value": 45.1,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T03:04:00Z",
+          "value": 45.2,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T03:19:00Z",
+          "value": 45.4,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T03:34:00Z",
+          "value": 45.4,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T03:49:00Z",
+          "value": 44.5,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T04:04:00Z",
+          "value": 44.7,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T04:19:00Z",
+          "value": 44.9,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T04:34:00Z",
+          "value": 45.1,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T04:49:00Z",
+          "value": 45.3,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T05:04:00Z",
+          "value": 45.1,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T05:19:00Z",
+          "value": 44.5,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T05:34:00Z",
+          "value": 44.8,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T05:49:00Z",
+          "value": 45.2,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T06:04:00Z",
+          "value": 45.4,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T06:19:00Z",
+          "value": 45.5,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T06:34:00Z",
+          "value": 45.5,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T06:49:00Z",
+          "value": 44.3,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T07:04:00Z",
+          "value": 44.7,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T07:19:00Z",
+          "value": 44.5,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T07:34:00Z",
+          "value": 44.4,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T07:49:00Z",
+          "value": 44.7,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T08:04:00Z",
+          "value": 45.1,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T08:19:00Z",
+          "value": 45.4,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T08:34:00Z",
+          "value": 45.5,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T08:49:00Z",
+          "value": 44.6,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T09:04:00Z",
+          "value": 44.6,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T09:19:00Z",
+          "value": 44.9,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T09:34:00Z",
+          "value": 45.3,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T09:49:00Z",
+          "value": 45.4,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T10:04:00Z",
+          "value": 45.5,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T10:19:00Z",
+          "value": 44.3,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T10:34:00Z",
+          "value": 44.6,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T10:49:00Z",
+          "value": 45.1,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T11:04:00Z",
+          "value": 44.8,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T11:19:00Z",
+          "value": 44.4,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T11:34:00Z",
+          "value": 44.8,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T11:49:00Z",
+          "value": 45.1,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T12:04:00Z",
+          "value": 44.5,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T12:19:00Z",
+          "value": 45.1,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T12:34:00Z",
+          "value": 44.3,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T12:49:00Z",
+          "value": 44.8,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T13:04:00Z",
+          "value": 45.1,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T13:19:00Z",
+          "value": 44.5,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T13:34:00Z",
+          "value": 45.1,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T13:49:00Z",
+          "value": 44.3,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T14:04:00Z",
+          "value": 44.9,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T14:19:00Z",
+          "value": 45.4,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T14:34:00Z",
+          "value": 44.8,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T14:49:00Z",
+          "value": 45.4,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T15:04:00Z",
+          "value": 45.8,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T15:19:00Z",
+          "value": 47.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T15:34:00Z",
+          "value": 47.2,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T15:49:00Z",
+          "value": 46.4,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T16:04:00Z",
+          "value": 46.3,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T16:19:00Z",
+          "value": 46.3,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T16:34:00Z",
+          "value": 46.3,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T16:49:00Z",
+          "value": 46.3,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T17:04:00Z",
+          "value": 46.4,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T17:19:00Z",
+          "value": 46.3,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T17:34:00Z",
+          "value": 46.3,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T17:49:00Z",
+          "value": 46.4,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T18:04:00Z",
+          "value": 46.4,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T18:19:00Z",
+          "value": 46.4,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T18:34:00Z",
+          "value": 46.5,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T18:49:00Z",
+          "value": 46.5,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T19:04:00Z",
+          "value": 46.6,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T19:19:00Z",
+          "value": 46.7,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T19:34:00Z",
+          "value": 46.9,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T19:49:00Z",
+          "value": 46.7,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T20:04:00Z",
+          "value": 46.5,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T20:19:00Z",
+          "value": 46.4,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T20:34:00Z",
+          "value": 46.2,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T20:49:00Z",
+          "value": 46.1,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T21:04:00Z",
+          "value": 46.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T21:19:00Z",
+          "value": 45.8,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T21:34:00Z",
+          "value": 45.7,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T21:49:00Z",
+          "value": 45.7,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T22:04:00Z",
+          "value": 45.7,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T22:19:00Z",
+          "value": 45.6,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T22:34:00Z",
+          "value": 45.7,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T22:49:00Z",
+          "value": 45.7,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T23:04:00Z",
+          "value": 45.8,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T23:19:00Z",
+          "value": 45.8,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T23:34:00Z",
+          "value": 45.8,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T23:49:00Z",
+          "value": 46.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T00:04:00Z",
+          "value": 45.8,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T00:19:00Z",
+          "value": 45.8,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T00:34:00Z",
+          "value": 45.8,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T00:49:00Z",
+          "value": 45.8,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T01:04:00Z",
+          "value": 45.8,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T01:19:00Z",
+          "value": 45.8,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T01:34:00Z",
+          "value": 45.8,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T01:49:00Z",
+          "value": 45.8,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T02:04:00Z",
+          "value": 45.8,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T02:19:00Z",
+          "value": 45.7,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T02:34:00Z",
+          "value": 45.7,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T02:49:00Z",
+          "value": 45.7,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T03:04:00Z",
+          "value": 45.6,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T03:19:00Z",
+          "value": 45.7,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T03:34:00Z",
+          "value": 45.7,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T03:49:00Z",
+          "value": 45.6,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T04:04:00Z",
+          "value": 45.6,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T04:19:00Z",
+          "value": 45.7,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T04:34:00Z",
+          "value": 45.7,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T04:49:00Z",
+          "value": 45.7,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T05:04:00Z",
+          "value": 45.7,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T05:19:00Z",
+          "value": 45.7,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T05:34:00Z",
+          "value": 45.7,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T05:49:00Z",
+          "value": 45.7,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T06:04:00Z",
+          "value": 45.8,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T06:19:00Z",
+          "value": 45.8,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T06:34:00Z",
+          "value": 46.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T06:49:00Z",
+          "value": 46.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T07:04:00Z",
+          "value": 47.5,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T07:19:00Z",
+          "value": 48.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T07:34:00Z",
+          "value": 48.1,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T07:49:00Z",
+          "value": 41.3,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T08:04:00Z",
+          "value": 39.8,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T08:19:00Z",
+          "value": 39.9,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T08:34:00Z",
+          "value": 39.1,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T08:49:00Z",
+          "value": 38.9,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T09:04:00Z",
+          "value": 40.8,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T09:19:00Z",
+          "value": 41.8,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T09:34:00Z",
+          "value": 42.5,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T09:49:00Z",
+          "value": 42.9,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T10:04:00Z",
+          "value": 43.4,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T10:19:00Z",
+          "value": 44.3,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        }
+      ],
+      "simulatedTemperatureData": [],
+      "lightData": [
+        {
+          "dateTime": "2026-11-10T09:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T10:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T10:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T10:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T10:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T11:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T11:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T11:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T11:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T12:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T12:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T12:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T12:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T13:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T13:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T13:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T13:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T14:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T14:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T14:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T14:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T15:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T15:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T15:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T15:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T16:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T16:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T16:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T16:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T17:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T17:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T17:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T17:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T18:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T18:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T18:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T18:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T19:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T19:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T19:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T19:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T20:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T20:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T20:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T20:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T21:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T21:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T21:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T21:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T22:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T22:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T22:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T22:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T23:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T23:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T23:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-10T23:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T00:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T00:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T00:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T00:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T01:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T01:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T01:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T01:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T02:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T02:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T02:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T02:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T03:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T03:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T03:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T03:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T04:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T04:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T04:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T04:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T05:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T05:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T05:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T05:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T06:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T06:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T06:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T06:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T07:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T07:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T07:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T07:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T08:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T08:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T08:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T08:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T09:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T09:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T09:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T09:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T10:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T10:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T10:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T10:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T11:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T11:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T11:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T11:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T12:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T12:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T12:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T12:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T13:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T13:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T13:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T13:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T14:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T14:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T14:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T14:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T15:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T15:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T15:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T15:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T16:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T16:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T16:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T16:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T17:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T17:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T17:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T17:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T18:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T18:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T18:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T18:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T19:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T19:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T19:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T19:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T20:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T20:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T20:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T20:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T21:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T21:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T21:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T21:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T22:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T22:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T22:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T22:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T23:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T23:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T23:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-11T23:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T00:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T00:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T00:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T00:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T01:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T01:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T01:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T01:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T02:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T02:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T02:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T02:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T03:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T03:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T03:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T03:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T04:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T04:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T04:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T04:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T05:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T05:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T05:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T05:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T06:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T06:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T06:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T06:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T07:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T07:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T07:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T07:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T08:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T08:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T08:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T08:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T09:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T09:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T09:34:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T09:49:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T10:04:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        },
+        {
+          "dateTime": "2026-11-12T10:19:00Z",
+          "value": 0.0,
+          "confidence0": 0.0,
+          "confidence1": 0.0
+        }
+      ],
+      "humidityData": [],
+      "co2Data": [],
+      "temperatureProbeData": [],
+      "temperatureHigh": null,
+      "minTemperature": null,
+      "idealTemperature": null,
+      "maxTemperature": null,
+      "minHumidity": null,
+      "idealHumidity": null,
+      "maxHumidity": null,
+      "minLight": null,
+      "idealLight": null,
+      "maxLight": null,
+      "minCO2": null,
+      "idealCO2": null,
+      "maxCO2": null,
+      "minTemperatureProbe": null,
+      "idealTemperatureProbe": null,
+      "maxTemperatureProbe": null,
+      "hasTemperature": true,
+      "hasLight": true,
+      "hasHumidity": false,
+      "hasCO2": false,
+      "hasTemperatureProbe": false
+    }
+  ],
+  "segments": [
+    {
+      "segmentName": "Agrimessina ➜ GHB Sudbayern - Trostberg",
+      "segmentNumber": 1,
+      "segmentType": "InTransit",
+      "startTime": "2026-11-10T09:34:19+00:00",
+      "endTime": "2026-11-12T10:19:19+00:00",
+      "length": "2.00:45:00",
+      "departedLocationId": 41190,
+      "arrivedLocationId": 41310,
+      "isCreatedSegment": false,
+      "departedLocationType": null,
+      "arrivedLocationType": null,
+      "departedLocationSuffix": null,
+      "arrivedLocationSuffix": null,
+      "legLongName": null,
+      "legShortName": null
+    },
+    {
+      "segmentName": "@GHB Sudbayern - Trostberg",
+      "segmentNumber": 2,
+      "segmentType": "Stationary",
+      "startTime": "2026-11-12T10:19:19+00:00",
+      "endTime": "2026-11-12T10:19:19+00:00",
+      "length": "00:00:00",
+      "departedLocationId": 41310,
+      "arrivedLocationId": 41310,
+      "isCreatedSegment": false,
+      "departedLocationType": null,
+      "arrivedLocationType": null,
+      "departedLocationSuffix": null,
+      "arrivedLocationSuffix": null,
+      "legLongName": null,
+      "legShortName": null
+    }
+  ],
+  "excusrions": {
+    "count": 0,
+    "acknowledged": 0,
+    "totalAlarmed": 0,
+    "totalInvalidated": 0,
+    "items": []
+  },
+  "parentSupplierId": null,
+  "tripETA": null,
+  "departureReason": null,
+  "arrivalReason": "Location",
+  "isTemplateMonitorLocationEnabled": false,
+  "oceanShipmentInfo": null
+}

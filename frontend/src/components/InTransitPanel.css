@@ -1,0 +1,177 @@
+.intransit__search {
+  margin: 12px 0 8px;
+  max-width: 420px;
+}
+
+/* Every column of the trip list stays reachable: the table scrolls sideways, the Trip ID stays at the left and the
+   arrival box + button stay at the right. */
+.intransit__wrap {
+  max-height: 480px;
+  overflow: auto;
+  border: 1px solid var(--border, #e2e6f0);
+  border-radius: 10px;
+}
+
+.intransit__table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: max-content;
+  min-width: 100%;
+  font-size: 0.85rem;
+}
+
+.intransit__table th,
+.intransit__table td {
+  padding: 8px 12px;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border, #e2e6f0);
+  background: var(--surface, #fff);
+}
+
+.intransit__table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface-muted, #f4f6fb);
+  font-weight: 600;
+}
+
+.intransit__sticky-left,
+.intransit__sticky-right {
+  position: sticky;
+  z-index: 1;
+}
+
+.intransit__table th.intransit__sticky-left,
+.intransit__table th.intransit__sticky-right {
+  z-index: 3;
+}
+
+.intransit__sticky-left {
+  left: 0;
+  box-shadow: 2px 0 0 var(--border, #e2e6f0);
+}
+
+.intransit__sticky-right {
+  right: 0;
+  box-shadow: -2px 0 0 var(--border, #e2e6f0);
+}
+
+.intransit__id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.intransit__action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.intransit__none {
+  text-align: center;
+  color: var(--text-muted, #6b7280);
+}
+
+.intransit__action--modal {
+  margin: 0 0 12px;
+}
+
+.intransit__label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* Action column: Inspect, arrival box and Move to Arrived are three boxes of the same height, each with its own fixed width,
+   so every row lines up. */
+.intransit__table td.intransit__sticky-right {
+  padding: 10px 14px;
+}
+
+.intransit__action {
+  display: grid;
+  grid-template-columns: 88px;
+  align-items: center;
+  gap: 10px;
+}
+
+.intransit__action .btn,
+.intransit__action .swp-arrival-input {
+  box-sizing: border-box;
+  height: 38px;
+  width: 100%;
+  margin: 0;
+  padding: 0 12px;
+  font-size: 0.8125rem;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.intransit__action .swp-arrival-input {
+  justify-content: flex-start;
+}
+
+.intransit__table th.intransit__sticky-right {
+  padding: 10px 14px;
+}
+
+.intransit__table td {
+  vertical-align: middle;
+}
+
+/* Move to Arrived, inside the trip window: one tidy row, label above the box, box and button the same height. */
+.intransit__arrive {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--surface-muted, #f6f8fc);
+}
+
+.intransit__arrive-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.intransit__arrive .swp-arrival-input,
+.intransit__arrive-btn {
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 14px;
+  font-size: 0.875rem;
+  border-radius: 8px;
+}
+
+.intransit__arrive .swp-arrival-input {
+  width: 230px;
+}
+
+.intransit__arrive-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  margin-left: auto;
+}
+
+.intransit__done {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-success, #1a8f5e) 10%, transparent);
+  font-size: 13px;
+}

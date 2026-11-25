@@ -205,7 +205,7 @@ function AffectedTripsPanel({
               Status: statusLabel(t.status),
               [TRIP_REF]: t,
             }))}
-            frozen={["Serial Number", "Trip ID", "Mean Temp"]}
+            frozen={["Inspect", "Serial Number", "Trip ID"]}
             highlight="Mean Temp"
             emptyText={query ? `No trips match "${query}".` : "No trips match the filters."}
             isRowSelected={(row) => tripKey(row[TRIP_REF] as ProductTemperatureTrip) === selectedKey}

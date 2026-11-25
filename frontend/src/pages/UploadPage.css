@@ -1,4 +1,5 @@
 .upload-page {
+  container: upload-page / inline-size;
   min-height: 100%;
   display: flex;
   flex-direction: column;
@@ -630,4 +631,51 @@ button.swp-picker__row--button:hover:not(:disabled) {
   .upload-page__left {
     gap: 8px;
   }
+}
+
+/* Wide window (1920x1080, even with the chat panel open): the SWP page uses two columns, so the brief, the source
+   choice and the optional profiles sit beside the SWP card and the whole step fits on one screen. */
+@container upload-page (min-width: 1290px) {
+  .upload-page__main:has(> .swp-card) {
+    display: grid;
+    grid-template-columns: minmax(340px, 1fr) minmax(880px, 1.6fr);
+    grid-template-rows: auto auto auto auto 1fr auto;
+    column-gap: 24px;
+    align-items: start;
+    padding-top: 20px;
+    padding-bottom: 24px;
+  }
+  .upload-page__main:has(> .swp-card) > .step-indicator {
+    grid-column: 1 / -1;
+    margin-bottom: 14px;
+  }
+  .upload-page__main:has(> .swp-card) > .cb {
+    grid-column: 1;
+  }
+  .upload-page__main:has(> .swp-card) > .upload-page__intro {
+    grid-column: 1;
+    margin-bottom: 14px;
+  }
+  .upload-page__main:has(> .swp-card) > .swp-card {
+    grid-column: 2;
+    grid-row: 2 / span 4;
+    margin: 0;
+  }
+  .upload-page__main:has(> .swp-card) > .upload-page__subheading {
+    grid-column: 1;
+    margin: 6px 0 8px;
+  }
+  .upload-page__main:has(> .swp-card) > .upload-page__grid {
+    grid-column: 1;
+    grid-template-columns: 1fr;
+    margin-bottom: 0;
+  }
+  .upload-page__main:has(> .swp-card) > .upload-page__actions {
+    grid-column: 1 / -1;
+  }
+}
+
+.source-toggle__option:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }

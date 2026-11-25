@@ -68,6 +68,13 @@ EVENT_CATALOG: dict[str, EventSpec] = {
     "outlier_detected": EventSpec("outlier", 3, "OUTLIER", "Outliers flagged"),
     "outlier_edit": EventSpec("outlier", 3, "OUTLIER", "Corrected {field} of trip {trip_id}"),
     "outlier_review": EventSpec("outlier", 3, "OUTLIER", "Reviewed the {tab} outliers"),
+    # -- SWP (SensiWatch API): trips read from, or changed in, SWP ------------------------------
+    "swp_converted_added": EventSpec("swp", 1, None, "Added {trips} in-transit trips that arrived since the export"),
+    "swp_outlier_details": EventSpec("swp", 3, None, "Fetched SWP details of {fetched} of {outliers} outlier trips"),
+    "swp_times_edited": EventSpec("swp", 3, None, "Edited the times of trip {trip} in this app"),
+    "swp_times_written_back": EventSpec("swp", 3, None, "Wrote the times of trip {trip} to SWP"),
+    "swp_trip_arrived": EventSpec("swp", 1, None, "Moved trip {trip} to Arrived in SWP"),
+    "swp_trip_disabled": EventSpec("swp", 3, None, "Disabled trip {trip} in SWP"),
     # -- step 4: Features --------------------------------------------------------------------
     "feature_suggested": EventSpec("feature", 4, None, "AI suggested {count} features"),
     "feature_draft": EventSpec("feature", 4, None, "Drafted feature {name}"),

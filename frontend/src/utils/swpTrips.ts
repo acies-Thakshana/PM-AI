@@ -1,10 +1,10 @@
 import type { SwpTrip, SwpTripsResponse, TripEdits } from "../api/swp";
 
 /** What the Configure page asks for. Trip IDs typed in `idsText` win over the date filter; with none typed,
- * the newest trips departing in the chosen dates (up to the limit) are used. */
+ * every trip arriving in the chosen dates is used (no limit). */
 export interface SwpConfigState {
   programId: string;
-  /** Departure-date range (YYYY-MM-DD, UTC); either end may be empty. */
+  /** Arrival-date range (YYYY-MM-DD, UTC); either end may be empty. */
   dateFrom: string;
   dateTo: string;
   sensors: string[];
@@ -21,17 +21,17 @@ export const EMPTY_SWP_CONFIG: SwpConfigState = {
   idsText: "",
 };
 
-/** Trips whose departure date is inside the range. With no range every trip matches; with one, trips
- * without a departure date can't be placed in it and are left out. Newest departure first. */
+/** Trips whose arrival date is inside the range. With no range every trip matches; with one, trips
+ * without an arrival date can't be placed in it and are left out. Newest arrival first. */
 export function matchingTrips(data: SwpTripsResponse | null, config: SwpConfigState): SwpTrip[] {
   const trips = data?.trips ?? [];
   const filtered = trips.filter((t) => {
     if (!config.dateFrom && !config.dateTo) return true;
-    const day = t.departure?.slice(0, 10);
+    const day = t.arrival?.slice(0, 10);
     if (!day) return false;
     return (!config.dateFrom || day >= config.dateFrom) && (!config.dateTo || day <= config.dateTo);
   });
-  return [...filtered].sort((a, b) => (b.departure ?? "").localeCompare(a.departure ?? ""));
+  return [...filtered].sort((a, b) => (b.arrival ?? "").localeCompare(a.arrival ?? ""));
 }
 
 /** The trip IDs in a pasted text: split on whitespace, commas and semicolons, de-duplicated, in order. */
@@ -45,7 +45,7 @@ export function unknownTripIds(data: SwpTripsResponse | null, config: SwpConfigS
   return parseTripIds(config.idsText).filter((id) => !known.has(id.toLowerCase()));
 }
 
-/** The trips that will be loaded: the typed IDs (whatever their dates), else every trip departing in the chosen dates;
+/** The trips that will be loaded: the typed IDs (whatever their dates), else every trip arriving in the chosen dates;
  * of those, only the ARRIVED ones (a trip still on its way keeps changing), counting status changes made in the app. */
 export function selectedTrips(data: SwpTripsResponse | null, config: SwpConfigState, edits: TripEdits = {}): SwpTrip[] {
   const ids = parseTripIds(config.idsText);
@@ -63,7 +63,7 @@ export function selectedTrips(data: SwpTripsResponse | null, config: SwpConfigSt
 export const ARRIVED = "Arrived";
 export const IN_TRANSIT = "InTransit";
 
-/** The trips departing in the chosen dates that are in `status`, with the changes made in the app laid over. */
+/** The trips arriving in the chosen dates that are in `status`, with the changes made in the app laid over. */
 export function tripsInView(data: SwpTripsResponse | null, config: SwpConfigState, edits: TripEdits, status: string) {
   return matchingTrips(data, config).map((t) => withEdit(t, edits)).filter((t) => t.status === status);
 }
@@ -122,4 +122,31 @@ export function toInputValue(value: string | null | undefined): string {
 export function fromInputValue(value: string): string {
   const d = new Date(value);
   return Number.isNaN(d.getTime()) ? "" : d.toISOString();
+}
+
+// UTC variants, for times that SWP gives in UTC: a time with no zone ("2026-11-11T19:19:29") IS UTC, and the box shows and edits
+// the UTC clock time, so what is shown is exactly what is sent (nothing is shifted by the browser's time zone).
+
+/** A time from SWP or an edit (ISO; no zone = UTC) as milliseconds since 1970. */
+export function utcMs(value: string): number {
+  return new Date(/(z|[+-]\d\d:?\d\d)$/i.test(value) ? value : `${value}Z`).getTime();
+}
+
+/** A time from SWP or an edit -> the "YYYY-MM-DDTHH:mm" a datetime-local input wants, as the UTC clock time ("" if empty / invalid). */
+export function utcInputValue(value: string | null | undefined): string {
+  if (!value) return "";
+  const ms = utcMs(value);
+  return Number.isNaN(ms) ? "" : new Date(ms).toISOString().slice(0, 16);
+}
+
+/** A datetime-local value read as UTC -> ISO UTC text ("" if it isn't a valid date). */
+export function fromUtcInput(value: string): string {
+  const ms = utcMs(value.length === 16 ? `${value}:00` : value);
+  return Number.isNaN(ms) ? "" : new Date(ms).toISOString();
+}
+
+/** An ISO time as "2026-11-11 19:19 UTC" for messages. */
+export function utcLabel(value: string): string {
+  const text = utcInputValue(value);
+  return text ? `${text.replace("T", " ")} UTC` : value;
 }

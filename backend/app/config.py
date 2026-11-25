@@ -58,22 +58,29 @@ SWP_TRIP_KEY = os.getenv("SWP_TRIP_KEY", "")           # APIM key for the trip e
 # A second subscription key for the same trip API (optional). The limit of 20 calls a minute is counted per key, so
 # with two keys the trip calls run on both at once, twice as fast.
 SWP_TRIP_KEY_2 = os.getenv("SWP_TRIP_KEY_2", "")
+# Write-back: sending a trip's departure / arrival time to SWP changes the real trip. It is OFF unless SWP_WRITEBACK=1.
+# The key must be allowed to write (SWP_MANAGE_KEY, else the trip key is used). SWP_ARRIVAL_VERB is the verb of the
+# portal's "Update Trip Actual Arrival Time" endpoint, which the portal text does not show.
+SWP_WRITEBACK = os.getenv("SWP_WRITEBACK", "0") == "1"
+SWP_MANAGE_KEY = os.getenv("SWP_MANAGE_KEY", "")
+SWP_ARRIVAL_VERB = os.getenv("SWP_ARRIVAL_VERB", "PATCH").upper()
 # The API returns temperatures in Fahrenheit; they are converted to Celsius (SWP_TEMPERATURE_FAHRENHEIT=0 if
 # your program already returns Celsius).
 SWP_TEMPERATURE_FAHRENHEIT = os.getenv("SWP_TEMPERATURE_FAHRENHEIT", "1") != "0"
-# Keep what the API returned on disk (data/swp_cache): the trip list per program until it is refreshed, and the
-# detail of ARRIVED trips for good. SWP_CACHE=0 always asks the API.
-SWP_CACHE = os.getenv("SWP_CACHE", "1") != "0"
+# Disabling a trip (the Inspect window's Delete button) is SWP's "Disables a trip" call:
+#   .../api/trip/external/ExternalTrip/disable/programId/{programId}/tripId/{tripId}   -> 204 No Content, no body.
+# Its verb is PATCH (the portal text does not show it). Set SWP_DISABLE_VERB empty to try POST, PUT, then PATCH instead. The server reads
+# the trip back and only reports success when SWP shows it disabled.
+SWP_DISABLE_VERB = os.getenv("SWP_DISABLE_VERB", "PATCH").strip().upper()
 SWP_USER = os.getenv("SWP_USER", "")
 SWP_PASS = os.getenv("SWP_PASS", "")
 SWP_CLIENT_ID = os.getenv("SWP_CLIENT_ID", "common_client_jwt")
 SWP_CLIENT_SECRET = os.getenv("SWP_CLIENT_SECRET", "secret")
 # The API allows 20 calls a minute per key: calls on one key start at least this many seconds apart.
 SWP_CALL_GAP_SECONDS = float(os.getenv("SWP_CALL_GAP_SECONDS", "3.0"))
-# How long the fetched list of all trips is reused before it is fetched again.
-SWP_TRIPS_CACHE_SECONDS = int(os.getenv("SWP_TRIPS_CACHE_SECONDS", "600"))
-# Most trips one "Load" may put into an audit session (they are read from the store, not fetched).
-SWP_MAX_TRIPS = int(os.getenv("SWP_MAX_TRIPS", "500"))
+# Search pages that may be in flight at once PER KEY when the trip list is fetched. A page takes ~7 s to come back, so one call
+# at a time would use a fraction of the rate limit; the gap above still decides how fast calls START. 1 = one call per key.
+SWP_PAGES_IN_FLIGHT = int(os.getenv("SWP_PAGES_IN_FLIGHT", "4"))
 
 
 # =====================================================================================

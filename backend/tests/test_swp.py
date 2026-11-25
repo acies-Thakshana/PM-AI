@@ -135,11 +135,9 @@ class KeyPoolTest(unittest.TestCase):
 
 class StoreTest(unittest.TestCase):
     def setUp(self):
-        tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(tmp.cleanup)
-        for p in (mock.patch.object(cache, "_DIR", Path(tmp.name)), mock.patch.object(config, "SWP_CACHE", True)):
-            p.start()
-            self.addCleanup(p.stop)
+        for store in (cache._memory, cache._trips):
+            store.clear()
+            self.addCleanup(store.clear)
 
     def test_trip_is_stored_and_read_back(self):
         """TC-SWP-018 | A trip's raw answer is saved | It is read back exactly as saved"""
@@ -151,17 +149,18 @@ class StoreTest(unittest.TestCase):
         """TC-SWP-019 | A trip that was never saved is asked for | The answer is empty"""
         self.assertIsNone(cache.load_trip("651", "nope"))
 
-    def test_corrupt_file_is_a_miss(self):
-        """TC-SWP-020 | A stored file is damaged | It is treated as missing, not as an error"""
+    def test_dropped_trip_is_a_miss(self):
+        """TC-SWP-020 | A stored trip is dropped (it changed in SWP) | The next load asks the API again"""
         cache.save_trip("651", "t1", {"a": 1})
-        cache._path("651", "trips", "t1.json").write_text("{broken", encoding="utf-8")
+        cache.drop_trip("651", "t1")
         self.assertIsNone(cache.load_trip("651", "t1"))
 
-    def test_store_switched_off(self):
-        """TC-SWP-021 | The store is switched off (SWP_CACHE=0) | Nothing is written to disk"""
-        with mock.patch.object(config, "SWP_CACHE", False):
-            cache.save_trip("651", "t9", {"a": 1})
-        self.assertFalse(cache._path("651", "trips", "t9.json").exists())
+    def test_nothing_is_written_to_disk(self):
+        """TC-SWP-021 | The store is used | It lives in memory only, no cache folder is created"""
+        cache.save_trip("651", "t9", {"a": 1})
+        cache.save_trips("651", [{"tripID": "t9"}])
+        self.assertFalse(hasattr(cache, "_DIR"))
+        self.assertEqual(cache.load_trips("651")["trips"], [{"tripID": "t9"}])
 
     def test_programs_are_kept_apart(self):
         """TC-SWP-022 | Two programs have a trip with the same id | Each program keeps its own copy"""

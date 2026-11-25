@@ -146,6 +146,22 @@
   white-space: nowrap;
 }
 
+/* in-transit rows: arrival date field plus the Mark arrived / Update in SWP buttons */
+.trips-table__actions--arrive {
+  flex-wrap: wrap;
+  white-space: normal;
+  min-width: 300px;
+}
+
+.swp-arrival-input {
+  font: inherit;
+  font-size: 12.5px;
+  padding: 4px 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: #fff;
+}
+
 .btn--small {
   font-size: 12.5px;
   padding: 5px 10px;

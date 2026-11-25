@@ -39,6 +39,7 @@ import {
   selectRequiredFeature,
   suggestAnalysisEntries,
   uploadAnalysisDefinitions,
+  clearAnalysisDefinitions,
   AuditApiError,
   type AddCustomAnalysisBody,
   type AnalysisFilterSelections,
@@ -157,9 +158,8 @@ export default function AnalysisPage({ files, auditReports }: AnalysisPageProps)
   const auditedReady = AUDITED_SLOTS.filter((id) => files[id] && auditReports[id]?.status === "reviewed");
   const hasAnalysisProfileFile = !!files.analysisProfile;
 
-  // Step 0: confirm feature engineering has actually run for each audited
-  // slot -- an analysis can group by engineered columns, so it needs that
-  // step done first.
+  // Step 0: read which features exist for each audited slot -- an analysis can
+  // group by engineered columns, but does not need any.
   // Server-derived data (the feature report, the analysis repository) can be
   // changed by the Features page between visits, so each visit refetches it once
   // while the cached copy stays on screen -- no flash of an empty page.
@@ -179,7 +179,9 @@ export default function AnalysisPage({ files, auditReports }: AnalysisPageProps)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [auditedReady, auditReports]);
 
-  const slotsReady = auditedReady.filter((id) => (featureReports[id]?.features.length ?? 0) > 0);
+  // Features are optional: analysis runs on the audited data with or without engineered columns, so a slot is ready as soon as the
+  // feature check has answered (even with no features, or if the check itself failed).
+  const slotsReady = auditedReady.filter((id) => featureReports[id] !== undefined || featureCheckFailed[id]);
 
   // Step 1 (optional): if an Analysis Profile was uploaded, parse it so its
   // analyses can join the repository as "predefined" entries. Not required --
@@ -188,7 +190,12 @@ export default function AnalysisPage({ files, auditReports }: AnalysisPageProps)
   useEffect(() => {
     if (defsAttempted || defsLoading) return;
     if (!hasAnalysisProfileFile) {
-      setDefsAttempted(true);
+      // no file uploaded: no predefined analyses, so forget any profile kept from an earlier upload
+      setDefsLoading(true);
+      clearAnalysisDefinitions().catch(() => undefined).finally(() => {
+        setDefsLoading(false);
+        setDefsAttempted(true);
+      });
       return;
     }
     setDefsLoading(true);
@@ -542,7 +549,7 @@ export default function AnalysisPage({ files, auditReports }: AnalysisPageProps)
             <p>
               {Object.values(featureCheckLoading).some(Boolean)
                 ? <ThinkingLoader variant="inline" messages={["Checking whether feature engineering has run…"]} />
-                : "No features have been computed yet. An analysis can group by engineered columns (like Country of Origin or % In Spec), so finish the Features step first."}
+                : "Checking the data…"}
             </p>
             <button type="button" className="btn btn--primary" onClick={() => navigate("/features")}>
               Go to Features
@@ -573,7 +580,7 @@ export default function AnalysisPage({ files, auditReports }: AnalysisPageProps)
           subtitle="Each analysis below is computed automatically as soon as it is added, with a chart and a plain-language interpretation of the result. They come from your Analysis Profile, the Planner, AI suggestions, or ones you add yourself."
         />
 
-        {defsLoading && <ThinkingLoader variant="inline" messages={[`Reading ${files.analysisProfile!.name}…`]} />}
+        {defsLoading && hasAnalysisProfileFile && <ThinkingLoader variant="inline" messages={[`Reading ${files.analysisProfile!.name}…`]} />}
         {defsError && <p className="analysis-page__error">{defsError}</p>}
         {!hasAnalysisProfileFile && (
           <p className="analysis-page__hint">

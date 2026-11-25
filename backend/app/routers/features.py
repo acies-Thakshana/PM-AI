@@ -35,6 +35,12 @@ async def upload_feature_definitions(file: UploadFile = File(...)) -> FeatureDef
     )
 
 
+@router.delete("/definitions", status_code=204)
+def clear_feature_definitions() -> None:
+    """No Customer KPI Profile is uploaded: forget the one stored from an earlier upload, so no predefined features show."""
+    defs_store.store.clear()
+
+
 _get_session_or_404 = get_or_404
 
 

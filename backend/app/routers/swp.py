@@ -3,10 +3,11 @@
   2. the trip details (call 4) of the trips to be analysed, fetched in the background (services/swp/prefetch.py) and
      stored; loading the arrived trips into an audit session waits for any still outstanding.
 Also the per-trip numbers, raw sensor readings and GPS route the Data Audit shows.
-Nothing is written back to SWP (see the commented-out update_trip in services/swp/client.py)."""
+Times are written back to SWP only through the explicit, switched-off-by-default write-back endpoint below (SWP_WRITEBACK=1)."""
 import contextvars
 import io
 import logging
+import re
 import threading
 import time
 import uuid
@@ -74,7 +75,6 @@ class TripsResponse(BaseModel):
     program_id: str
     total: int
     status_counts: dict[str, int]
-    max_trips: int
     trips: list[TripSummary]
     # The field names of a list record, so a missing field can be traced to the API's naming.
     sample_fields: list[str]
@@ -107,7 +107,7 @@ def list_all_trips(program_id: str = "", refresh: bool = False, progress_id: str
     for t in trips:
         counts[t.status] = counts.get(t.status, 0) + 1
     return TripsResponse(
-        program_id=program, total=len(trips), status_counts=counts, max_trips=config.SWP_MAX_TRIPS,
+        program_id=program, total=len(trips), status_counts=counts,
         trips=trips, sample_fields=client.record_fields(records_list[0]) if records_list else [],
         fetched_at=datetime.fromtimestamp(fetched_at, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), from_cache=from_cache,
     )
@@ -236,7 +236,6 @@ def _start_finisher(session_id: str, program: str, ids: list[str], records: dict
             _save_frame(session_id, SENSORS_FILE, sensor_rows)
             _save_frame(session_id, ROUTE_FILE, route)
             _replace_session_data(session_id, agg)
-            cache.write_bytes(cache.aggregate_path(program), preprocess.excel_bytes(agg))
             state["loaded"], state["complete"] = len(ids), True
         except Exception as exc:  # noqa: BLE001 - reported through the status endpoint
             log.exception("completing session %s failed", session_id)
@@ -260,11 +259,6 @@ def load_trips(body: LoadRequest) -> LoadResponse:
     if unknown:
         raise HTTPException(status_code=404, detail=f"Trip(s) not found in the program: {', '.join(unknown[:5])}")
     ids = [by_lower[t.lower()]["tripID"] for t in ids]
-    if len(ids) > config.SWP_MAX_TRIPS:
-        raise HTTPException(
-            status_code=422,
-            detail=f"At most {config.SWP_MAX_TRIPS} trips can be loaded at once.",
-        )
 
     # Only arrived trips are analysed: a trip still on its way keeps changing. Status changes made in the app count.
     records = {tid: by_lower[tid.lower()] for tid in ids}
@@ -301,9 +295,7 @@ def load_trips(body: LoadRequest) -> LoadResponse:
     _save_frame(session.session_id, SENSORS_FILE, sensors)
     _save_frame(session.session_id, ROUTE_FILE, route)
     complete = len(ready_ids) == len(ids)
-    if complete:
-        cache.write_bytes(cache.aggregate_path(program), preprocess.excel_bytes(agg))  # the aggregate of this load, in the store
-    else:
+    if not complete:
         _start_finisher(session.session_id, program, ids, records, body.sensors, edits, len(ready_ids))
     audit_log.log_event(
         session.session_id, session.user_id, "swp_load",
@@ -332,6 +324,202 @@ def session_status(session_id: str) -> SessionStatus:
     if state is None:
         return SessionStatus(complete=True, loaded=0, total=0)
     return SessionStatus(complete=state["complete"], loaded=state["loaded"], total=state["total"], error=state["error"])
+
+
+def _frame_or_empty(session_id: str, name: str, columns: list[str]) -> pd.DataFrame:
+    raw = file_store.get(session_id, name)
+    return pd.read_parquet(io.BytesIO(raw)) if raw else pd.DataFrame(columns=columns)
+
+
+def _number_text(value) -> str:
+    """4750576 / 4750576.0 / '4750576' -> '4750576'."""
+    if value is None or (isinstance(value, float) and pd.isna(value)):
+        return ""
+    return str(int(value)) if isinstance(value, float) and value.is_integer() else str(value).strip()
+
+
+def _guid_for(df: pd.DataFrame, program: str, key: str) -> str:
+    """The SWP GUID of a trip given as a GUID or as the numeric Trip ID of the uploaded file. Order: already a GUID; the table's
+    own SWP Trip Key; a trip seen before; otherwise ONE search with the number as keyword."""
+    key = str(key).strip()
+    if _GUID.match(key):
+        return key
+    if "SWP Trip Key" in df.columns and "Trip ID" in df.columns:
+        hit = df.loc[df["Trip ID"].map(_number_text) == key, "SWP Trip Key"].dropna()
+        if len(hit):
+            return str(hit.iloc[0])
+    if key in _guids:
+        return _guids[key]
+    record = _swp_call(client.find_trip_by_number, key, program)
+    if record is None:
+        raise HTTPException(status_code=404, detail=f"SWP does not know a trip with the Trip ID {key}.")
+    _guids[key] = record["tripID"]
+    _in_transit_records.setdefault(record["tripID"], record)
+    return record["tripID"]
+
+
+def _fetch_payload(program: str, guid: str, record: dict | None) -> dict:
+    stored = cache.load_trip(program, guid)
+    if stored and stored.get("detail"):
+        return stored
+    detail = _swp_call(client.get_trip_detail, client.get_token(), guid, program)
+    payload = {"tripID": guid, "record": record or {}, "basic": {}, "detail": detail}
+    cache.save_trip(program, guid, payload)
+    return payload
+
+
+def _add_raw(session_id: str, sensors: pd.DataFrame, route: pd.DataFrame) -> None:
+    """Keep these trips' readings and route in the session (next to those already there, never twice)."""
+    for name, new, columns in ((SENSORS_FILE, sensors, SENSOR_COLUMNS), (ROUTE_FILE, route, ROUTE_COLUMNS)):
+        old = _frame_or_empty(session_id, name, columns)
+        if not new.empty:
+            if not old.empty:
+                old = old[~old["tripID"].isin(new["tripID"].unique())]
+            old = pd.concat([old, new], ignore_index=True)
+        _save_frame(session_id, name, old)
+
+
+def _fetch_trips(session_id: str, program: str, df: pd.DataFrame, keys: list[str]) -> tuple[list[str], list[dict]]:
+    """Detail of these trips (GUID or Trip ID), only for those the session holds no readings for yet. Returns (fetched keys,
+    failures). Calls run in parallel; client.py paces them."""
+    have = set(_frame_or_empty(session_id, SENSORS_FILE, SENSOR_COLUMNS)["tripID"].astype(str).str.lower()) | set(
+        _frame_or_empty(session_id, ROUTE_FILE, ROUTE_COLUMNS)["tripID"].astype(str).str.lower())
+
+    def one(key: str):
+        guid = _guid_for(df, program, key)
+        if guid.lower() in have:
+            return None
+        return _fetch_payload(program, guid, _in_transit_records.get(guid))
+
+    fetched, failed, payloads = [], [], []
+    with ThreadPoolExecutor(max_workers=max(client.pages_in_flight(), 1)) as pool:
+        futures = [(k, pool.submit(contextvars.copy_context().run, one, k)) for k in keys]
+        for key, future in futures:
+            try:
+                payload = future.result()
+            except HTTPException as exc:
+                failed.append({"trip": key, "error": exc.detail})
+                continue
+            if payload is not None:
+                payloads.append(payload)
+                fetched.append(key)
+    if payloads:
+        _tables, sensors, route = build_tables(payloads, None, None, {p["tripID"]: p["record"] for p in payloads})
+        _add_raw(session_id, sensors, route)
+        for p in payloads:
+            number = (p.get("record") or {}).get("id")
+            if number is not None:
+                _guids[str(number)] = p["tripID"]
+    return fetched, failed
+
+
+class ConvertedRequest(BaseModel):
+    program_id: str | None = None
+    trip_ids: list[str] = Field(min_length=1)                # GUIDs of in-transit trips that were moved to arrived
+    arrivals: dict[str, str] = Field(default_factory=dict)   # by trip id: the arrival time written to SWP (UTC ISO)
+    progress_id: str | None = None                           # made up by the page so it can follow this request's API calls
+    numbers: dict[str, str] = Field(default_factory=dict)    # by trip id: its numeric Trip ID (to look the trip up again if this server run never saw it)
+
+
+class ConvertedResponse(BaseModel):
+    added: int
+    row_count: int
+    skipped: list[str]
+
+
+@router.post("/{session_id}/add-converted", response_model=ConvertedResponse)
+def add_converted_trips(session_id: str, body: ConvertedRequest) -> ConvertedResponse:
+    """Add the trips that were converted from in-transit to arrived to the uploaded session: their detail is fetched (one call
+    each), their rows are built and appended to the uploaded table. Other in-transit trips are never added."""
+    program = (body.program_id or "").strip() or config.SWP_PROGRAM_ID
+    _guard(program)
+    tracker = progress.start(body.progress_id, label="Fetching the moved trips")
+    if tracker:
+        tracker.add_total(len(body.trip_ids))
+    session = get_or_404(session_id)
+    df = session.df
+    existing = set(df["Trip ID"].map(_number_text)) if "Trip ID" in df.columns else set()
+    payloads, skipped = [], []
+    for tid in dict.fromkeys(_valid_trip_id(t) for t in body.trip_ids):
+        record = _in_transit_records.get(tid)
+        number = _number_text(body.numbers.get(tid))
+        if record is None and number:
+            # another server task (or a restart) fetched the list: find the trip again by its number
+            found = _swp_call(client.find_trip_by_number, number, program)
+            if found is not None and found.get("tripID") == tid:
+                record = found
+                _in_transit_records[tid] = found
+        if record is None:
+            skipped.append(tid)
+            continue
+        if str(record.get("id")) in existing:
+            continue   # already in the uploaded file
+        cache.drop_trip(program, tid)   # a stored detail would be from before it arrived
+        payloads.append(_fetch_payload(program, tid, record))
+    if not payloads:
+        progress.finish()
+        return ConvertedResponse(added=0, row_count=len(df), skipped=skipped)
+    edits = {p["tripID"]: {"status": "Arrived", **({"arrival": body.arrivals[p["tripID"]]} if p["tripID"] in body.arrivals else {})} for p in payloads}
+    rows, sensors, route = build_tables(payloads, None, edits, {p["tripID"]: p["record"] for p in payloads})
+    _add_raw(session_id, sensors, route)
+    merged = pd.concat([df, rows.reindex(columns=df.columns)], ignore_index=True)
+    _replace_session_data(session_id, merged)
+    progress.finish()
+    # Which trips, and the arrival that was written for each: ties the earlier session-less "swp_trip_arrived" events to this session.
+    added = [
+        {"trip_id": str((p.get("record") or {}).get("id") or body.numbers.get(p["tripID"]) or ""), "guid": p["tripID"],
+         "arrival_utc": body.arrivals.get(p["tripID"])}
+        for p in payloads
+    ]
+    audit_log.log_event(session_id, session.user_id, "swp_converted_added",
+                        {"program": program, "trips": len(payloads), "rows": len(rows), "added": added, "skipped": skipped})
+    return ConvertedResponse(added=len(payloads), row_count=len(merged), skipped=skipped)
+
+
+class OutlierDetailsRequest(BaseModel):
+    program_id: str | None = None
+    progress_id: str | None = None
+
+
+class OutlierDetailsResponse(BaseModel):
+    outlier_trips: list[str]    # the Trip IDs the Segment / Temperature outlier checks flag
+    fetched: list[str]          # of those, the ones whose detail was fetched from SWP now
+    already_had: int
+    failed: list[dict]
+
+
+def _outlier_trip_ids(df: pd.DataFrame) -> list[str]:
+    from app.services.audit import outlier_audit
+    from app.services.audit.outlier_detectors import detect_segment_outliers, detect_temperature_outliers
+
+    summary = outlier_audit.summarize(detect_segment_outliers(df), detect_temperature_outliers(df))
+    ids = [_number_text(t.get("trip_id")) for tab in ("segment", "temperature") for t in summary[tab]["trips"]]
+    return [i for i in dict.fromkeys(ids) if i]
+
+
+@router.get("/{session_id}/outlier-trips")
+def outlier_trips(session_id: str) -> dict:
+    """The Trip IDs the outlier checks flag in this session's table (no SWP call)."""
+    return {"outlier_trips": _outlier_trip_ids(get_or_404(session_id).df)}
+
+
+@router.post("/{session_id}/outlier-details", response_model=OutlierDetailsResponse)
+def fetch_outlier_details(session_id: str, body: OutlierDetailsRequest) -> OutlierDetailsResponse:
+    """Find the outlier trips of the session (the checks the Audit shows) and fetch the detail of THOSE trips only."""
+    program = (body.program_id or "").strip() or config.SWP_PROGRAM_ID
+    _guard(program)
+    session = get_or_404(session_id)
+    ids = _outlier_trip_ids(session.df)
+    tracker = progress.start(body.progress_id, label="Fetching the outlier trips")
+    if tracker:
+        tracker.add_total(len(ids))
+    fetched, failed = _fetch_trips(session_id, program, session.df, ids)
+    if tracker:
+        tracker.set(tracker.total)
+    progress.finish()
+    audit_log.log_event(session_id, session.user_id, "swp_outlier_details",
+                        {"program": program, "outliers": len(ids), "fetched": len(fetched), "failed": len(failed)})
+    return OutlierDetailsResponse(outlier_trips=ids, fetched=fetched, already_had=len(ids) - len(fetched) - len(failed), failed=failed)
 
 
 class AggregateRequest(BaseModel):
@@ -375,11 +563,7 @@ def aggregate_preview(body: AggregateRequest) -> AggregateResponse:
     stored = preprocess.stored_payloads(program, ids, records)
     edits = _edits_for(body.edits, by_lower)
     complete, _readings, _route = build_tables([stored[t] for t in ids if t in stored], body.sensors or None, edits, records)
-    saved_to = None
-    if ids and len(stored) == len(ids) and not complete.empty:
-        path = cache.aggregate_path(program)
-        cache.write_bytes(path, preprocess.excel_bytes(complete))
-        saved_to = str(path)
+    saved_to = None   # nothing is written to disk any more
     # rows of trips whose detail is stored are complete; the others are shown from their search record, so the table is full at once
     from_search = record_table([records[t] for t in ids if t not in stored], body.sensors or None, edits)
     table = pd.concat([complete.assign(**{"Data from": "detail"}), from_search.assign(**{"Data from": "search"})], ignore_index=True)
@@ -507,6 +691,25 @@ def _iso(ts: pd.Timestamp | None, utc: bool = False) -> str | None:
     return _localize(ts).tz_convert("UTC").strftime("%Y-%m-%dT%H:%M:%SZ") if utc else ts.strftime("%Y-%m-%dT%H:%M:%S")
 
 
+def _times_of(frame: pd.DataFrame | None, trip_key: str) -> dict:
+    """The trip's departure, arrival (CET text) and segment days as the session's table holds them now, for the audit trail's "old"
+    values. Empty when the table has no such trip."""
+    if frame is None:
+        return {}
+    if "SWP Trip Key" in frame.columns:
+        mask = frame["SWP Trip Key"].astype(str).str.lower() == trip_key.lower()
+    elif "Trip ID" in frame.columns:
+        mask = frame["Trip ID"].map(_number_text) == trip_key.strip()
+    else:
+        return {}
+    if not mask.any():
+        return {}
+    row = frame.loc[mask].iloc[0]
+    when = lambda col: _iso(pd.to_datetime(row.get(col), errors="coerce")) if col in frame.columns else None
+    return {"departure": when("Actual Departure Time CET"), "arrival": when("Actual Arrival Time CET"),
+            "segment_days": _num(row.get("Segment Length (Days)")) if "Segment Length (Days)" in frame.columns else None}
+
+
 @router.patch("/{session_id}/trips/{trip_key}/times", response_model=TimesResponse)
 def edit_trip_times(session_id: str, trip_key: str, body: TimesBody) -> TimesResponse:
     """Change a trip's departure and / or arrival in this session's data (CET), and with them its segment
@@ -515,6 +718,7 @@ def edit_trip_times(session_id: str, trip_key: str, body: TimesBody) -> TimesRes
     if departure is None and arrival is None:
         raise HTTPException(status_code=422, detail="Give a departure and / or an arrival time.")
     session = get_or_404(session_id)
+    old = _times_of(session.df, trip_key)
     result = None
     for name in ("df", "audit_baseline"):   # the audited data, and the baseline a revert rebuilds it from
         frame = getattr(session, name)
@@ -548,9 +752,236 @@ def edit_trip_times(session_id: str, trip_key: str, body: TimesBody) -> TimesRes
     store.save(session)
     audit_log.log_event(
         session_id, session.user_id, "swp_times_edited",
-        {"trip": trip_key, "departure": _iso(departure), "arrival": _iso(arrival)},
+        {"trip": trip_key, "departure": _iso(departure), "arrival": _iso(arrival),
+         "old_departure": old.get("departure"), "old_arrival": old.get("arrival"), "old_segment_days": old.get("segment_days"),
+         "new_segment_days": result.segment_days if result else None},
     )
     return result
+
+
+class WritebackBody(BaseModel):
+    """The new times as CET wall-clock text, like TimesBody. dry_run only returns the calls that would be sent."""
+    departure: str | None = None
+    arrival: str | None = None
+    program_id: str | None = None
+    dry_run: bool = False
+
+
+class WritebackStep(BaseModel):
+    label: str
+    method: str
+    body: dict
+    status: str
+
+
+class WritebackResponse(BaseModel):
+    ok: bool
+    error: str | None = None
+    steps: list[WritebackStep]
+    departure_utc: str | None   # what was sent
+    arrival_utc: str | None
+    swp_departure: str | None   # what SWP holds after the write (read back); None on a dry run
+    swp_arrival: str | None
+    confirmed: bool             # SWP's own values equal the requested ones
+    app_times: TimesResponse | None = None   # this app's data after it was brought in step with SWP (only when confirmed)
+
+
+_GUID = re.compile(r"^[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$")
+
+
+def _same_instant(left: str | None, right: str | None) -> bool:
+    try:
+        a, b = client._utc(left), client._utc(right)
+    except ValueError:
+        return False
+    return a is not None and b is not None and a == b
+
+
+@router.get("/writeback/enabled")
+def writeback_enabled() -> dict:
+    """Whether this server may write times to SWP (SWP_WRITEBACK=1), so the page can show the button."""
+    return {"enabled": config.SWP_WRITEBACK}
+
+
+@router.post("/{session_id}/trips/{trip_key}/writeback", response_model=WritebackResponse)
+def write_trip_times_to_swp(session_id: str, trip_key: str, body: WritebackBody) -> WritebackResponse:
+    """Send a trip's new departure and / or arrival time (CET in, UTC to SWP) to SWP, then read the trip back and say
+    whether SWP now holds the times. Off unless SWP_WRITEBACK=1, because it changes the real trip."""
+    if not config.SWP_WRITEBACK:
+        raise HTTPException(status_code=403, detail="Writing to SWP is switched off on this server (SWP_WRITEBACK=1 turns it on).")
+    departure, arrival = _wall_clock(body.departure, "departure"), _wall_clock(body.arrival, "arrival")
+    if departure is None and arrival is None:
+        raise HTTPException(status_code=422, detail="Give a departure and / or an arrival time.")
+    session = get_or_404(session_id)
+    program = (body.program_id or "").strip() or config.SWP_PROGRAM_ID
+    _guard(program)
+    # An uploaded session knows its trips by the numeric Trip ID; SWP's calls need the GUID, so it is looked up (once, then remembered).
+    guid = _guid_for(session.df, program, trip_key)
+    old = _times_of(session.df, trip_key)   # what this app held before the write (CET)
+    departure_utc, arrival_utc = _iso(departure, utc=True), _iso(arrival, utc=True)
+    try:
+        result = client.write_trip_times(guid, departure_utc, arrival_utc, program, execute=not body.dry_run)
+    except client.SwpError as exc:
+        raise upstream_error(502, "SWP could not be reached or refused the request.", exc) from exc
+    confirmed = (
+        not body.dry_run and result["ok"]
+        and (departure_utc is None or _same_instant(result["departure"], departure_utc))
+        and (arrival_utc is None or _same_instant(result["arrival"], arrival_utc))
+    )
+    audit_log.log_event(
+        session_id, session.user_id, "swp_times_written_back",
+        {"trip": trip_key, "guid": guid, "program": program, "departure": departure_utc, "arrival": arrival_utc,
+         "dry_run": body.dry_run, "ok": result["ok"], "confirmed": confirmed,
+         "old_departure_cet": old.get("departure"), "old_arrival_cet": old.get("arrival"), "old_segment_days": old.get("segment_days"),
+         "new_departure_cet": _iso(departure), "new_arrival_cet": _iso(arrival),
+         "swp_departure_after": result["departure"], "swp_arrival_after": result["arrival"], "error": result["error"]},
+    )
+    if not body.dry_run:
+        cache.drop_trip(program, guid)   # the stored detail is out of date now
+    # Once SWP holds the times, the app's own data follows here on the server, so it does not depend on the browser still
+    # being on this page when the (slow: ~2 min between changes) write finishes.
+    app_times = None
+    if confirmed:
+        app_times = edit_trip_times(
+            session_id, trip_key,
+            TimesBody(departure=_iso(departure) if departure is not None else None, arrival=_iso(arrival) if arrival is not None else None),
+        )
+    return WritebackResponse(
+        ok=result["ok"], error=result["error"],
+        steps=[WritebackStep(label=s["label"], method=s["method"], body=s["body"], status=s["status"]) for s in result["steps"]],
+        departure_utc=departure_utc, arrival_utc=arrival_utc,
+        swp_departure=result["departure"], swp_arrival=result["arrival"], confirmed=confirmed, app_times=app_times,
+    )
+
+
+class DisableBody(BaseModel):
+    program_id: str | None = None
+    progress_id: str | None = None
+
+
+class DisableResponse(BaseModel):
+    ok: bool
+    error: str | None = None
+    status_before: str
+    status_after: str | None
+    confirmed: bool          # SWP now shows the trip as disabled
+    removed_rows: int        # rows of the trip taken out of this session's data (only when confirmed)
+
+
+@router.post("/{session_id}/trips/{trip_key}/disable", response_model=DisableResponse)
+def disable_trip_in_swp(session_id: str, trip_key: str, body: DisableBody) -> DisableResponse:
+    """Disable ONE trip in SWP (it stays there, switched off), read it back, and when SWP confirms take the trip out of this session's
+    data. It changes the real trip; the app has no call that switches it on again."""
+    program = (body.program_id or "").strip() or config.SWP_PROGRAM_ID
+    _guard(program)
+    session = get_or_404(session_id)
+    guid = _guid_for(session.df, program, trip_key)
+    progress.start(body.progress_id, label="Disabling the trip in SWP")
+    try:
+        result = client.disable_trip(guid, program)
+    except client.SwpRuleError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except client.SwpError as exc:
+        raise upstream_error(502, "SWP could not be reached or refused the request.", exc) from exc
+    progress.finish()
+    removed = 0
+    removed_ids: list[str] = []   # the Trip IDs taken out of the data, for the audit log
+    if result["ok"] and result["confirmed"]:
+        cache.drop_trip(program, guid)
+        df = session.df
+        number = _number_text(trip_key) if not _GUID.match(trip_key) else ""
+        keep = pd.Series(True, index=df.index)
+        if "SWP Trip Key" in df.columns:
+            keep &= df["SWP Trip Key"].astype(str).str.lower() != guid.lower()
+        if "Trip ID" in df.columns:
+            ids = [i for i in {number, *(k for k, v in _guids.items() if v.lower() == guid.lower())} if i]
+            if ids:
+                keep &= ~df["Trip ID"].map(_number_text).isin(ids)
+        removed = int((~keep).sum())
+        if removed and "Trip ID" in df.columns:
+            removed_ids = sorted({_number_text(v) for v in df.loc[~keep, "Trip ID"] if _number_text(v)})
+        if removed:
+            _replace_session_data(session_id, df[keep].reset_index(drop=True))
+        for name, columns in ((SENSORS_FILE, SENSOR_COLUMNS), (ROUTE_FILE, ROUTE_COLUMNS)):
+            held = _frame_or_empty(session_id, name, columns)
+            if not held.empty:
+                _save_frame(session_id, name, held[held["tripID"].astype(str).str.lower() != guid.lower()])
+    audit_log.log_event(session_id, session.user_id, "swp_trip_disabled",
+                        {"trip": guid, "program": program, "ok": result["ok"], "confirmed": result["confirmed"],
+                         "status_before": result["status_before"], "status_after": result["status_after"],
+                         "removed_rows": removed, "removed_trip_ids": removed_ids, "error": result["error"]})
+    return DisableResponse(ok=result["ok"], error=result["error"], status_before=result["status_before"],
+                           status_after=result["status_after"], confirmed=result["confirmed"], removed_rows=removed)
+
+
+class ArriveBody(BaseModel):
+    """Move an in-transit trip to arrived by writing its actual arrival time. `arrival` is an ISO time (UTC when it carries
+    no zone); empty means now. dry_run only returns the calls that would be sent."""
+    arrival: str | None = None
+    program_id: str | None = None
+    dry_run: bool = False
+    progress_id: str | None = None
+
+
+class ArriveResponse(BaseModel):
+    ok: bool
+    error: str | None = None
+    steps: list[WritebackStep]
+    arrival_utc: str              # the arrival time that was sent
+    status_before: str
+    status_after: str | None      # the status SWP reports after the write (read back); None on a dry run
+    confirmed: bool               # SWP now reports the trip as Arrived
+
+
+def _arrival_utc(value: str | None) -> str | None:
+    """The arrival time to write as UTC text: the given ISO time (UTC when it has no zone), never in the future. None when none
+    was given: the client then uses the arrival SWP already has on a stop, else now."""
+    if not value:
+        return None
+    ts = pd.to_datetime(value, errors="coerce", utc=True)
+    if pd.isna(ts):
+        raise HTTPException(status_code=422, detail=f"'{value}' is not a valid arrival time.")
+    if ts > pd.Timestamp.now(tz="UTC") + pd.Timedelta(minutes=2):
+        raise HTTPException(status_code=422, detail="The arrival time cannot be in the future.")
+    return ts.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+@router.post("/trips/{trip_key}/arrive", response_model=ArriveResponse)
+def arrive_trip_in_swp(trip_key: str, body: ArriveBody) -> ArriveResponse:
+    """Move an IN TRANSIT trip to Arrived in SWP by writing its arrival time (to every open stop and to the trip), then read
+    the trip back and report the status SWP now holds. Off unless SWP_WRITEBACK=1, because it changes the real trip, and SWP
+    has no call that takes an arrival time away again."""
+    if not config.SWP_WRITEBACK:
+        raise HTTPException(status_code=403, detail="Writing to SWP is switched off on this server (SWP_WRITEBACK=1 turns it on).")
+    if not _GUID.match(trip_key):
+        raise HTTPException(status_code=422, detail="Writing to SWP needs the trip's SWP Trip Key (GUID).")
+    arrival_utc = _arrival_utc(body.arrival)
+    program = (body.program_id or "").strip() or config.SWP_PROGRAM_ID
+    _guard(program)
+    progress.start(body.progress_id, label="Moving the trip to Arrived in SWP")
+    try:
+        result = client.arrive_trip(trip_key, arrival_utc, program, execute=not body.dry_run)
+    except client.SwpRuleError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except client.SwpError as exc:
+        raise upstream_error(502, "SWP could not be reached or refused the request.", exc) from exc
+    progress.finish()
+    confirmed = not body.dry_run and result["ok"] and result["status_after"] == "arrived"
+    log.info("trip %s arrive in program %s: dry_run=%s ok=%s status %s -> %s", trip_key, program, body.dry_run,
+             result["ok"], result["status_before"], result["status_after"])
+    audit_log.log_event(
+        None, request_context.user_id(), "swp_trip_arrived",
+        {"trip": trip_key, "program": program, "arrival": result["arrival_utc"], "dry_run": body.dry_run, "ok": result["ok"],
+         "status_before": result["status_before"], "status_after": result["status_after"], "confirmed": confirmed,
+         "error": result["error"]},
+    )
+    if not body.dry_run:
+        cache.drop_trip(program, trip_key)   # the stored detail is out of date now
+    return ArriveResponse(
+        ok=result["ok"], error=result["error"],
+        steps=[WritebackStep(label=s["label"], method=s["method"], body=s["body"], status=s["status"]) for s in result["steps"]],
+        arrival_utc=result["arrival_utc"], status_before=result["status_before"], status_after=result["status_after"], confirmed=confirmed,
+    )
 
 
 class SensorSeries(BaseModel):
@@ -598,13 +1029,7 @@ def _limits(df: pd.DataFrame, trip_id: str) -> tuple[float | None, float | None]
     return _num(rows["Limit Low"].iloc[0]), _num(rows["Limit High"].iloc[0])
 
 
-@router.get("/{session_id}/trips/{trip_id}/raw", response_model=TripRaw)
-def trip_raw(session_id: str, trip_id: str) -> TripRaw:
-    """The raw sensor readings (one series per sensor and logger) and the GPS route of one trip."""
-    sensors = _frame(session_id, SENSORS_FILE)
-    route = _frame(session_id, ROUTE_FILE)
-    limit_low, limit_high = _limits(get_or_404(session_id).df, trip_id)
-    wanted = trip_id.lower()
+def _raw_response(trip_id: str, wanted: str, sensors: pd.DataFrame, route: pd.DataFrame, limit_low, limit_high) -> TripRaw:
     trip = sensors[sensors["tripID"].astype(str).str.lower() == wanted]
     path = route[route["tripID"].astype(str).str.lower() == wanted].reset_index(drop=True)
     if trip.empty and path.empty:
@@ -625,3 +1050,45 @@ def trip_raw(session_id: str, trip_id: str) -> TripRaw:
         start=_point(path.iloc[0]) if len(path) else None, end=_point(path.iloc[-1]) if len(path) else None,
         limit_low=limit_low, limit_high=limit_high,
     )
+
+
+@router.get("/{session_id}/trips/{trip_id}/raw", response_model=TripRaw)
+def trip_raw(session_id: str, trip_id: str, program_id: str = "", progress_id: str = "") -> TripRaw:
+    """The raw sensor readings (one series per sensor and logger) and the GPS route of one trip. A session made from an upload
+    holds no readings at first: the trip's detail is fetched from SWP here, the first time it is looked at, and kept."""
+    session = get_or_404(session_id)
+    program = program_id.strip() or config.SWP_PROGRAM_ID   # the page's program; the server setting is only a fallback
+    wanted =(trip_id if _GUID.match(trip_id) else _guids.get(trip_id.strip(), "")).lower()
+    held = _frame_or_empty(session_id, SENSORS_FILE, SENSOR_COLUMNS)
+    if not wanted or not (held["tripID"].astype(str).str.lower() == wanted).any():
+        if "SWP Trip Key" not in session.df.columns:   # an uploaded session: this is the call that fetches the trip
+            _guard(program)
+            tracker = progress.start(progress_id, label="Fetching the trip from SWP")
+            if tracker:
+                tracker.add_total(2)   # the search for its GUID and the trip's detail
+            fetched, failed = _fetch_trips(session_id, program, session.df, [trip_id])
+            progress.finish()
+            if failed:
+                raise HTTPException(status_code=404, detail=str(failed[0]["error"]))
+            wanted = _guid_for(session.df, program, trip_id).lower()
+    sensors = _frame(session_id, SENSORS_FILE)
+    route = _frame(session_id, ROUTE_FILE)
+    limit_low, limit_high = _limits(session.df, trip_id)
+    return _raw_response(trip_id, wanted, sensors, route, limit_low, limit_high)
+
+
+@router.get("/trips/{trip_key}/live-raw", response_model=TripRaw)
+def trip_raw_live(trip_key: str, program_id: str = "", progress_id: str = "") -> TripRaw:
+    """The raw readings and GPS route of ONE trip straight from SWP, for a trip that is not in any session (an in-transit trip being
+    inspected before it is moved to Arrived). One detail call; the answer is kept in the trip cache."""
+    guid = _valid_trip_id(trip_key)
+    program = program_id.strip() or config.SWP_PROGRAM_ID
+    _guard(program)
+    tracker = progress.start(progress_id, label="Fetching the trip from SWP")
+    if tracker:
+        tracker.add_total(1)
+    payload = _fetch_payload(program, guid, _in_transit_records.get(guid))
+    progress.finish()
+    rows, sensors, route = build_tables([payload], None, None, {guid: payload["record"]})
+    low, high = _limits(rows, guid)
+    return _raw_response(guid, guid.lower(), sensors, route, low, high)

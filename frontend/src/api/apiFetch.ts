@@ -24,6 +24,16 @@ const LONG_STEPS: { method: string; path: RegExp }[] = [
   // Pulling trips from the SWP API is rate limited (a couple of seconds per call), so it can take a while.
   { method: "GET", path: /^\/api\/swp\/trips$/ },
   { method: "POST", path: /^\/api\/swp\/load$/ },
+  // Upload flow: the in-transit search, the outlier trips' details, adding converted trips, one trip fetched on Inspect, and moving
+  // a trip to Arrived each make several rate-limited SWP calls, which can pass the gateway's 30 seconds.
+  { method: "GET", path: /^\/api\/swp\/in-transit$/ },
+  { method: "POST", path: /^\/api\/swp\/[^/]+\/(outlier-details|add-converted)$/ },
+  { method: "GET", path: /^\/api\/swp\/[^/]+\/trips\/[^/]+\/raw$/ },
+  { method: "GET", path: /^\/api\/swp\/trips\/[^/]+\/live-raw$/ },
+  { method: "POST", path: /^\/api\/swp\/trips\/[^/]+\/arrive$/ },
+  { method: "POST", path: /^\/api\/swp\/[^/]+\/trips\/[^/]+\/disable$/ },
+  // Saving times to SWP waits ~2 minutes between the departure and the arrival change (SWP reprocesses the trip).
+  { method: "POST", path: /^\/api\/swp\/[^/]+\/trips\/[^/]+\/writeback$/ },
   { method: "POST", path: /^\/api\/audit\/[^/]+\/(run|features)$/ },
   { method: "POST", path: /^\/api\/(features|analysis)\/repository\/[^/]+\/(draft|suggest)$/ },
   {

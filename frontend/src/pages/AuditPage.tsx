@@ -45,6 +45,8 @@ interface AuditPageProps {
   reuploadError: string | null;
   /** A trip's departure / arrival was changed here (CET, UTC given for the Trips page's own edit list). */
   onTripTimesEdited: (tripKey: string, result: SwpTimesResult) => void;
+  /** The SWP program the trips were loaded from. */
+  programId: string;
 }
 
 export default function AuditPage({
@@ -61,6 +63,7 @@ export default function AuditPage({
   reuploadingSensiwatch,
   reuploadError,
   onTripTimesEdited,
+  programId,
 }: AuditPageProps) {
   const navigate = useNavigate();
   const proceed = () => navigate("/features");
@@ -268,7 +271,7 @@ export default function AuditPage({
                   {wizardActiveTab === "outliers" ? (
                     <OutlierCorrectionStep
                       key={`${uploadedSessionIds[id]}:${dataVersion}`}
-                      onInspect={apiSource ? (number) => setInspect({ number }) : undefined}
+                      onInspect={(number) => setInspect({ number })}
                       sessionId={uploadedSessionIds[id]!}
                       onFileCorrected={handleCorrectedFile}
                       onProceed={() => advanceSensiwatchToStandard()}
@@ -352,9 +355,15 @@ export default function AuditPage({
             sessionId={uploadedSessionIds[WIZARD_SLOT]!}
             tripKey={inspect.key}
             tripNumber={inspect.number}
+            programId={programId}
             dataVersion={dataVersion}
             onClose={() => setInspect(null)}
             onTimesSaved={handleTimesSaved}
+            onDisabled={() => {
+              resetDownstreamState(); // features, analyses and the report were built with this trip
+              setDataVersion((v) => v + 1);
+              setInspect(null);
+            }}
           />
         )}
 

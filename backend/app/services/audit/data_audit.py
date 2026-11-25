@@ -143,6 +143,11 @@ def detect_key_duplicates(df: pd.DataFrame) -> tuple[list[str], pd.Series] | Non
     if not diff_col:
         return None
     key_cols = [id_col, diff_col]
+    # One trip can carry several loggers, one line per serial number, so the Trip ID repeating is
+    # normal. A row only repeats an earlier one when the Serial Number matches as well.
+    serial_col = next((c for c in df.columns if re.search(r"serial", str(c), re.I) and not df[c].isna().all()), None)
+    if serial_col and serial_col not in key_cols:
+        key_cols.insert(1, serial_col)
     mask = df.duplicated(subset=key_cols, keep="first")
     return key_cols, mask
 

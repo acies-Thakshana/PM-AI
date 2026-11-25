@@ -661,6 +661,15 @@ export async function uploadFeatureDefinitions(file: File): Promise<FeatureDefin
   return response.json();
 }
 
+/** No profile file is uploaded: drop the one the backend kept from an earlier upload, so no predefined entries appear. */
+export async function clearFeatureDefinitions(): Promise<void> {
+  await apiFetch(`${API_BASE_URL}/api/features/definitions`, { method: "DELETE" });
+}
+
+export async function clearAnalysisDefinitions(): Promise<void> {
+  await apiFetch(`${API_BASE_URL}/api/analysis/definitions`, { method: "DELETE" });
+}
+
 export async function uploadAnalysisDefinitions(file: File): Promise<AnalysisDefinitionsSummary> {
   const formData = new FormData();
   formData.append("file", file);

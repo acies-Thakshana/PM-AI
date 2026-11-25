@@ -49,6 +49,12 @@ MAX_SPLIT_SLIDES = 6
 logger = logging.getLogger(__name__)
 
 
+@router.delete("/definitions", status_code=204)
+def clear_analysis_definitions() -> None:
+    """No Analysis Profile is uploaded: forget the one stored from an earlier upload, so no predefined analyses show."""
+    defs_store.store.clear()
+
+
 _get_session_or_404 = get_or_404
 
 

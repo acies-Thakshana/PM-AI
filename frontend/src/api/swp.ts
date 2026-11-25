@@ -27,7 +27,6 @@ export interface SwpTripsResponse {
   program_id: string;
   total: number;
   status_counts: Record<string, number>;
-  max_trips: number;
   trips: SwpTrip[];
   /** Field names of one trip-list record (helps when a departure date is missing). */
   sample_fields: string[];
@@ -238,8 +237,171 @@ export async function patchTripTimes(
   return response.json();
 }
 
-export async function fetchTripRaw(sessionId: string, tripId: string): Promise<SwpTripRaw> {
-  const response = await apiFetch(`${API_BASE_URL}/api/swp/${sessionId}/trips/${tripId}/raw`);
+export interface SwpWritebackStep {
+  label: string;
+  method: string;
+  status: string;
+}
+
+export interface SwpWritebackResult {
+  ok: boolean;
+  error: string | null;
+  steps: SwpWritebackStep[];
+  /** What SWP holds after the write (read back, UTC), and whether it equals what was asked for. */
+  swp_departure: string | null;
+  swp_arrival: string | null;
+  confirmed: boolean;
+}
+
+/** Whether the server may write times to SWP (SWP_WRITEBACK=1 on the server). */
+export async function fetchWritebackEnabled(): Promise<boolean> {
+  try {
+    const response = await apiFetch(`${API_BASE_URL}/api/swp/writeback/enabled`);
+    return response.ok && Boolean((await response.json()).enabled);
+  } catch {
+    return false;
+  }
+}
+
+/** Send a trip's new departure and / or arrival (CET wall-clock "YYYY-MM-DDTHH:mm") to SWP itself. This changes the
+ * real trip in SWP. */
+export async function writeTripTimesToSwp(
+  sessionId: string,
+  tripKey: string,
+  times: { departure?: string; arrival?: string },
+  programId: string
+): Promise<SwpWritebackResult> {
+  const response = await apiFetch(`${API_BASE_URL}/api/swp/${sessionId}/trips/${tripKey}/writeback`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...times, program_id: programId }),
+  });
+  if (!response.ok) throw await failure(response, "Could not write the times to SWP");
+  return response.json();
+}
+
+export interface SwpArriveResult {
+  ok: boolean;
+  error: string | null;
+  steps: SwpWritebackStep[];
+  /** The arrival time that was sent (UTC). */
+  arrival_utc: string;
+  status_before: string;
+  /** The status SWP reports after the write (read back). */
+  status_after: string | null;
+  /** SWP now reports the trip as Arrived. */
+  confirmed: boolean;
+}
+
+/** Move an IN TRANSIT trip to Arrived in SWP by writing its arrival time (ISO; null = now). This changes the real trip in
+ * SWP, and SWP has no call that takes an arrival time away again, so it cannot be undone from this app. */
+export async function arriveTripInSwp(programId: string, tripId: string, arrival: string | null, progressId?: string): Promise<SwpArriveResult> {
+  const response = await apiFetch(`${API_BASE_URL}/api/swp/trips/${encodeURIComponent(tripId)}/arrive`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ arrival, program_id: programId.trim() || null, progress_id: progressId }),
+  });
+  if (!response.ok) throw await failure(response, "Could not update the trip in SWP");
+  return response.json();
+}
+
+export interface SwpDisableResult {
+  ok: boolean;
+  error: string | null;
+  status_before: string;
+  status_after: string | null;
+  /** SWP now shows the trip as disabled. */
+  confirmed: boolean;
+  /** Rows of the trip taken out of the session's data (only once SWP confirmed). */
+  removed_rows: number;
+}
+
+/** Disable ONE trip in SWP (it stays there, switched off); once SWP confirms, the trip leaves the session's data. Changes the real trip. */
+export async function disableTripInSwp(sessionId: string, tripKey: string, programId: string, progressId?: string): Promise<SwpDisableResult> {
+  const response = await apiFetch(`${API_BASE_URL}/api/swp/${sessionId}/trips/${encodeURIComponent(tripKey)}/disable`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ program_id: programId.trim() || null, progress_id: progressId }),
+  });
+  if (!response.ok) throw await failure(response, "Could not disable the trip in SWP");
+  return response.json();
+}
+
+export async function fetchTripRaw(sessionId: string, tripId: string, programId = "", progressId?: string): Promise<SwpTripRaw> {
+  const params = new URLSearchParams();
+  if (programId.trim()) params.set("program_id", programId.trim());
+  if (progressId) params.set("progress_id", progressId);
+  const query = params.size > 0 ? `?${params}` : "";
+  const response = await apiFetch(`${API_BASE_URL}/api/swp/${sessionId}/trips/${tripId}/raw${query}`);
   if (!response.ok) throw await failure(response, "Could not load the raw readings");
+  return response.json();
+}
+
+/** The raw readings and route of one trip straight from SWP (no session needed): used to inspect an in-transit trip. */
+export async function fetchTripRawLive(tripId: string, programId: string, progressId?: string): Promise<SwpTripRaw> {
+  const params = new URLSearchParams();
+  if (programId.trim()) params.set("program_id", programId.trim());
+  if (progressId) params.set("progress_id", progressId);
+  const query = params.size > 0 ? `?${params}` : "";
+  const response = await apiFetch(`${API_BASE_URL}/api/swp/trips/${tripId}/live-raw${query}`);
+  if (!response.ok) throw await failure(response, "Could not load the raw readings");
+  return response.json();
+}
+
+/** Upload flow: ONLY the trips still in transit (one search; no arrived trips, no detail calls). */
+export async function fetchInTransit(programId: string, progressId?: string): Promise<SwpTripsResponse> {
+  const query = new URLSearchParams();
+  if (progressId) query.set("progress_id", progressId);
+  if (programId.trim()) query.set("program_id", programId.trim());
+  const qs = query.toString();
+  const response = await apiFetch(`${API_BASE_URL}/api/swp/in-transit${qs ? `?${qs}` : ""}`);
+  if (!response.ok) throw await failure(response, "Could not fetch the in-transit trips from the SWP API");
+  return response.json();
+}
+
+export interface SwpConvertedResult {
+  added: number;
+  row_count: number;
+  skipped: string[];
+}
+
+/** Add the trips that were moved from in-transit to arrived to the uploaded session (their detail is fetched, one call each). */
+export async function addConvertedTrips(
+  sessionId: string,
+  programId: string,
+  arrivals: Record<string, string>,
+  numbers: Record<string, string> = {},
+  progressId?: string
+): Promise<SwpConvertedResult> {
+  const response = await apiFetch(`${API_BASE_URL}/api/swp/${sessionId}/add-converted`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ program_id: programId.trim() || null, trip_ids: Object.keys(arrivals), arrivals, numbers, progress_id: progressId }),
+  });
+  if (!response.ok) throw await failure(response, "Could not add the converted trips");
+  const result: SwpConvertedResult = await response.json();
+  if (result.skipped.length > 0) {
+    throw new Error(`${result.skipped.length} converted trip(s) could not be added to the uploaded data (SWP could not find them again). Fetch the in-transit trips and try again.`);
+  }
+  return result;
+}
+
+export interface SwpOutlierDetails {
+  /** The Trip IDs the segment / temperature outlier checks flag. */
+  outlier_trips: string[];
+  /** Of those, the ones whose detail was fetched from SWP now. */
+  fetched: string[];
+  already_had: number;
+  failed: { trip: string; error: string }[];
+}
+
+/** Find the outlier trips of the session and fetch the detail of THOSE trips only. */
+export async function fetchOutlierDetails(sessionId: string, programId: string, progressId?: string): Promise<SwpOutlierDetails> {
+  const response = await apiFetch(`${API_BASE_URL}/api/swp/${sessionId}/outlier-details`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ program_id: programId.trim() || null, progress_id: progressId }),
+  });
+  if (!response.ok) throw await failure(response, "Could not fetch the outlier trips");
   return response.json();
 }

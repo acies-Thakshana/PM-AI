@@ -37,13 +37,14 @@ const LEGEND_TOP: Partial<Plotly.Legend> = {
  * a long or slanted tick label can never sit on top of the axis title. */
 function themeAxis(base: unknown, tickSize: number, titleSize: number, extra: object = {}): object {
   const axis = (base ?? {}) as { title?: unknown; tickfont?: object };
-  const title = typeof axis.title === "string" ? { text: axis.title } : ((axis.title as object) ?? {});
+  const title = (typeof axis.title === "string" ? { text: axis.title } : ((axis.title as object) ?? {})) as { font?: object };
   return {
     ...axis,
     automargin: true,
     gridcolor: CHART_COLORS.grid,
     tickfont: { size: tickSize, color: CHART_COLORS.text, ...(axis.tickfont ?? {}) },
-    title: { standoff: 14, ...title, font: { size: titleSize, color: CHART_COLORS.text } },
+    // An axis title colour set by the chart (e.g. a two-axis chart matching each axis to its series) is kept.
+    title: { standoff: 14, ...title, font: { size: titleSize, color: CHART_COLORS.text, ...(title.font ?? {}) } },
     ...extra,
   };
 }

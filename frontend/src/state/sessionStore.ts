@@ -96,7 +96,11 @@ export function resetDownstreamState() {
   clearWhere((key) => DOWNSTREAM_PREFIXES.some((p) => key.startsWith(p)));
 }
 
-/** A different file/session is in play: forget everything. */
+/** What belongs to the SWP in-transit list (the fetched list and the trips moved to Arrived). Picking, removing or uploading a file
+ * does not change SWP, so these are not forgotten with the session. */
+const KEEP_PREFIXES = ["inTransit."];
+
+/** A different file/session is in play: forget everything except the in-transit list. */
 export function resetAllState() {
-  clearWhere(() => true);
+  clearWhere((key) => !KEEP_PREFIXES.some((p) => key.startsWith(p)));
 }

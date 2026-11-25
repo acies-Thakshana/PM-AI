@@ -5,7 +5,7 @@
 }
 
 .app-header__inner {
-  max-width: 1080px;
+  max-width: var(--page-width);
   margin: 0 auto;
   padding: 16px 24px;
   display: flex;

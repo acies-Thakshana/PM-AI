@@ -1,6 +1,7 @@
 import Plotly from "plotly.js-dist-min";
 import createPlotlyComponent from "react-plotly.js/factory";
 import { useEffect, useMemo, useState } from "react";
+import { Spinner } from "./ThinkingLoader";
 import { fetchTripRaw } from "../api/swp";
 import type { SwpMapPoint, SwpTripRaw } from "../api/swp";
 import { CHART_COLORS, CHART_PALETTE } from "../utils/chartTheme";
@@ -85,11 +86,15 @@ function RouteMap({ route, start, end }: { route: SwpMapPoint[]; start: SwpMapPo
 interface TripInspectViewProps {
   sessionId: string;
   tripId: string;
+  /** The SWP program the trip belongs to (an uploaded session fetches the trip from SWP on first view). */
+  programId?: string;
+  /** Loads the readings some other way (an in-transit trip is not in a session); sessionId is then unused. */
+  loader?: () => Promise<SwpTripRaw>;
 }
 
 /** One trip's raw sensor readings (a chart per sensor, one line per logger) and its GPS route from the
  * first point to the last, on a map. */
-export default function TripInspectView({ sessionId, tripId }: TripInspectViewProps) {
+export default function TripInspectView({ sessionId, tripId, programId = "", loader }: TripInspectViewProps) {
   const [raw, setRaw] = useState<SwpTripRaw | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -97,13 +102,14 @@ export default function TripInspectView({ sessionId, tripId }: TripInspectViewPr
     let live = true;
     setRaw(null);
     setError(null);
-    fetchTripRaw(sessionId, tripId)
+    (loader ? loader() : fetchTripRaw(sessionId, tripId, programId))
       .then((data) => live && setRaw(data))
       .catch((err) => live && setError(err instanceof Error ? err.message : "Could not load the trip."));
     return () => {
       live = false;
     };
-  }, [sessionId, tripId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionId, tripId, programId]);
 
   const sensors = useMemo(() => [...new Set((raw?.series ?? []).map((s) => s.sensor))], [raw]);
 
@@ -183,7 +189,7 @@ export default function TripInspectView({ sessionId, tripId }: TripInspectViewPr
   }, [raw]);
 
   if (error) return <p className="trip-inspect__error">{error}</p>;
-  if (!raw) return <p className="trip-inspect__note">Loading…</p>;
+  if (!raw) return <p className="trip-inspect__loading"><Spinner />Loading this trip from SWP (the first time it is fetched, this can take a few seconds)…</p>;
 
   return (
     <div className="trip-inspect">

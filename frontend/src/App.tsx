@@ -45,8 +45,23 @@ const EMPTY_FILES: FilesState = {
 function App() {
   const [files, setFiles] = useState<FilesState>(EMPTY_FILES);
   const [brief, setBrief] = useState<BriefState>(EMPTY_BRIEF);
-  const [dataSource, setDataSource] = useState<DataSource>("api");
-  const [swpConfig, setSwpConfig] = useState<SwpConfigState>(EMPTY_SWP_CONFIG);
+  const [dataSource, setDataSource] = useState<DataSource>("upload");
+  // The Program ID entered on the first page is used by every later SWP call (Inspect, outlier details, ...); it is
+  // remembered in this browser so a reload does not lose it.
+  const [swpConfig, setSwpConfig] = useState<SwpConfigState>(() => {
+    try {
+      return { ...EMPTY_SWP_CONFIG, programId: localStorage.getItem("swp.programId") ?? "" };
+    } catch {
+      return EMPTY_SWP_CONFIG;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem("swp.programId", swpConfig.programId);
+    } catch {
+      /* storage unavailable: the id then lives only in memory */
+    }
+  }, [swpConfig.programId]);
   // The program's trip list (fetched on the Configure page) and the changes made to trips in the app.
   const [swpTrips, setSwpTrips] = useState<SwpTripsResponse | null>(null);
   const [tripEdits, setTripEdits] = useState<TripEdits>({});
@@ -339,6 +354,7 @@ function App() {
               reuploadingSensiwatch={reuploadingSensiwatch}
               reuploadError={reuploadError}
               onTripTimesEdited={handleTripTimesEdited}
+              programId={swpConfig.programId}
             />
           }
         />

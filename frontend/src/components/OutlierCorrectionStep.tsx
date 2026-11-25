@@ -210,7 +210,7 @@ export default function OutlierCorrectionStep({
           <span className="outlier-step__skip-hint">
             {apiData ? "Flagged trips stay as they are." : "Skipping keeps flagged trips unedited. You can still correct and re-upload later."}
           </span>
-          <button type="button" className="outlier-step__skip-link" onClick={onProceed}>
+          <button type="button" className="btn btn--primary outlier-step__skip-btn" onClick={onProceed}>
             {apiData ? "Continue to Standard Checks →" : "Skip correction, continue to Standard Checks →"}
           </button>
         </div>

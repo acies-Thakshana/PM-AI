@@ -13,7 +13,8 @@ import type { UploadSlotId } from "../types/upload";
 import type { FilesState } from "../App";
 import type { BriefState } from "../components/ClientBriefInput";
 import type { SwpTripsResponse, TripEdits } from "../api/swp";
-import { loadTrips } from "../api/swp";
+import { addConvertedTrips, loadTrips } from "../api/swp";
+import InTransitPanel from "../components/InTransitPanel";
 import ApiProgress from "../components/ApiProgress";
 import { selectedTrips } from "../utils/swpTrips";
 import type { SwpConfigState } from "../utils/swpTrips";
@@ -35,8 +36,9 @@ type ErrorsState = Partial<Record<UploadSlotId, string>>;
 
 // Bundled example files (see backend/data/samples/, served statically at /samples/* by main.py) for the
 // "Add all samples" button in upload mode. Not every slot has a sample; coldstream is left for the user.
-const SAMPLE_FILES: { id: UploadSlotId; filename: string; mimeType: string }[] = [
-  { id: "sensiwatch", filename: "sensiwatch_sample.xlsm", mimeType: "application/vnd.ms-excel.sheet.macroEnabled.12" },
+const SAMPLE_FILES: { id: UploadSlotId; filename: string; mimeType: string; fallback?: { filename: string; mimeType: string } }[] = [
+  // the current SensiWatch sample export (247 trips)
+  { id: "sensiwatch", filename: "sensiwatch_sample.xlsx", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" },
   { id: "customerKpis", filename: "customer_kpi_profile_sample.json", mimeType: "application/json" },
   { id: "analysisProfile", filename: "analysis_profile_sample.json", mimeType: "application/json" },
 ];
@@ -67,6 +69,9 @@ interface UploadPageProps {
   uploadedBriefSignature: string | null;
 }
 
+/** The "Configure (SWP API)" tab is greyed out for now: set to true to switch it on. */
+const SHOW_SWP_CONFIGURE = false;
+
 export default function UploadPage({
   files,
   brief,
@@ -96,6 +101,9 @@ export default function UploadPage({
   const [briefError, setBriefError] = useState<string | undefined>();
   const [samplesLoading, setSamplesLoading] = useState(false);
   const [progressId, setProgressId] = useState<string | null>(null);
+  // Upload mode: in-transit trips moved to arrived (trip GUID -> arrival UTC). Only these are added to the uploaded file.
+  const [converted, setConverted] = useStoredState<Record<string, string>>("inTransit.converted", {});
+  const [convertedNumbers, setConvertedNumbers] = useStoredState<Record<string, string>>("inTransit.numbers", {});   // trip GUID -> numeric Trip ID
   const cardRefs: Partial<Record<UploadSlotId, HTMLDivElement | null>> = {};
 
   const apiMode = dataSource === "api";
@@ -104,7 +112,7 @@ export default function UploadPage({
   // Only arrived trips go on (counting status changes made here).
   const chosen = selectedTrips(tripsForProgram, config, edits);
   const apiReady =
-    !!tripsForProgram && chosen.length > 0 && chosen.length <= tripsForProgram.max_trips &&
+    !!tripsForProgram && chosen.length > 0 &&
     config.sensors.some((s) => s === "Temperature" || s === "Light");
 
   const handleSelect = (id: UploadSlotId, file: File) => {
@@ -116,12 +124,22 @@ export default function UploadPage({
     setSamplesLoading(true);
     setUploadError(null);
     try {
+      // in Configure (API) mode only the two optional profiles take a file
+      const wanted = apiMode ? SAMPLE_FILES.filter((s) => s.id === "customerKpis" || s.id === "analysisProfile") : SAMPLE_FILES;
       const loaded = await Promise.all(
-        SAMPLE_FILES.map(async ({ id, filename, mimeType }) => {
-          const response = await fetch(`${API_BASE_URL}/samples/${filename}`);
-          if (!response.ok) throw new Error(`Could not load sample "${filename}" (${response.status}).`);
+        wanted.map(async ({ id, filename, mimeType, fallback }) => {
+          let response = await fetch(`${API_BASE_URL}/samples/${filename}`);
+          let name = filename;
+          let type = mimeType;
+          // a server that has not been updated yet lacks the newer sample: use the original one instead of failing
+          if (response.status === 404 && fallback) {
+            name = fallback.filename;
+            type = fallback.mimeType;
+            response = await fetch(`${API_BASE_URL}/samples/${name}`);
+          }
+          if (!response.ok) throw new Error(`Could not load sample "${name}" (${response.status}).`);
           const blob = await response.blob();
-          return { id, file: new File([blob], filename, { type: mimeType }) };
+          return { id, file: new File([blob], name, { type }) };
         })
       );
       for (const { id, file } of loaded) handleSelect(id, file);
@@ -218,6 +236,13 @@ export default function UploadPage({
         if (!file) continue;
         const result = await uploadOnly(id, file);
         sessionIds[id] = result.session_id;
+        // the trips moved from in-transit to arrived join the uploaded arrived trips (their detail is fetched, one call each)
+        if (id === "sensiwatch" && Object.keys(converted).length > 0) {
+          const moved = crypto.randomUUID();
+          setProgressId(moved);
+          await addConvertedTrips(result.session_id, config.programId, converted, convertedNumbers, moved);
+          setProgressId(null);
+        }
       }
       const sessionIdsList = Object.values(sessionIds).filter((s): s is string => Boolean(s));
       if (sessionIdsList.length > 0) await finalizeBrief(brief, files, sessionIdsList);
@@ -280,17 +305,17 @@ export default function UploadPage({
 
   const buttons = (
     <div className="upload-page__buttons">
-      {!apiMode && (
-        <button
-          type="button"
-          className="btn btn--secondary"
-          onClick={handleAddAllSamples}
-          disabled={uploading || samplesLoading}
-          title="Fills every slot with a bundled example file, so you can skip hunting one down each time you try the app."
-        >
-          {samplesLoading ? <><Spinner />Loading samples…</> : "Add all samples"}
-        </button>
-      )}
+      <button
+        type="button"
+        className="btn btn--secondary"
+        onClick={handleAddAllSamples}
+        disabled={uploading || samplesLoading}
+        title={apiMode
+          ? "Fills the Customer KPI Profile and Analysis Profile with bundled example files."
+          : "Fills every slot with a bundled example file, so you can skip hunting one down each time you try the app."}
+      >
+        {samplesLoading ? <><Spinner />Loading samples…</> : apiMode ? "Add sample profiles" : "Add all samples"}
+      </button>
       <button type="button" className="btn btn--secondary" onClick={onClearAll} disabled={uploading}>
         Clear All
       </button>
@@ -318,7 +343,7 @@ export default function UploadPage({
         <div className="upload-page__intro">
           <h1 className="upload-page__heading">Source Data</h1>
           <div className="source-toggle" role="tablist" aria-label="Where the trip data comes from">
-            {(["api", "upload"] as const).map((mode) => (
+            {(["upload", "api"] as const).map((mode) => (
               <button
                 key={mode}
                 type="button"
@@ -326,7 +351,8 @@ export default function UploadPage({
                 aria-selected={dataSource === mode}
                 className={`source-toggle__option${dataSource === mode ? " source-toggle__option--active" : ""}`}
                 onClick={() => onSourceChange(mode)}
-                disabled={uploading}
+                disabled={uploading || (mode === "api" && !SHOW_SWP_CONFIGURE)}
+                title={mode === "api" && !SHOW_SWP_CONFIGURE ? "Switched off for now" : undefined}
               >
                 {mode === "api" ? "Configure (SWP API)" : "Upload files"}
               </button>
@@ -334,7 +360,7 @@ export default function UploadPage({
           </div>
           <p className="upload-page__lede">
             {apiMode
-              ? "Trip data is pulled from the SWP API. All trips of the program are fetched first; choose the departure dates, the sensors and the trips to bring in. Nothing is written back to SWP."
+              ? "Trip data is pulled from the SWP API. All trips of the program are fetched first; choose the arrival dates, the sensors and the trips to bring in. Nothing is written back to SWP."
               : "Provide the SensiWatch export and a client brief to begin. ColdStream data, the Customer KPI Profile, and the Analysis Profile are optional but improve triage and reporting accuracy. SensiWatch and ColdStream files go through the data audit."}
           </p>
         </div>
@@ -346,7 +372,7 @@ export default function UploadPage({
         )}
 
         {uploadError && <div className="upload-page__error">{uploadError}</div>}
-        {uploading && apiMode && <ApiProgress progressId={progressId} fallback="Starting…" />}
+        {uploading && (apiMode || progressId) && <ApiProgress progressId={progressId} fallback={apiMode ? "Starting…" : "Fetching the moved trips from SWP…"} />}
 
         {apiMode && (
           <SwpConfigPanel
@@ -356,6 +382,18 @@ export default function UploadPage({
             onTripsChange={onTripsChange}
             edits={edits}
             onEditsChange={onEditsChange}
+            disabled={uploading}
+          />
+        )}
+
+        {!apiMode && (
+          <InTransitPanel
+            config={config}
+            onConfigChange={onConfigChange}
+            converted={converted}
+            onConvertedChange={setConverted}
+            numbers={convertedNumbers}
+            onNumbersChange={setConvertedNumbers}
             disabled={uploading}
           />
         )}

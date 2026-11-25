@@ -1,4 +1,6 @@
 .welcome-page {
+  container-type: inline-size;
+  container-name: welcome;
   min-height: 100%;
   display: flex;
   flex-direction: column;
@@ -11,7 +13,7 @@
 }
 
 .welcome-page__main {
-  max-width: 1140px;
+  max-width: var(--page-width);
   width: 100%;
   margin: 0 auto;
   padding: 20px 24px 24px;
@@ -48,7 +50,7 @@
   display: none;
 }
 
-@media (min-width: 900px) {
+@container welcome (min-width: 900px) {
   .welcome-page__illustration {
     display: block;
   }
@@ -63,7 +65,7 @@
   flex-shrink: 0;
 }
 
-@media (min-width: 900px) {
+@container welcome (min-width: 900px) {
   .welcome-page__hero-row::after {
     display: block;
   }
@@ -151,19 +153,19 @@
   gap: 14px;
 }
 
-@media (max-width: 1180px) {
+@container welcome (max-width: 799px) {
   .welcome-page__steps {
     grid-template-columns: repeat(3, 1fr);
   }
 }
 
-@media (max-width: 960px) {
+@container welcome (max-width: 640px) {
   .welcome-page__steps {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
-@media (max-width: 560px) {
+@container welcome (max-width: 560px) {
   .welcome-page__steps {
     grid-template-columns: 1fr;
   }
@@ -288,7 +290,7 @@
   display: none;
 }
 
-@media (min-width: 1181px) {
+@container welcome (min-width: 1181px) {
   .welcome-page__step-connector {
     display: flex;
     align-items: center;
@@ -322,13 +324,13 @@
   padding: 18px 22px;
 }
 
-@media (max-width: 900px) {
+@container welcome (max-width: 900px) {
   .welcome-page__benefits {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
-@media (max-width: 560px) {
+@container welcome (max-width: 560px) {
   .welcome-page__benefits {
     grid-template-columns: 1fr;
   }
@@ -382,4 +384,26 @@
   font-size: 11.5px;
   line-height: 1.4;
   color: var(--color-text-muted);
+}
+
+/* Shorter screens (a browser window on 1080p, or 125% display scaling): tighter spacing so the whole page
+   stays in view without scrolling. */
+@media (max-height: 1000px) {
+  .welcome-page__main {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+  .welcome-page__card {
+    padding: 22px 28px;
+    gap: 18px;
+  }
+  .welcome-page__flow-title {
+    margin-bottom: 8px;
+  }
+  .welcome-page__step {
+    padding: 10px 12px 12px;
+  }
+  .welcome-page__benefits {
+    padding: 12px 18px;
+  }
 }

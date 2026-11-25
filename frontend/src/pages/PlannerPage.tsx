@@ -11,7 +11,7 @@ import PageNav from "../components/PageNav";
 import Collapsible from "../components/Collapsible";
 import { IconSparkle } from "../components/icons";
 import { fetchSuggestions, persistDecisions } from "../api/planner";
-import { uploadAnalysisDefinitions, uploadFeatureDefinitions } from "../api/audit";
+import { clearAnalysisDefinitions, clearFeatureDefinitions, uploadAnalysisDefinitions, uploadFeatureDefinitions } from "../api/audit";
 import type { FilesState } from "../App";
 import type { PlannerRecommendation, PlannerSuggestResponse, PmDecisionValue } from "../api/planner";
 import PlanText from "../components/PlanText";
@@ -119,8 +119,8 @@ export default function PlannerPage({ sessionId, files }: PlannerPageProps) {
     // one -- so send them now, or the Planner can't check them for reuse.
     // A failed upload just means the Planner runs without that profile.
     const profileUploads = [
-      files.customerKpis ? uploadFeatureDefinitions(files.customerKpis) : null,
-      files.analysisProfile ? uploadAnalysisDefinitions(files.analysisProfile) : null,
+      files.customerKpis ? uploadFeatureDefinitions(files.customerKpis) : clearFeatureDefinitions(),
+      files.analysisProfile ? uploadAnalysisDefinitions(files.analysisProfile) : clearAnalysisDefinitions(),
     ].filter((upload) => upload !== null);
     const request =
       plannerInflight.get(sessionId) ??

@@ -174,15 +174,26 @@ def build_chart(table: list[dict], chart_type: str, roles: ChartRoles | None = N
                                ["A combo chart needs two metrics with no series split, so a bar chart is shown instead."])
         xs = [row.get(roles.x) for row in table]
         bar_col = roles.y[0]
-        bar_trace = {"type": "bar", "name": bar_col, "x": xs, "y": [_num_or_none(row.get(bar_col)) for row in table]}
+        # Each series is named with its axis and drawn in the colour of that axis's title, so the
+        # legend says which scale to read it against. Both axes start at the bottom of the plot (0).
+        bar_color, line_color = "#010198", "#1891F6"
+        bar_trace = {
+            "type": "bar", "name": f"{bar_col} (left axis)", "x": xs,
+            "y": [_num_or_none(row.get(bar_col)) for row in table], "marker": {"color": bar_color},
+        }
         line_trace = {
-            "type": "scatter", "mode": "lines+markers", "name": line_col, "yaxis": "y2",
+            "type": "scatter", "mode": "lines+markers", "name": f"{line_col} (right axis)", "yaxis": "y2",
             "x": xs, "y": [_num_or_none(row.get(line_col)) for row in table],
+            "line": {"color": line_color}, "marker": {"color": line_color},
         }
         combo_layout = {
             "xaxis": _axis(roles.x),
-            "yaxis": _axis(bar_col),
-            "yaxis2": {"title": {"text": str(line_col)}, "overlaying": "y", "side": "right"},
+            "yaxis": {**_axis(f"{bar_col} (left axis)"), "rangemode": "tozero",
+                      "title": {"text": f"{bar_col} (left axis)", "font": {"color": bar_color}},
+                      "tickfont": {"color": bar_color}},
+            "yaxis2": {"title": {"text": f"{line_col} (right axis)", "font": {"color": line_color}},
+                       "tickfont": {"color": line_color}, "overlaying": "y", "side": "right",
+                       "rangemode": "tozero"},
         }
         return ChartResult("combo", {"data": [bar_trace, line_trace], "layout": combo_layout})
 

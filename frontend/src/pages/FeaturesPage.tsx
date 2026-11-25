@@ -27,6 +27,7 @@ import {
   fetchPreview,
   suggestFeatureEntries,
   uploadFeatureDefinitions,
+  clearFeatureDefinitions,
   AuditApiError,
   type DataPreview,
   type FeatureReport,
@@ -103,7 +104,12 @@ export default function FeaturesPage({ files, auditReports }: FeaturesPageProps)
   useEffect(() => {
     if (defsAttempted || defsLoading) return;
     if (!hasKpiFile) {
-      setDefsAttempted(true);
+      // no file uploaded: no predefined features, so forget any profile kept from an earlier upload
+      setDefsLoading(true);
+      clearFeatureDefinitions().catch(() => undefined).finally(() => {
+        setDefsLoading(false);
+        setDefsAttempted(true);
+      });
       return;
     }
     setDefsLoading(true);
@@ -298,7 +304,7 @@ export default function FeaturesPage({ files, auditReports }: FeaturesPageProps)
           subtitle="The Feature Agent computes every approved feature below (predefined, planner-approved, custom, and AI-suggested) by planning, writing, and validating pandas code for each one."
         />
 
-        {defsLoading && <ThinkingLoader variant="inline" messages={[`Reading ${files.customerKpis!.name}…`]} />}
+        {defsLoading && hasKpiFile && <ThinkingLoader variant="inline" messages={[`Reading ${files.customerKpis!.name}…`]} />}
         {defsError && <p className="features-page__error">{defsError}</p>}
         {!hasKpiFile && (
           <p className="features-page__hint">

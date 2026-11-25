@@ -144,7 +144,7 @@ export default function SegmentOutlierTab({ data, sessionId, onUpdated, onInspec
           <ExcelTable
             columns={COLUMNS}
             rows={rows}
-            frozen={["Serial Number", "Trip ID", "Segment Days"]}
+            frozen={["Inspect", "Serial Number", "Trip ID"]}
             highlight="Segment Days"
             emptyText={query || hiddenGroups.size > 0 ? "No trips match the current search or mode selection." : undefined}
             renderCell={(col, row) => {
