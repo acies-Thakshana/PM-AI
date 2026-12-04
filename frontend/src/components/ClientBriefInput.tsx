@@ -74,6 +74,7 @@ export default function ClientBriefInput({ value, onChange, error }: Props) {
    translation back on.
 
 import { useCallback, useRef, useState } from "react";
+import { AirSvg } from "./icons";
 
 export default function ClientBriefInput({ value, onChange }: Props) {
   const [isDetecting, setIsDetecting] = useState(false);
@@ -192,9 +193,7 @@ export default function ClientBriefInput({ value, onChange }: Props) {
 
         <div className="cb__divider" aria-hidden>
           <div className="cb__divider-line" />
-          <svg className="cb__arrow" viewBox="0 0 24 24" fill="none">
-            <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <AirSvg className="cb__arrow" name="arrowForward" />
           <div className="cb__divider-line" />
         </div>
 

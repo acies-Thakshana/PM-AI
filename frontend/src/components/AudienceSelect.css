@@ -12,7 +12,7 @@
   padding: 12px 14px;
   text-align: left;
   border: 1.5px solid #DCDEE0;
-  border-radius: 10px;
+  border-radius: 8px;
   background: #fff;
   cursor: pointer;
   font: inherit;
@@ -20,13 +20,13 @@
 }
 
 .audience__option:hover:not(:disabled) {
-  border-color: #0659F9;
+  border-color: #0C77CD;
 }
 
 .audience__option--on {
-  border-color: #0659F9;
-  background: #D9E5FE;
-  box-shadow: 0 0 0 1px #0659F9 inset;
+  border-color: #0C77CD;
+  background: var(--carrier-blue-tint-2);
+  box-shadow: 0 0 0 1px #0C77CD inset;
 }
 
 .audience__option:disabled {
@@ -36,11 +36,11 @@
 
 .audience__label {
   font-weight: 700;
-  color: #0659F9;
+  color: var(--carrier-blue-dark);
 }
 
 .audience__summary {
-  font-size: 12.5px;
+  font-size: 12px;
   color: #64686B;
-  line-height: 1.35;
+  line-height: 1.4;
 }

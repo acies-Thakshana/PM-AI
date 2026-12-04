@@ -36,7 +36,6 @@
 .analysis-card:focus-visible {
   border-color: var(--carrier-blue);
   box-shadow: var(--shadow-md, 0 6px 18px rgba(0, 0, 0, 0.08));
-  transform: translateY(-1px);
   outline: none;
 }
 
@@ -52,14 +51,14 @@
   font-size: 14px;
   font-weight: 700;
   color: var(--color-text);
-  line-height: 1.35;
+  line-height: 1.45;
 }
 
 .analysis-card__description {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--color-text-muted);
-  line-height: 1.5;
+  line-height: 1.4;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -76,7 +75,7 @@
 
 .analysis-card__section-title {
   margin: 0 0 8px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--color-text-muted);
 }
@@ -119,14 +118,14 @@
 }
 
 .analysis-card__required-name {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--color-text);
 }
 
 .analysis-card__required-status {
   margin: 0;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--color-text-muted);
 }
 
@@ -149,7 +148,7 @@
   background: none;
   padding: 0;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   text-align: left;
   color: var(--carrier-blue);
@@ -172,12 +171,12 @@
 
 .analysis-card__error {
   margin: 0;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.45;
   color: var(--color-error);
   background: var(--color-error-bg);
-  border-radius: var(--radius-sm);
-  padding: 8px 10px;
+  border-radius: 4px;
+  padding: 6px 16px;
 }
 
 /* The "?" that tags this analysis in the chat. */
@@ -190,11 +189,11 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  border: 1.5px solid #0659F9;
+  border: 1.5px solid #0C77CD;
   background: #fff;
-  color: #0659F9;
+  color: #0C77CD;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1;
   cursor: pointer;
   display: inline-flex;
@@ -204,13 +203,13 @@
 }
 .analysis-card__tag:hover,
 .analysis-card__tag:focus-visible {
-  background: #D9E5FE;
+  background: var(--carrier-blue-tint-2);
 }
 .analysis-card__tag--on {
-  background: #0659F9;
+  background: var(--carrier-blue-dark);
   color: #fff;
 }
 .analysis-card__tag--on:hover,
 .analysis-card__tag--on:focus-visible {
-  background: #0659F9;
+  background: var(--carrier-blue-dark);
 }

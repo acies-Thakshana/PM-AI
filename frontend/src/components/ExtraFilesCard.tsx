@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
 import type { DragEvent } from "react";
 import "./FileUploadCard.css";
-
+
+import { AirSvg } from "./icons";
 export const MAX_EXTRA_FILES = 3;
 const ACCEPT = ".xlsx,.xls,.xlsm,.csv";
 
@@ -69,7 +70,7 @@ export default function ExtraFilesCard({ files, highlighted, disabled, onAdd, on
               <span className="upload-card__file-size">{formatBytes(f.size)}</span>
             </div>
             <button type="button" className="upload-card__remove" disabled={disabled} onClick={() => onRemove(i)} aria-label={`Remove ${f.name}`}>
-              ×
+              <AirSvg name="clear" />
             </button>
           </div>
         ))}

@@ -32,17 +32,17 @@
 .overall-analysis-card__refresh-btn {
   border-radius: var(--radius-sm);
   padding: 7px 16px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
-  background: var(--carrier-blue);
-  border: 1px solid var(--carrier-blue);
+  background: var(--btn-primary);
+  border: 1px solid var(--btn-primary);
   color: #fff;
 }
 
 .overall-analysis-card__refresh-btn:hover:not(:disabled) {
-  background: var(--carrier-light-blue);
-  border-color: var(--carrier-light-blue);
+  background: var(--btn-primary-hover);
+  border-color: var(--btn-primary-hover);
 }
 
 .overall-analysis-card__refresh-btn:disabled {
@@ -52,14 +52,14 @@
 
 .overall-analysis-card__error {
   margin: 10px 0 0;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--color-error);
 }
 
 .overall-analysis-card__narrative {
   margin: 14px 0 0;
-  font-size: 13.5px;
-  line-height: 1.6;
+  font-size: 14px;
+  line-height: 1.45;
   color: var(--color-text);
 }
 
@@ -83,13 +83,13 @@
 }
 
 .overall-analysis-card__highlight-label {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--color-text-muted);
 }
 
 .overall-analysis-card__highlight-value {
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--carrier-blue);
 }
@@ -99,7 +99,7 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--color-text-muted);
 }
 

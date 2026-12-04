@@ -23,7 +23,8 @@ import { CHART_LABELS } from "../utils/analysisLabels";
 import "./AnalysisCard.css";
 import "./AnalysisDetailModal.css";
 import "./FeatureCard.css";
-
+
+import { AirSvg } from "./icons";
 interface AnalysisDetailModalProps {
   entry: AnalysisRepositoryEntry;
   /** Name of the analysis this one was drilled down from -- undefined for a
@@ -218,7 +219,7 @@ export default function AnalysisDetailModal({
         <nav className="drilldown-crumbs" aria-label="Drill-down chain">
           {trail.map((t) => (
             <span key={t.id}>
-              <button type="button" onClick={() => onOpenChild(t.id)}>{t.label}</button> ›{" "}
+              <button type="button" onClick={() => onOpenChild(t.id)}>{t.label}</button> <AirSvg className="drilldown-crumbs__sep" name="chevronRight" />{" "}
             </span>
           ))}
           <span>{`Level ${chain.level} · ${chain.focus_label || entry.name}`}</span>
@@ -435,11 +436,11 @@ export default function AnalysisDetailModal({
                                   <span className="analysis-detail__group-parent">{entry.name}</span>
                                   {g.levels[0].axes ? (
                                     <>
-                                      {" › "}
+                                      {" "}<AirSvg className="drilldown-crumbs__sep" name="chevronRight" />{" "}
                                       <span className="analysis-detail__group-axes">X axis: {g.levels[0].axes}</span> · {g.levels[0].measure}
                                     </>
                                   ) : (
-                                    <> › {g.analysis}</>
+                                    <> <AirSvg className="drilldown-crumbs__sep" name="chevronRight" /> {g.analysis}</>
                                   )}
                                 </span>
                                 <span className="analysis-detail__selected-group-count">
@@ -459,7 +460,7 @@ export default function AnalysisDetailModal({
                                       aria-label={`Remove ${l.path.join(" › ")} from selected drill-downs`}
                                       onClick={() => onDismiss(l.id)}
                                     >
-                                      ×
+                                      <AirSvg name="clear" />
                                     </button>
                                   </span>
                                 ))}

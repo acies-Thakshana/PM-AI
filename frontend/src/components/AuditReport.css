@@ -34,13 +34,12 @@
 }
 
 .audit-report__overview .stat-tile__value {
-  font-size: 18px;
-  line-height: 1.2;
+  font-size: 20px;
+  line-height: 1.3;
 }
 
 .audit-report__overview .stat-tile__label {
-  font-size: 10.5px;
-  letter-spacing: 0.02em;
+  font-size: 10px;
 }
 
 .audit-report__overview .stat-tile__flourish {
@@ -71,8 +70,8 @@
 
 .audit-report__summary-text {
   margin: 0;
-  font-size: 12.5px;
-  line-height: 1.55;
+  font-size: 12px;
+  line-height: 1.4;
   color: var(--color-text);
 }
 
@@ -86,7 +85,7 @@
   margin: 0;
   padding: 18px 4px;
   text-align: center;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--color-text-muted);
 }
 
@@ -121,7 +120,7 @@
   border-radius: 50%;
   background: var(--carrier-blue-tint-2);
   color: var(--carrier-blue);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -137,7 +136,7 @@
 
 .audit-report__changes-title {
   margin: 0 0 2px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--color-text);
 }
@@ -148,8 +147,8 @@
 
 .audit-report__changes-sentence {
   margin: 0;
-  font-size: 12.5px;
-  line-height: 1.5;
+  font-size: 12px;
+  line-height: 1.4;
   color: var(--color-text-muted);
 }
 
@@ -157,7 +156,7 @@
   margin: 4px 0 0;
   padding-top: 10px;
   border-top: 1px solid var(--color-border);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--color-text);
 }
@@ -169,7 +168,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--color-text);
 }
 
@@ -223,7 +222,7 @@
 
 .audit-report__col-search-input {
   width: 100%;
-  font-size: 12.5px;
+  font-size: 12px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   padding: 6px 26px 6px 28px;
@@ -247,7 +246,7 @@
   border: none;
   cursor: pointer;
   color: var(--color-text-muted);
-  font-size: 11.5px;
+  font-size: 12px;
   width: 18px;
   height: 18px;
   display: flex;
@@ -286,7 +285,7 @@
   border: none;
   cursor: pointer;
   padding: 6px 8px;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--color-text);
   border-radius: var(--radius-sm);
 }
@@ -300,11 +299,11 @@
 .audit-report__bulk-btn {
   flex-shrink: 0;
   margin-bottom: 0;
-  background: var(--carrier-blue);
-  border: 1px solid var(--carrier-blue);
+  background: var(--btn-primary);
+  border: 1px solid var(--btn-primary);
   border-radius: var(--radius-sm);
   color: #fff;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
   padding: 7px 14px;
@@ -314,8 +313,8 @@
 }
 
 .audit-report__bulk-btn:hover:not(:disabled) {
-  background: var(--carrier-light-blue);
-  border-color: var(--carrier-light-blue);
+  background: var(--btn-primary-hover);
+  border-color: var(--btn-primary-hover);
 }
 
 .audit-report__bulk-btn:disabled {
@@ -331,11 +330,12 @@
   border: none;
   border-bottom: 2px solid transparent;
   cursor: pointer;
-  padding: 8px 4px 9px;
-  font-size: 12.5px;
-  font-weight: 700;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--color-text-muted);
   margin-bottom: -1px;
+  min-height: 48px;
 }
 
 .audit-report__tab:hover {
@@ -348,11 +348,11 @@
 }
 
 .audit-report__tab-count {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
   background: var(--carrier-blue-tint-2);
   color: var(--carrier-blue);
-  border-radius: 999px;
+  border-radius: 4px;
   padding: 1px 6px;
 }
 

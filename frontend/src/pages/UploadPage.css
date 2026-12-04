@@ -11,7 +11,7 @@
   border-radius: var(--radius-md);
   padding: 12px 16px;
   color: var(--color-error);
-  font-size: 13.5px;
+  font-size: 14px;
   margin-bottom: 12px;
 }
 
@@ -33,16 +33,16 @@
 
 .upload-page__heading {
   margin: 0 0 8px;
-  font-size: 23px;
+  font-size: 24px;
   font-weight: var(--font-weight-title);
-  color: var(--carrier-blue);
+  color: var(--carrier-blue-dark);
 }
 
 .upload-page__lede {
   margin: 0;
   font-size: 14px;
   color: var(--color-text-muted);
-  line-height: 1.5;
+  line-height: 1.45;
 }
 
 .upload-page__grid > div {
@@ -76,14 +76,14 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px 16px;
-  padding: 12px 14px 12px 16px;
+  padding: 8px 10px 8px 12px;
   margin-bottom: 24px;
   background: rgba(255, 255, 255, 0.82);
   -webkit-backdrop-filter: blur(14px) saturate(160%);
   backdrop-filter: blur(14px) saturate(160%);
   border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: 20px;
-  box-shadow: 0 8px 28px rgba(20, 22, 24, 0.14), 0 0 0 1px rgba(20, 22, 24, 0.06);
+  border-radius: 8px;
+  box-shadow: 0 8px 12px rgba(12, 119, 205, 0.18), 0 0 1px rgba(12, 119, 205, 0.4); /* light-blue shadow */
 }
 
 .upload-page__left {
@@ -103,11 +103,11 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 14px;
+  padding: 4px 10px;
   border-radius: 999px;
   background: var(--carrier-blue-tint);
-  color: var(--carrier-blue);
-  font-size: 13px;
+  color: var(--carrier-blue-dark);
+  font-size: 12px;
   font-weight: 600;
 }
 .upload-page__count::before {
@@ -116,14 +116,14 @@
   height: 8px;
   border-radius: 50%;
   background: #33862F;
-  box-shadow: 0 0 0 3px rgba(47, 179, 109, 0.2);
+  box-shadow: 0 0 0 3px rgba(51, 134, 47, 0.2);
 }
 .upload-page__count--empty {
   background: #F1F3F5;
   color: var(--color-text-muted);
 }
 .upload-page__count--empty::before {
-  background: #aab4c5;
+  background: #B9BCBE;
   box-shadow: none;
 }
 
@@ -136,7 +136,9 @@
 /* The three buttons of the bar: Back and Clear All are quiet, the main one is the clear next step. */
 .upload-page__actions .btn {
   border-radius: 999px;
-  padding: 10px 20px;
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 12px;
   transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, color 0.15s ease;
 }
 .upload-page__actions .btn--secondary {
@@ -153,24 +155,26 @@
   background: transparent;
   border-color: transparent;
   color: var(--color-text-muted);
-  padding-inline: 14px;
+  padding-inline: 10px;
 }
 .upload-page__actions .btn--primary {
-  padding: 11px 26px;
-  border: none;
-  background: linear-gradient(135deg, var(--carrier-blue), var(--carrier-light-blue));
-  box-shadow: 0 6px 16px rgba(20, 22, 24, 0.32);
+  border: 1px solid var(--btn-primary);
+  background: var(--btn-primary);
+  box-shadow: none;
 }
 .upload-page__actions .btn--primary::after {
-  content: "→";
-  font-size: 16px;
-  line-height: 1;
+  content: "";
   transition: transform 0.15s ease;
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: var(--air-icon-arrow-forward) center / contain no-repeat;
+  mask: var(--air-icon-arrow-forward) center / contain no-repeat;
 }
 .upload-page__actions .btn--primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, var(--carrier-blue), var(--carrier-light-blue));
-  filter: brightness(1.08);
-  box-shadow: 0 8px 20px rgba(20, 22, 24, 0.4);
+  background: var(--carrier-blue); /* light blue on hover */
+  border-color: var(--carrier-blue);
+  box-shadow: 0 4px 12px rgba(12, 119, 205, 0.35);
 }
 .upload-page__actions .btn--primary:hover:not(:disabled)::after {
   transform: translateX(3px);
@@ -184,7 +188,7 @@
 }
 @media (max-width: 720px) {
   .upload-page__actions {
-    border-radius: 16px;
+    border-radius: 8px;
   }
   .upload-page__buttons {
     width: 100%;
@@ -198,7 +202,7 @@
   margin: 28px 0 12px;
   font-size: 16px;
   font-weight: var(--font-weight-title);
-  color: var(--carrier-blue);
+  color: var(--carrier-blue-dark);
 }
 
 .swp-card {
@@ -206,8 +210,8 @@
   background: var(--color-surface, #fff);
   border: 1px solid var(--color-border);
   border-top: 3px solid var(--carrier-blue);
-  border-radius: 16px;
-  box-shadow: 0 1px 3px rgba(20, 22, 24, 0.06), 0 8px 24px rgba(20, 22, 24, 0.06);
+  border-radius: 8px;
+  box-shadow: var(--shadow-sm);
   padding: 22px 26px 22px;
   margin-bottom: 8px;
 }
@@ -227,9 +231,9 @@
   width: 42px;
   height: 42px;
   border-radius: 13px;
-  background: linear-gradient(135deg, var(--carrier-blue), var(--carrier-light-blue));
+  background: var(--carrier-blue);
   color: #fff;
-  box-shadow: 0 4px 12px rgba(20, 22, 24, 0.28);
+  box-shadow: none;
 }
 .swp-card__badge svg {
   width: 22px;
@@ -238,23 +242,23 @@
 
 .swp-card__title {
   margin: 0;
-  font-size: 18px;
+  font-size: 20px;
   font-weight: var(--font-weight-title);
-  color: var(--carrier-blue);
-  line-height: 1.2;
+  color: var(--carrier-blue-dark);
+  line-height: 1.3;
 }
 
 .swp-card__sub {
   margin: 3px 0 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-text-muted);
 }
 
 .swp-card__note {
   margin: 14px 0 12px;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--color-text-muted);
-  line-height: 1.5;
+  line-height: 1.45;
 }
 
 /* The three things to set, side by side with a thin line between them. */
@@ -316,7 +320,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--color-text);
 }
@@ -330,7 +334,7 @@
   height: 22px;
   border-radius: 50%;
   background: var(--carrier-blue-tint-2);
-  color: var(--carrier-blue);
+  color: var(--carrier-blue-dark);
   font-size: 12px;
   font-weight: 700;
 }
@@ -338,12 +342,12 @@
 .swp-optional {
   margin-left: auto;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: 4px;
   background: #F1F3F5;
   color: var(--color-text-muted);
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 1px;
   text-transform: uppercase;
 }
 
@@ -355,13 +359,13 @@
   font-size: 14px;
   padding: 0 14px;
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: 8px;
   background: #fff;
   color: var(--color-text);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .swp-field__input::placeholder {
-  color: #9aa6ba;
+  color: #999D9F;
 }
 .swp-field__input:hover:not(:disabled) {
   border-color: var(--carrier-light-blue);
@@ -369,7 +373,7 @@
 .swp-field__input:focus {
   outline: none;
   border-color: var(--carrier-light-blue);
-  box-shadow: 0 0 0 4px rgba(0, 120, 200, 0.14);
+  box-shadow: 0 0 0 4px rgba(12, 119, 205, 0.14);
 }
 .swp-field__input:disabled {
   background: #F1F3F5;
@@ -383,13 +387,13 @@
   gap: 10px;
 }
 .swp-dates__to {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-text-muted);
 }
 
 .swp-field__hint {
-  font-size: 12.5px;
-  line-height: 1.45;
+  font-size: 12px;
+  line-height: 1.4;
   color: var(--color-text-muted);
 }
 
@@ -402,14 +406,14 @@
   gap: 12px 20px;
   margin-top: 22px;
   padding: 14px 16px 14px 20px;
-  border-radius: 14px;
+  border-radius: 8px;
   background: var(--carrier-blue-tint);
   border: 1px solid var(--carrier-blue-tint-2);
 }
 .swp-fetchbar__hint {
   flex: 1 1 260px;
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
   color: var(--color-text-muted);
 }
@@ -420,13 +424,13 @@
   gap: 8px;
   padding: 11px 24px;
   border: none;
-  border-radius: 999px;
-  background: linear-gradient(135deg, var(--carrier-blue), var(--carrier-light-blue));
+  border-radius: 8px;
+  background: var(--btn-primary);
   color: #fff;
   font: inherit;
   font-size: 14px;
   font-weight: 700;
-  box-shadow: 0 6px 16px rgba(20, 22, 24, 0.3);
+  box-shadow: none;
   cursor: pointer;
   transition: filter 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 }
@@ -436,8 +440,7 @@
 }
 .swp-fetch:hover:not(:disabled) {
   filter: brightness(1.08);
-  box-shadow: 0 8px 20px rgba(20, 22, 24, 0.4);
-  transform: translateY(-1px);
+  box-shadow: none;
 }
 .swp-fetch:disabled {
   background: #DCDEE0;
@@ -472,7 +475,7 @@
   align-items: center;
   gap: 10px;
   padding: 6px 2px;
-  font-size: 13px;
+  font-size: 14px;
   border-bottom: 1px solid var(--color-border);
   cursor: pointer;
 }
@@ -488,7 +491,7 @@
 
 .swp-picker__status {
   font-weight: 600;
-  color: var(--carrier-blue);
+  color: var(--carrier-blue-dark);
   min-width: 78px;
 }
 
@@ -503,14 +506,14 @@
   border: none;
   padding: 0;
   font: inherit;
-  color: var(--carrier-blue);
+  color: var(--carrier-blue-dark);
   text-decoration: underline;
   cursor: pointer;
 }
 
 .swp-summary {
   margin: 14px 0 0;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--color-text);
 }
@@ -529,7 +532,7 @@
 
 .source-toggle__option {
   font: inherit;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   padding: 8px 16px;
   border: none;
@@ -543,7 +546,7 @@
 }
 
 .source-toggle__option--active {
-  background: var(--carrier-blue);
+  background: var(--carrier-blue-dark);
   color: #fff;
 }
 
@@ -563,7 +566,7 @@
   border: 1px solid var(--color-border);
   border-radius: 999px;
   background: #fff;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--color-text);
   cursor: pointer;
@@ -577,11 +580,11 @@
 .swp-check:has(input:checked) {
   background: var(--carrier-blue-tint);
   border-color: var(--carrier-light-blue);
-  color: var(--carrier-blue);
+  color: var(--carrier-blue-dark);
 }
 
 .swp-check input {
-  accent-color: var(--carrier-blue);
+  accent-color: #434749;
   margin: 0;
 }
 
@@ -594,7 +597,7 @@
   box-sizing: border-box;
   resize: vertical;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12.5px;
+  font-size: 12px;
   margin-bottom: 4px;
 }
 
@@ -685,4 +688,13 @@ button.swp-picker__row--button:hover:not(:disabled) {
 }
 .upload-page__audience .upload-page__subheading {
   margin-bottom: 4px;
+}
+
+/* Phone: the floating bar uses compact buttons (32px, 12px text), the same as the desktop bar, so the labels do not wrap. */
+@media (max-width: 720px) {
+  .upload-page__actions .btn {
+    min-height: 32px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
 }

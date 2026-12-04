@@ -1,9 +1,11 @@
 :root {
-  --carrier-blue: #0659F9;
+  --carrier-blue: #0C77CD;
   --carrier-blue-dark: #102B6E;
-  --carrier-light-blue: #0E49C7;
-  --carrier-blue-tint: #EEF3FF;
-  --carrier-blue-tint-2: #D9E5FE;
+  --btn-primary: #102B6E; /* filled buttons use the dark blue of the "Source Data" title (Air primary dark) */
+  --btn-primary-hover: #0D2358; /* Air snackbar blue, a little darker */
+  --carrier-light-blue: #154479;
+  --carrier-blue-tint: #EDF7FE;
+  --carrier-blue-tint-2: rgba(12, 119, 205, 0.14);
 
   --color-bg: #F6F8FA;
   --color-surface: #ffffff;
@@ -28,15 +30,18 @@
   --accent-amber-solid: #FFC800; /* amber borders, dots and fills */
   --accent-amber-bg: #FFF5D0;
 
-  --radius-sm: 6px;
+  --radius-sm: 4px; /* AIR chips, alerts, tooltips */
   --radius-input: 8px; /* AIR styleTokens.borderRadius.large: inputs, selects, text areas */
   --radius-md: 8px;
-  --radius-lg: 12px;
+  --radius-lg: 8px;
 
-  /* AIR elevations: 1 = AppBar outline, 2 = resting card, 4 = menu / raised card, 6 = modal / picker */
-  --shadow-sm: 0 1px 3px rgba(20, 22, 24, 0.12), 0 1px 2px rgba(20, 22, 24, 0.08);
-  --shadow-md: 0 4px 8px rgba(20, 22, 24, 0.12), 0 2px 4px rgba(20, 22, 24, 0.08);
-  --shadow-modal: 0 11px 15px rgba(20, 22, 24, 0.2), 0 24px 38px rgba(20, 22, 24, 0.14);
+  /* AIR elevations (Foundations / Shadows): 2 = resting card, 4 = menu / raised card, 6 = modal / picker / drawer */
+  --shadow-sm: 0 1px 1px rgba(20, 22, 24, 0.25), 0 0 1px rgba(20, 22, 24, 0.31);
+  --shadow-md: 0 8px 12px rgba(20, 22, 24, 0.15), 0 0 1px rgba(20, 22, 24, 0.31);
+  --shadow-modal: 0 18px 28px rgba(20, 22, 24, 0.15), 0 0 1px rgba(20, 22, 24, 0.31);
+  /* Air icons drawn from CSS (used as a mask, so they take the text colour) */
+  --air-icon-loading: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%2017C12.5523%2017%2013%2017.4477%2013%2018V22C13%2022.5523%2012.5523%2023%2012%2023C11.4477%2023%2011%2022.5523%2011%2022V18C11%2017.4477%2011.4477%2017%2012%2017Z%22%20fill%3D%22black%22%3E%3C%2Fpath%3E%3Cpath%20d%3D%22M7.04297%2015.543C7.43349%2015.1524%208.06651%2015.1524%208.45703%2015.543C8.84756%2015.9335%208.84756%2016.5665%208.45703%2016.957L5.62891%2019.7852C5.23838%2020.1757%204.60537%2020.1757%204.21484%2019.7852C3.82432%2019.3946%203.82432%2018.7616%204.21484%2018.3711L7.04297%2015.543Z%22%20fill%3D%22black%22%3E%3C%2Fpath%3E%3Cpath%20d%3D%22M15.543%2015.543C15.9335%2015.1524%2016.5665%2015.1524%2016.957%2015.543L19.7852%2018.3711C20.1757%2018.7616%2020.1757%2019.3946%2019.7852%2019.7852C19.3946%2020.1757%2018.7616%2020.1757%2018.3711%2019.7852L15.543%2016.957C15.1524%2016.5665%2015.1524%2015.9335%2015.543%2015.543Z%22%20fill%3D%22black%22%3E%3C%2Fpath%3E%3Cpath%20d%3D%22M6%2011C6.55228%2011%207%2011.4477%207%2012C7%2012.5523%206.55228%2013%206%2013H2C1.44772%2013%201%2012.5523%201%2012C1%2011.4477%201.44772%2011%202%2011H6Z%22%20fill%3D%22black%22%3E%3C%2Fpath%3E%3Cpath%20d%3D%22M22%2011C22.5523%2011%2023%2011.4477%2023%2012C23%2012.5523%2022.5523%2013%2022%2013H18C17.4477%2013%2017%2012.5523%2017%2012C17%2011.4477%2017.4477%2011%2018%2011H22Z%22%20fill%3D%22black%22%3E%3C%2Fpath%3E%3Cpath%20d%3D%22M4.21484%204.29297C4.60538%203.90257%205.23842%203.90249%205.62891%204.29297L8.45703%207.12109C8.84751%207.51158%208.84743%208.14462%208.45703%208.53516C8.06651%208.92568%207.43349%208.92568%207.04297%208.53516L4.21484%205.70703C3.82432%205.31651%203.82432%204.68349%204.21484%204.29297Z%22%20fill%3D%22black%22%3E%3C%2Fpath%3E%3Cpath%20d%3D%22M18.3711%204.29297C18.7616%203.90248%2019.3946%203.90257%2019.7852%204.29297C20.1757%204.68349%2020.1757%205.31651%2019.7852%205.70703L16.957%208.53516C16.5665%208.92568%2015.9335%208.92568%2015.543%208.53516C15.1526%208.14462%2015.1525%207.51158%2015.543%207.12109L18.3711%204.29297Z%22%20fill%3D%22black%22%3E%3C%2Fpath%3E%3Cpath%20d%3D%22M12%201C12.5523%201%2013%201.44772%2013%202V6C13%206.55228%2012.5523%207%2012%207C11.4477%207%2011%206.55228%2011%206V2C11%201.44772%2011.4477%201%2012%201Z%22%20fill%3D%22black%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E");
+  --air-icon-arrow-forward: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12.2129%204.41944C12.4793%204.4112%2012.7122%204.50675%2012.9121%204.70654L19.5127%2011.3062C19.6126%2011.4061%2019.6829%2011.5148%2019.7246%2011.6313C19.7663%2011.748%2019.7871%2011.8731%2019.7871%2012.0063C19.7871%2012.1397%2019.7663%2012.2647%2019.7246%2012.3813C19.6829%2012.498%2019.6127%2012.6066%2019.5127%2012.7065L12.9121%2019.3062C12.7288%2019.4895%2012.4996%2019.5815%2012.2246%2019.5815C11.9498%2019.5815%2011.7126%2019.4894%2011.5127%2019.3062C11.3128%2019.1062%2011.213%2018.8691%2011.2129%2018.5942C11.2129%2018.3192%2011.3127%2018.0813%2011.5127%2017.8813L16.3877%2013.0063H5.21289C4.92962%2013.0063%204.69164%2012.9108%204.5%2012.7192C4.30833%2012.5276%204.21289%2012.2897%204.21289%2012.0063C4.21292%2011.7232%204.30853%2011.486%204.5%2011.2944C4.69167%2011.1028%204.92956%2011.0063%205.21289%2011.0063H16.3877L11.4873%206.10694C11.2874%205.907%2011.1919%205.67329%2011.2002%205.40674C11.2085%205.14008%2011.3127%204.90654%2011.5127%204.70654C11.7127%204.52324%2011.9462%204.42777%2012.2129%204.41944Z%22%20fill%3D%22black%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E");
   --color-snackbar: #0D2358;
   --color-disabled-bg: #F1F3F5;
   --color-disabled-text: #B9BCBE;
@@ -64,7 +69,7 @@
   --type-body2: 400 14px/1.45 var(--font-sans);
   --type-body3: 400 12px/1.4 var(--font-sans); --type-body3-spacing: 0.25px;
 
-  --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 /* Full-HD screens (1920x1080): use the width instead of leaving a 1080px column with empty sides. */
@@ -121,52 +126,60 @@ textarea {
    reacts the same. Change them here, not per page.
    ========================================================================= */
 
-/* -- Buttons: 14px bold, 6px radius, 11px 24px padding ----------------- */
+/* -- Buttons (AIR): large = 48px high, 22px side padding, 8px radius; .btn--sm = 32px high, 10px side padding, 12px bold -- */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border-radius: var(--radius-sm);
-  padding: 11px 24px;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.2;
+  border-radius: var(--radius-input);
+  min-height: 48px;
+  padding: 0 22px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .btn > svg {
-  width: 14px;
-  height: 14px;
+  width: 18px;
+  height: 18px;
+}
+
+.btn--sm > svg {
+  width: 16px;
+  height: 16px;
 }
 
 .btn--sm {
-  padding: 7px 16px;
-  font-size: 12.5px;
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .btn--primary {
-  background: var(--carrier-blue);
-  border: 1px solid var(--carrier-blue);
+  background: var(--btn-primary);
+  border: 1px solid var(--btn-primary);
   color: #fff;
 }
 
 .btn--primary:hover:not(:disabled) {
-  background: #0E49C7; /* AIR primary contained hover */
-  border-color: #0E49C7;
+  background: var(--btn-primary-hover); /* contained hover: Air Data Vis dark blue */
+  border-color: var(--btn-primary-hover);
 }
 
 .btn--secondary {
   background: transparent;
-  border: 1px solid #A4C3FD; /* AIR primary outlined resting border */
+  border: 1px solid rgba(12, 119, 205, 0.45); /* outlined resting border: soft tint of the button blue */
   color: var(--carrier-blue);
 }
 
 .btn--secondary:hover:not(:disabled) {
-  background: #EEF3FF; /* AIR outlined hover background */
+  background: #EDF7FE; /* AIR outlined hover background */
   border-color: var(--carrier-blue);
-  color: #0E49C7;
+  color: #154479;
 }
 
 /* AI actions: filled purple with a sparkle icon, so it is obvious the AI is doing the work. */
@@ -225,12 +238,12 @@ textarea {
   letter-spacing: 1px;
   text-transform: uppercase;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   white-space: nowrap;
 }
 
-.tag--feature { background: var(--carrier-blue-tint-2); color: var(--carrier-blue); }
-.tag--analysis { background: var(--carrier-blue-tint-2); color: var(--carrier-blue); }
+.tag--feature { background: var(--carrier-blue-tint-2); color: var(--carrier-light-blue); }
+.tag--analysis { background: var(--carrier-blue-tint-2); color: var(--carrier-light-blue); }
 .tag--configuration { background: var(--accent-amber-bg); color: var(--accent-amber); }
 .tag--existing { background: var(--accent-teal-bg); color: var(--accent-teal); }
 .tag--attention { background: var(--accent-amber-bg); color: var(--accent-amber); }
@@ -241,17 +254,17 @@ textarea {
 
 /* -- Tab count pill: same on every tab strip (Audit, Planner, ...) -------- */
 .count-pill {
-  font-size: 10.5px;
-  font-weight: 800;
+  font-size: 10px;
+  font-weight: 700;
   background: var(--carrier-blue-tint-2);
   color: var(--carrier-blue);
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   padding: 1px 6px;
 }
 
 .is-active > .count-pill,
 .count-pill--active {
-  background: var(--carrier-blue);
+  background: var(--carrier-blue-dark);
   color: #fff;
 }
 
@@ -357,4 +370,49 @@ video {
   html body .btn {
     min-height: 40px;
   }
+}
+
+/* ==============================================================================================
+   AIR layer: form controls and icons. Written with :where() so it has no weight of its own: a
+   component that styles its own field (border, height) still wins, and every field that does
+   not gets the Air look.
+   ============================================================================================== */
+
+/* Fields and buttons use the page font (browsers give form controls their own font by default). */
+:where(input, textarea, select, button) {
+  font-family: inherit;
+}
+
+/* AIR text field: 1px #D5D8D9 outline, darker on hover, primary on focus. */
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="button"]):not([type="submit"]), textarea) {
+  border: 1px solid #D5D8D9;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="button"]):not([type="submit"]), textarea):hover:not(:disabled) {
+  border-color: #999D9F;
+}
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="button"]):not([type="submit"]), textarea):focus {
+  border-color: var(--carrier-blue);
+  box-shadow: 0 0 0 1px var(--carrier-blue);
+}
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="button"]):not([type="submit"]), textarea):disabled {
+  background-color: var(--color-disabled-bg);
+  color: var(--color-disabled-text);
+}
+
+/* AIR checkbox: 18px, neutral tick (#434749). */
+:where(input[type="checkbox"]) {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: #434749;
+  cursor: pointer;
+}
+
+/* An Air icon placed next to text takes the size of the text. */
+:where(.air-icon) {
+  width: 1.2em;
+  height: 1.2em;
+  flex: none;
 }

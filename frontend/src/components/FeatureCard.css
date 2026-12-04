@@ -60,7 +60,7 @@
 
 .feature-card__name {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--color-text);
 }
@@ -73,16 +73,16 @@
 }
 
 .feature-card__code-label {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
   color: var(--color-text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 1px;
 }
 
 .feature-card__code {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 12px;
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
   color: var(--color-text);
   background: var(--color-bg);
@@ -95,11 +95,11 @@
 
 .feature-card__column {
   align-self: flex-start;
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
   color: var(--color-text-muted);
   background: var(--carrier-blue-tint);
-  border-radius: 999px;
+  border-radius: 4px;
   padding: 2px 10px;
 }
 
@@ -111,37 +111,37 @@
 }
 
 .feature-card__ai-badge {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--accent-purple);
   background: var(--accent-purple-bg);
-  border-radius: 999px;
+  border-radius: 4px;
   padding: 2px 8px;
 }
 
 .feature-card__custom-badge {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--accent-teal);
   background: var(--accent-teal-bg);
-  border-radius: 999px;
+  border-radius: 4px;
   padding: 2px 8px;
 }
 
 .feature-card__description {
   margin: 14px 0 0;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--color-text-muted);
-  line-height: 1.5;
+  line-height: 1.4;
 }
 
 .feature-card__coverage {
   margin: 10px 0 0;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--color-text);
 }
@@ -160,7 +160,7 @@
   grid-template-columns: 110px 1fr 44px;
   align-items: center;
   gap: 8px;
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
 .feature-card__dist-label {
@@ -211,14 +211,14 @@
 
 .feature-card__stat-value {
   display: block;
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
   color: var(--carrier-blue);
 }
 
 .feature-card__stat-label {
   display: block;
-  font-size: 10.5px;
+  font-size: 10px;
   color: var(--color-text-muted);
   margin-top: 2px;
 }
@@ -234,26 +234,26 @@
 
 .feature-card__modal-description {
   margin: 0 0 18px;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--color-text-muted);
-  line-height: 1.6;
+  line-height: 1.45;
 }
 
 .feature-card__validation-note {
   margin: 0;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
+  padding: 6px 16px;
+  border-radius: 4px;
   background: var(--color-bg-subtle);
   border: 1px solid var(--color-border);
   color: var(--color-text-muted);
-  font-size: 12.5px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.45;
 }
 
 .feature-card__needed-by {
   margin: 8px 0 0;
-  font-size: 12.5px;
-  line-height: 1.45;
+  font-size: 12px;
+  line-height: 1.4;
   color: var(--color-text-muted);
 }
 
@@ -268,14 +268,14 @@
 
 .feature-card__section-title {
   margin: 0 0 8px;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--color-text);
 }
 
 .feature-card__section-text {
   margin: 0 0 10px;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--color-text-muted);
 }
 

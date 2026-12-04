@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import "./Modal.css";
-
+
+import { AirSvg } from "./icons";
 interface ModalProps {
   title: string;
   onClose: () => void;
@@ -34,7 +35,7 @@ export default function Modal({ title, onClose, children, headerExtra, resetScro
           <div className="modal__head-right">
             {headerExtra}
             <button type="button" className="modal__close" onClick={onClose} aria-label="Close">
-              ✕
+              <AirSvg name="clear" />
             </button>
           </div>
         </div>

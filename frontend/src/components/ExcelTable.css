@@ -12,7 +12,7 @@
 }
 
 .excel-table__count {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--color-text-muted, #64686B);
 }
 
@@ -20,9 +20,9 @@
   background: none;
   border: none;
   padding: 0;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
-  color: var(--carrier-light-blue, #0E49C7);
+  color: var(--carrier-light-blue, #154479);
   cursor: pointer;
 }
 
@@ -30,7 +30,7 @@
   overflow: auto;
   max-height: 460px;
   border: 1px solid var(--color-border, #DCDEE0);
-  border-radius: var(--radius-md, 10px);
+  border-radius: var(--radius-md, 8px);
 }
 
 .excel-table__table {
@@ -38,12 +38,12 @@
   min-width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
 .excel-table__table th,
 .excel-table__table td {
-  padding: 6px 14px;
+  padding: 6px 16px;
   white-space: nowrap;
   border-right: 1px solid var(--color-border, #F1F3F5);
   border-top: 1px solid var(--color-border, #F1F3F5);
@@ -57,10 +57,8 @@
   top: 0;
   z-index: 2;
   border-top: none;
-  font-size: 11.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--color-text-muted, #64686B);
   background: var(--color-surface-raised, #F6F8FA);
 }
@@ -84,18 +82,18 @@
 
 /* The value being corrected: a tinted, bolder column from header to last row. */
 .excel-table__table th.is-highlight {
-  color: var(--carrier-blue, #0659F9);
-  background: var(--carrier-blue-tint-2, #D9E5FE);
+  color: var(--carrier-blue, #0C77CD);
+  background: var(--carrier-blue-tint-2);
 }
 
 .excel-table__table td.is-highlight {
   font-weight: 700;
-  color: var(--carrier-blue, #0659F9);
-  background: var(--carrier-blue-tint, #EEF3FF);
+  color: var(--carrier-blue, #0C77CD);
+  background: var(--carrier-blue-tint, #EDF7FE);
 }
 
 .excel-table__table tbody tr:hover td:not(.is-highlight) {
-  background: var(--carrier-blue-tint, #EEF3FF);
+  background: var(--carrier-blue-tint, #EDF7FE);
 }
 
 .excel-table__head {
@@ -112,8 +110,8 @@
 }
 
 .excel-table__sort-mark {
-  font-size: 12.5px;
-  color: var(--carrier-blue, #0659F9);
+  font-size: 12px;
+  color: var(--carrier-blue, #0C77CD);
 }
 
 .excel-table__menu-btn {
@@ -140,7 +138,7 @@
 /* A filtered column's button stays lit, like Excel's filled funnel. */
 .excel-table__menu-btn.is-active {
   color: #fff;
-  background: var(--carrier-blue, #0659F9);
+  background: var(--carrier-blue-dark);
 }
 
 .excel-table__empty {
@@ -158,9 +156,9 @@
   padding: 6px;
   background: var(--color-surface, #fff);
   border: 1px solid var(--color-border, #DCDEE0);
-  border-radius: var(--radius-md, 10px);
-  box-shadow: 0 10px 28px rgba(20, 22, 24, 0.22);
-  font-size: 12.5px;
+  border-radius: var(--radius-md, 8px);
+  box-shadow: var(--shadow-md);
+  font-size: 12px;
   text-transform: none;
   letter-spacing: normal;
 }
@@ -179,7 +177,7 @@
 }
 
 .excel-menu__item:hover:not(:disabled) {
-  background: var(--carrier-blue-tint, #EEF3FF);
+  background: var(--carrier-blue-tint, #EDF7FE);
 }
 
 .excel-menu__item:disabled {
@@ -189,8 +187,8 @@
 
 .excel-menu__item.is-on {
   font-weight: 700;
-  color: var(--carrier-blue, #0659F9);
-  background: var(--carrier-blue-tint, #EEF3FF);
+  color: var(--carrier-blue, #0C77CD);
+  background: var(--carrier-blue-tint, #EDF7FE);
 }
 
 .excel-menu__divider {
@@ -226,11 +224,11 @@
 }
 
 .excel-menu__check:hover {
-  background: var(--carrier-blue-tint, #EEF3FF);
+  background: var(--carrier-blue-tint, #EDF7FE);
 }
 
 .excel-menu__check input {
-  accent-color: var(--carrier-blue, #0659F9);
+  accent-color: #434749;
 }
 
 .excel-menu__value {
@@ -242,13 +240,13 @@
 }
 
 .excel-menu__n {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--color-text-muted, #999D9F);
 }
 
 .excel-menu__more {
   padding: 6px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--color-text-muted, #64686B);
 }
 
@@ -259,11 +257,11 @@
 }
 
 .excel-table__table tr.is-selected td {
-  background: #fdf1dc;
+  background: #FFF5D0;
 }
 
 .excel-table__table tr.is-selected td.is-highlight {
-  background: #fbe3b3;
+  background: rgba(255, 200, 0, 0.35);
 }
 
 .excel-table__table tr.is-selected td:first-child {

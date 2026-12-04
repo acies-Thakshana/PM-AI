@@ -51,30 +51,29 @@
 
 .report-page__slot-title {
   margin: 0;
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
   color: var(--carrier-blue);
 }
 
 .report-page__pill {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.04em;
   color: var(--carrier-blue);
   background: var(--carrier-blue-tint);
-  border-radius: 999px;
+  border-radius: 4px;
   padding: 3px 10px;
 }
 
 .report-page__filename {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--color-text-muted);
   font-weight: 600;
 }
 
 .report-page__error {
   margin: 0 0 14px;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--color-error);
   background: var(--color-error-bg);
   border: 1px solid var(--color-error);
@@ -102,7 +101,7 @@
 }
 
 .report-page__export-label {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--color-text-muted);
 }
@@ -115,22 +114,17 @@
 }
 
 .report-page__language-picker label {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--color-text-muted);
 }
 
-.report-page__language-picker select {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: 6px 10px;
-  font-size: 12.5px;
-  color: var(--color-text);
-  background: var(--color-surface);
+.report-page__language-picker .air-select {
+  min-width: 160px;
 }
 
 .report-page__language-hint {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--color-text-muted);
   font-style: italic;
 }
@@ -164,13 +158,12 @@
 }
 
 .report-page__stat-row .stat-tile__value {
-  font-size: 18px;
-  line-height: 1.2;
+  font-size: 20px;
+  line-height: 1.3;
 }
 
 .report-page__stat-row .stat-tile__label {
-  font-size: 10.5px;
-  letter-spacing: 0.02em;
+  font-size: 10px;
 }
 
 .report-page__stat-row .stat-tile__flourish {
@@ -181,7 +174,7 @@
 
 .report-page__included-title {
   margin: 0 0 10px;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--carrier-blue);
 }
@@ -236,19 +229,18 @@
 }
 
 .report-page__slide-thumb-head input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   cursor: pointer;
   flex-shrink: 0;
 }
 
 .report-page__slide-label {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.04em;
   color: #fff;
   background: var(--carrier-blue);
-  border-radius: 999px;
+  border-radius: 4px;
   padding: 2px 9px;
   white-space: nowrap;
 }
@@ -268,7 +260,7 @@
   background: none;
   border: none;
   padding: 4px 0;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--carrier-blue);
   cursor: pointer;
@@ -298,9 +290,9 @@
 
 .report-page__slide-thumb-caption {
   margin: 6px 0 0;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--color-text-muted);
-  line-height: 1.5;
+  line-height: 1.4;
 }
 
 /* -- final summary (the Report's own, interpretation-based summary --
@@ -331,15 +323,15 @@
 
 .report-page__summary-status {
   margin: 10px 0 0;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--color-text-muted);
 }
 
 .report-page__summary-bullets {
   margin: 10px 0 0;
   padding-left: 20px;
-  font-size: 13.5px;
-  line-height: 1.6;
+  font-size: 14px;
+  line-height: 1.45;
   color: var(--color-text);
 }
 
@@ -362,25 +354,25 @@
 
 .report-page__summary-error {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--color-error);
 }
 
 .report-page__summary-retry {
   border-radius: var(--radius-sm);
   padding: 7px 16px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
-  background: var(--carrier-blue);
-  border: 1px solid var(--carrier-blue);
+  background: var(--btn-primary);
+  border: 1px solid var(--btn-primary);
   color: #fff;
   flex-shrink: 0;
 }
 
 .report-page__summary-retry:hover {
-  background: var(--carrier-light-blue);
-  border-color: var(--carrier-light-blue);
+  background: var(--btn-primary-hover);
+  border-color: var(--btn-primary-hover);
 }
 
 /* -- preview + download actions ------------------------------------------ */
@@ -398,7 +390,7 @@
   gap: 8px;
   border-radius: var(--radius-sm);
   padding: 10px 20px;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 700;
   background: var(--color-surface);
   border: 1px solid var(--carrier-blue);
@@ -429,11 +421,11 @@
   gap: 8px;
   border-radius: var(--radius-sm);
   padding: 10px 20px;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 700;
   text-decoration: none;
-  background: var(--carrier-blue);
-  border: 1px solid var(--carrier-blue);
+  background: var(--btn-primary);
+  border: 1px solid var(--btn-primary);
   color: #fff;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
@@ -445,8 +437,8 @@
 }
 
 .report-page__download-btn:hover {
-  background: var(--carrier-light-blue);
-  border-color: var(--carrier-light-blue);
+  background: var(--btn-primary-hover);
+  border-color: var(--btn-primary-hover);
 }
 
 .report-page__download-btn--disabled {
@@ -466,7 +458,7 @@
 
 .report-page__slide-subtitle {
   margin: 6px 0 0;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--color-text-muted);
 }
@@ -476,19 +468,18 @@
 }
 
 .report-page__stale-badge {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.04em;
   color: var(--accent-amber);
   background: #FFF5D0;
-  border: 1px solid #fcd34d;
-  border-radius: 999px;
+  border: 1px solid #FFC800;
+  border-radius: 4px;
   padding: 2px 9px;
 }
 
 .report-page__stale-note {
   margin: 6px 0 0;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--accent-amber);
 }
 
@@ -501,8 +492,8 @@
 .report-page__added-bullets {
   margin: 8px 0 0;
   padding-left: 18px;
-  font-size: 12.5px;
-  line-height: 1.5;
+  font-size: 12px;
+  line-height: 1.4;
   color: var(--color-text-muted);
 }
 
@@ -526,7 +517,7 @@
 }
 
 .report-page__slide-thumb--child .report-page__entry-name {
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--color-text);
 }
 

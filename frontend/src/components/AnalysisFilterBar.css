@@ -15,14 +15,15 @@
   gap: 6px;
   max-width: 260px;
   border: 1px solid var(--color-border);
-  border-radius: 999px;
+  border-radius: 4px;
   padding: 6px 12px 6px 14px;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--color-text);
   background: var(--color-surface);
   cursor: pointer;
   transition: border-color 0.12s ease, background 0.12s ease;
+  min-height: 32px;
 }
 
 .analysis-filter__pill:hover,
@@ -77,8 +78,8 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  box-shadow: 0 10px 28px rgba(20, 22, 24, 0.22);
-  font-size: 12.5px;
+  box-shadow: var(--shadow-md);
+  font-size: 12px;
 }
 
 .analysis-filter__search:focus,
@@ -97,7 +98,7 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--color-text-muted);
 }
@@ -108,7 +109,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   padding: 6px 8px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-family: inherit;
   color: var(--color-text);
 }
@@ -119,7 +120,7 @@
   background: none;
   padding: 0;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--carrier-light-blue);
   cursor: pointer;
@@ -131,13 +132,13 @@
 }
 
 .analysis-filter__busy {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--color-text-muted);
 }
 
 .analysis-filter__banner {
   margin: 0;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--accent-amber);
 }

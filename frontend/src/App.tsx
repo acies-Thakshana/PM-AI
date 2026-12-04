@@ -23,6 +23,7 @@ import type { TripDataState } from "./context/tripData";
 import { EMPTY_SWP_CONFIG } from "./utils/swpTrips";
 import { ChatProvider } from "./chat/ChatProvider";
 import ChatPanel from "./components/ChatPanel";
+import AirTooltipLayer from "./components/AirTooltipLayer";
 import type { AudienceId } from "./api/planner";
 import type { SwpConfigState } from "./utils/swpTrips";
 
@@ -314,6 +315,7 @@ function App() {
 
   return (
     <BrowserRouter>
+      <AirTooltipLayer />
       <DataSourceContext.Provider value={dataSource}>
       <TripDataContext.Provider value={tripData}>
       <PlannerSkippedContext.Provider value={plannerSkipped}>

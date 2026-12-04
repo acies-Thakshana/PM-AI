@@ -23,12 +23,6 @@ const DIRECTION: Choice<"inbound" | "outbound"> = [
   { value: "outbound", label: "Outbound" },
 ];
 
-const EFFECT = {
-  product: { single: "Suppliers and carriers, and the best supplier/carrier combinations.", multi: "High-volume and high-value products." },
-  legs: { single: "Overall trip performance by carrier.", multi: "Performance by segment, including stopovers at DCs, and the best and worst segment/carrier combinations." },
-  direction: { inbound: "Suppliers.", outbound: "Receivers." },
-} as const;
-
 function Segmented<T extends string>({
   options, value, onChange, disabled,
 }: { options: Choice<T>; value: T | null; onChange: (v: T) => void; disabled?: boolean }) {
@@ -150,24 +144,18 @@ export default function ShipmentProfilePanel({ sessionId, planned, generating }:
           <dt>Products</dt>
           <dd>
             <Segmented options={PRODUCT} value={draft.product_mode} onChange={(product_mode) => set({ product_mode })} disabled={saving || generating} />
-            <p className="profile__evidence">{d.product_mode.evidence}</p>
-            {draft.product_mode && <p className="profile__effect">Focus: {EFFECT.product[draft.product_mode]}</p>}
           </dd>
         </div>
         <div className="profile__row">
           <dt>Transport</dt>
           <dd>
             <Segmented options={LEGS} value={draft.leg_mode} onChange={(leg_mode) => set({ leg_mode })} disabled={saving || generating} />
-            <p className="profile__evidence">{d.leg_mode.evidence}</p>
-            {draft.leg_mode && <p className="profile__effect">Focus: {EFFECT.legs[draft.leg_mode]}</p>}
           </dd>
         </div>
         <div className="profile__row">
           <dt>Direction</dt>
           <dd>
             <Segmented options={DIRECTION} value={draft.direction} onChange={(direction) => set({ direction })} disabled={saving || generating} />
-            <p className="profile__evidence">{d.direction.evidence}</p>
-            {draft.direction && <p className="profile__effect">Focus: {EFFECT.direction[draft.direction]}</p>}
           </dd>
         </div>
         <div className="profile__row">
@@ -194,12 +182,6 @@ export default function ShipmentProfilePanel({ sessionId, planned, generating }:
                 );
               })}
             </div>
-            <p className="profile__evidence">
-              Only focus areas the data can support are offered.{" "}
-              {d.geographic_hotspots_possible
-                ? "Geographic hotspots for alarms and delays, including long transit times, are always included."
-                : "No geographic column was found, so hotspots for alarms and delays cannot be shown by place."}
-            </p>
           </dd>
         </div>
       </dl>

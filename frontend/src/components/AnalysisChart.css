@@ -4,7 +4,7 @@
 
 .analysis-chart__empty {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--color-text-muted);
   padding: 24px 0;
   text-align: center;
@@ -20,20 +20,20 @@
 .analysis-chart__table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
 .analysis-chart__table th {
   text-align: left;
-  font-weight: 700;
-  color: var(--carrier-blue);
-  background: var(--carrier-blue-tint);
-  padding: 8px 10px;
+  font-weight: 600;
+  color: var(--color-text);
+  background: var(--color-bg-subtle);
+  padding: 8px 16px;
   white-space: nowrap;
 }
 
 .analysis-chart__table td {
-  padding: 6px 10px;
+  padding: 6px 16px;
   border-top: 1px solid var(--color-border);
   color: var(--color-text);
   white-space: nowrap;

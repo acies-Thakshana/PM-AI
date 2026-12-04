@@ -2,19 +2,19 @@
   margin: 0 0 20px;
   padding: 18px 20px;
   border: 1px solid #DCDEE0;
-  border-radius: 12px;
+  border-radius: 8px;
   background: #fff;
 }
 
 .profile--folded > summary {
   cursor: pointer;
   font-weight: 700;
-  color: #0659F9;
+  color: #0C77CD;
 }
 
 .profile--error {
-  border-color: #e3a5a5;
-  background: #fdf1f1;
+  border-color: #FBAFA9;
+  background: #FEF4F3;
 }
 
 .profile__lede {
@@ -25,7 +25,7 @@
 .profile__heading {
   margin: 16px 0 8px;
   font-size: 14px;
-  color: #0659F9;
+  color: #0C77CD;
 }
 
 .profile__rows {
@@ -70,7 +70,7 @@
 }
 
 .profile__seg--on {
-  background: #0659F9;
+  background: var(--carrier-blue-dark);
   color: #fff;
 }
 
@@ -79,16 +79,10 @@
   opacity: 0.7;
 }
 
-.profile__evidence,
-.profile__effect,
 .profile__hint {
   margin: 6px 0 0;
-  font-size: 12.5px;
+  font-size: 12px;
   color: #64686B;
-}
-
-.profile__effect {
-  color: #0659F9;
 }
 
 .profile__chips {
@@ -99,18 +93,21 @@
 
 .profile__chip {
   padding: 5px 12px;
-  border-radius: 999px;
+  border-radius: 4px;
   border: 1.5px solid #DCDEE0;
   background: #fff;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
 }
 
 .profile__chip--on {
-  border-color: #0659F9;
-  background: #D9E5FE;
-  color: #0659F9;
+  border-color: var(--carrier-blue-dark);
+  background: var(--carrier-blue-tint-2);
+  color: var(--carrier-blue-dark);
   font-weight: 600;
 }
 
@@ -121,12 +118,12 @@
 
 .profile__chip-note {
   font-weight: 400;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .profile__error {
   margin: 12px 0 0;
-  color: #b3261e;
+  color: #E71B0C;
 }
 
 .profile__actions {

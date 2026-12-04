@@ -79,7 +79,7 @@ const FILL_LAYOUT: Partial<Plotly.Layout> = {
   height: undefined,
   autosize: true,
   margin: { l: 44, r: 44, t: 30, b: 24 },
-  font: { ...AXIS_FONT, family: "Arial, sans-serif", size: 9 },
+  font: { ...AXIS_FONT, family: "inherit", size: 9 },
   legend: { ...LEGEND_TOP, font: { size: 9, color: CHART_COLORS.text } },
 };
 const FILL_CONFIG: Partial<Plotly.Config> = { ...PLOTLY_CONFIG, displayModeBar: false };

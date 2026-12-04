@@ -9,7 +9,7 @@ import StepIndicator from "../components/StepIndicator";
 import PageHeader from "../components/PageHeader";
 import PageNav from "../components/PageNav";
 import Collapsible from "../components/Collapsible";
-import { IconSparkle } from "../components/icons";
+import { AirSvg, IconSparkle } from "../components/icons";
 import { fetchSuggestions, persistDecisions } from "../api/planner";
 import { clearAnalysisDefinitions, clearFeatureDefinitions, uploadAnalysisDefinitions, uploadFeatureDefinitions } from "../api/audit";
 import type { FilesState } from "../App";
@@ -251,11 +251,7 @@ export default function PlannerPage({ sessionId, files }: PlannerPageProps) {
 
         <PageHeader
           icon={
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M12 2L2 7l10 5 10-5-10-5z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-              <path d="M2 17l10 5 10-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-              <path d="M2 12l10 5 10-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
+            <AirSvg name="apps" />
           }
           title="AI Planner"
           subtitle="The Planner has read your brief and the column details of your data. Review its suggested features and analyses below, then accept or reject each one here, or in the assistant, before proceeding to the data audit."

@@ -1,0 +1,107 @@
+/* Air select: field 8px radius, outlined #D5D8D9 (hover #999D9F, open/focus primary); menu 4px radius, 40px items. */
+.air-select {
+  position: relative;
+  display: inline-block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.air-select__field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px 0 16px;
+  background: var(--color-surface);
+  border: 1px solid #D5D8D9;
+  border-radius: var(--radius-input);
+  color: var(--color-text);
+  font: var(--type-body2);
+  text-align: left;
+  cursor: pointer;
+}
+
+.air-select--sm .air-select__field {
+  min-height: 32px;
+  padding: 0 8px 0 12px;
+  font-size: 12px;
+}
+
+.air-select__field:hover {
+  border-color: #999D9F;
+}
+
+.air-select.is-open .air-select__field,
+.air-select__field:focus-visible {
+  border-color: var(--carrier-blue);
+  outline: none;
+  box-shadow: 0 0 0 1px var(--carrier-blue);
+}
+
+.air-select__value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.air-select__value--placeholder {
+  color: var(--color-text-muted);
+}
+
+.air-select__chevron {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--color-text-muted);
+  transition: transform 0.15s ease;
+}
+
+.air-select.is-open .air-select__chevron {
+  transform: rotate(180deg);
+}
+
+.air-select__menu {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 100%;
+  max-height: 320px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  background: var(--color-surface);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md); /* AIR elevation 4: menus */
+}
+
+.air-select__menu--wide {
+  width: max-content;
+  max-width: min(520px, 90vw);
+}
+
+.air-select__item {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  font: var(--type-body2);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.air-select__item.is-active {
+  background: #1416180A; /* AIR hover */
+}
+
+.air-select__item.is-selected {
+  background: #F1F3F5; /* AIR selected */
+}
+
+.air-select__item.is-selected.is-active {
+  background: #E7E9EB; /* AIR selected hover */
+}

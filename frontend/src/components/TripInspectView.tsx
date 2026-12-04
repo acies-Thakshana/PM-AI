@@ -6,6 +6,7 @@ import { fetchTripRaw } from "../api/swp";
 import type { SwpMapPoint, SwpTripRaw } from "../api/swp";
 import { CHART_COLORS, CHART_PALETTE } from "../utils/chartTheme";
 import "./TripInspectView.css";
+import AirSelect from "./AirSelect";
 
 const Plot = createPlotlyComponent(Plotly);
 
@@ -27,7 +28,7 @@ const axisGroup = (sensor: string) => AXIS_GROUP[sensor] ?? sensor;
 const AXIS_STEP = 0.09; // width of the plot kept free for each axis beyond the second
 
 const PLOTLY_CONFIG: Partial<Plotly.Config> = { displayModeBar: "hover", displaylogo: false, responsive: true };
-const START_COLOR = "#2E7D32";
+const START_COLOR = "#33862F";
 const END_COLOR = "#E71B0C";
 
 /** Zoom level that fits the route in the map box (Web Mercator: the whole world is 360 degrees wide at zoom 0). */
@@ -38,7 +39,7 @@ function zoomFor(points: SwpMapPoint[]): number {
   return Math.max(1, Math.min(13, Math.log2(360 / span) - 0.6));
 }
 
-const SELECT_COLOR = "#F9A825";
+const SELECT_COLOR = "#FF8C00";
 const SELECT_ZOOM = 12;
 const WINDOWS = [15, 30, 60] as const; // minutes of the trip shown in the chart around a chosen point
 
@@ -300,9 +301,13 @@ export default function TripInspectView({ sessionId, tripId, programId = "", loa
           <div className="trip-inspect__controls">
             <label>
               Show{" "}
-              <select value={windowMin} onChange={(e) => { setWindowMin(Number(e.target.value)); setZoomed(true); }}>
-                {WINDOWS.map((m) => <option key={m} value={m}>{m < 60 ? `${m} minutes` : "1 hour"}</option>)}
-              </select>{" "}
+              <AirSelect
+                size="sm"
+                ariaLabel="Time window around the selected point"
+                value={String(windowMin)}
+                options={WINDOWS.map((m) => ({ value: String(m), label: m < 60 ? `${m} minutes` : "1 hour" }))}
+                onChange={(v) => { setWindowMin(Number(v)); setZoomed(true); }}
+              />{" "}
               around the selected point
             </label>
             <button type="button" className="btn btn--secondary btn--sm" onClick={() => { setZoomed(!zoomed); setMapFocus(!zoomed); }}>

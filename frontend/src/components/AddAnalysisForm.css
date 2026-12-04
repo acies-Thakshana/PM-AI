@@ -6,7 +6,7 @@
 
 .add-analysis-form__ai-hint {
   margin: 4px 0 0;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 400;
   color: var(--color-text-muted);
 }
@@ -15,20 +15,21 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--color-text);
 }
 
 .add-analysis-form__field input[type="text"] {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: 8px 10px;
-  font-size: 13.5px;
+  border: 1px solid #D5D8D9;
+  border-radius: var(--radius-input);
+  padding: 0 16px;
+  font-size: 14px;
   font-family: inherit;
   font-weight: 400;
   color: var(--color-text);
   background: var(--color-surface);
+  min-height: 48px;
 }
 
 .add-analysis-form__field input[type="text"]:focus {
@@ -40,7 +41,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   padding: 8px 10px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
   font-weight: 400;
   color: var(--accent-purple);
@@ -69,11 +70,14 @@
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text);
-  border-radius: 999px;
+  border-radius: 4px;
   padding: 4px 10px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
 }
 
 .add-analysis-form__chip:hover {
@@ -83,12 +87,12 @@
 
 .add-analysis-form__error {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--color-error);
   background: var(--color-error-bg);
   border: 1px solid var(--color-error);
-  border-radius: var(--radius-sm);
-  padding: 6px 10px;
+  border-radius: 4px;
+  padding: 6px 16px;
 }
 
 .add-analysis-form__actions {
@@ -102,7 +106,7 @@
 
 .add-analysis-form__warn {
   margin: 0;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--accent-amber);
 }
@@ -129,7 +133,7 @@
 
 .add-analysis-form__section-title {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--carrier-blue);
 }
@@ -138,9 +142,9 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   padding: 8px 10px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-family: inherit;
-  line-height: 1.5;
+  line-height: 1.4;
   color: var(--color-text);
   background: var(--color-surface);
   resize: vertical;
@@ -165,7 +169,7 @@
   gap: 10px;
   border-radius: var(--radius-sm);
   padding: 10px 12px;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--color-text);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -177,12 +181,12 @@
 
 .add-analysis-form__badge {
   flex-shrink: 0;
-  border-radius: 999px;
+  border-radius: 4px;
   padding: 3px 9px;
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 1px;
 }
 
 .add-analysis-form__badge--template {
@@ -206,9 +210,9 @@
   align-items: center;
   gap: 6px;
   border: 1px solid var(--color-border);
-  border-radius: 999px;
+  border-radius: 4px;
   padding: 5px 12px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--color-text);
   background: var(--color-surface);
@@ -222,7 +226,7 @@
 }
 
 .add-analysis-form__recommended {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
   color: var(--color-success);
 }
@@ -238,7 +242,7 @@
 }
 
 .add-analysis-form__preview-label {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--color-text-muted);
 }
@@ -257,7 +261,7 @@
   align-items: baseline;
   flex-wrap: wrap;
   gap: 4px 8px;
-  font-size: 12.5px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -271,9 +275,9 @@
 }
 
 .add-analysis-form__filter-kind {
-  border-radius: 999px;
+  border-radius: 4px;
   padding: 1px 8px;
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
   color: var(--accent-teal);
   background: var(--accent-teal-bg);
@@ -282,13 +286,13 @@
 .add-analysis-form__filter-reason {
   flex-basis: 100%;
   padding-left: 22px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--color-text-muted);
 }
 
 .add-analysis-form__notes {
   margin: 0;
   padding-left: 18px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--accent-amber);
 }

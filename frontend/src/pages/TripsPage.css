@@ -24,7 +24,7 @@
   border-radius: var(--radius-md);
   padding: 12px 16px;
   color: var(--color-error);
-  font-size: 13.5px;
+  font-size: 14px;
   margin-bottom: 16px;
 }
 
@@ -54,14 +54,14 @@
 }
 
 .trips-tile__value {
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 700;
   color: var(--carrier-blue);
   line-height: 1.1;
 }
 
 .trips-tile__label {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-text-muted);
 }
 
@@ -77,7 +77,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -85,7 +85,7 @@
 .trips-filters__search,
 .trips-table input[type="datetime-local"] {
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   padding: 6px 8px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -106,12 +106,12 @@
 .trips-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .trips-table th {
   text-align: left;
-  padding: 10px 12px;
+  padding: 10px 16px;
   background: #F6F8FA;
   color: var(--color-text-muted);
   font-weight: 600;
@@ -119,7 +119,7 @@
 }
 
 .trips-table td {
-  padding: 8px 12px;
+  padding: 8px 16px;
   border-top: 1px solid var(--color-border);
   vertical-align: middle;
 }
@@ -155,7 +155,7 @@
 
 .swp-arrival-input {
   font: inherit;
-  font-size: 12.5px;
+  font-size: 12px;
   padding: 4px 6px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -163,14 +163,14 @@
 }
 
 .btn--small {
-  font-size: 12.5px;
+  font-size: 12px;
   padding: 5px 10px;
 }
 
 .trips-status {
   display: inline-block;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: 4px;
   font-weight: 600;
   font-size: 12px;
   background: #F1F3F5;
@@ -178,17 +178,17 @@
 }
 
 .trips-status--arrived {
-  background: #e3f4e6;
-  color: #1d6b2c;
+  background: #EDF8EC;
+  color: #33862F;
 }
 
 .trips-status--intransit {
-  background: #e4effd;
-  color: #0b4fa8;
+  background: #EDF7FE;
+  color: #154479;
 }
 
 .trips-edited {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: #7D6200;
 }

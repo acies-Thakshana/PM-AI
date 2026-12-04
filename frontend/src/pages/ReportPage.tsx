@@ -39,6 +39,7 @@ import { AUDITED_SLOTS, UPLOAD_SLOTS } from "../constants/uploadSlots";
 import type { UploadSlotId } from "../types/upload";
 import type { AuditReportsState, FilesState } from "../App";
 import "./ReportPage.css";
+import AirSelect from "../components/AirSelect";
 
 interface ReportPageProps {
   files: FilesState;
@@ -385,13 +386,13 @@ export default function ReportPage({ files, auditReports }: ReportPageProps) {
         <div className="report-page__toolbar">
         <div className="report-page__language-picker">
           <label htmlFor="report-language">Report language</label>
-          <select id="report-language" value={language} onChange={(e) => setLanguage(e.target.value)}>
-            {languages.map((l) => (
-              <option key={l.code} value={l.code}>
-                {l.name}
-              </option>
-            ))}
-          </select>
+          <AirSelect
+            id="report-language"
+            size="sm"
+            value={language}
+            options={languages.map((l) => ({ value: l.code, label: l.name }))}
+            onChange={setLanguage}
+          />
         </div>
         <div className="report-page__export-host" ref={setExportTop} />
         </div>

@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { fetchIssueRows, AuditApiError } from "../api/audit";
 import ExcelTable from "./ExcelTable";
 import "./IssueRowsModal.css";
-
+
+import { AirSvg } from "./icons";
 interface IssueRowsModalProps {
   title: string;
   sessionId: string;
@@ -61,7 +62,7 @@ export default function IssueRowsModal({ title, sessionId, issueId, onClose }: I
             )}
           </div>
           <button type="button" className="issue-rows-modal__close" onClick={onClose} aria-label="Close">
-            ✕
+            <AirSvg name="clear" />
           </button>
         </div>
 

@@ -5,7 +5,8 @@ import { IconSearch } from "./icons";
 import EditableNumberCell from "./EditableNumberCell";
 import ExcelTable from "./ExcelTable";
 import "./OutlierTabs.css";
-
+
+import { AirSvg } from "./icons";
 interface Props {
   data: SegmentOutliersResult;
   sessionId: string;
@@ -108,7 +109,7 @@ export default function SegmentOutlierTab({ data, sessionId, onUpdated, onInspec
           />
           {query && (
             <button type="button" className="outlier-tab__search-clear" aria-label="Clear search" onClick={() => setQuery("")}>
-              ✕
+              <AirSvg name="clear" />
             </button>
           )}
         </div>

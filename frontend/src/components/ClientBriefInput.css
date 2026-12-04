@@ -2,22 +2,21 @@
   margin-bottom: 16px;
   background: var(--color-surface, #fff);
   border: 1px solid var(--color-border, #DCDEE0);
-  border-radius: var(--radius-md, 10px);
+  border-radius: var(--radius-md, 8px);
   overflow: hidden;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .cb:focus-within {
-  border-color: var(--carrier-blue, #0659F9);
-  box-shadow: 0 0 0 3px var(--carrier-blue-tint, rgba(0, 46, 110, 0.08));
+  border-color: var(--carrier-blue, #0C77CD);
+  box-shadow: 0 0 0 3px var(--carrier-blue-tint, rgba(16, 43, 110, 0.08));
 }
 
 .cb__title {
   padding: 14px 20px 12px;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 700;
-  color: var(--carrier-blue, #0659F9);
-  letter-spacing: 0.01em;
+  color: var(--carrier-blue-dark);
   border-bottom: 1px solid var(--color-border, #DCDEE0);
 }
 
@@ -39,24 +38,24 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
 .cb__title svg {
   width: 14px;
   height: 14px;
-  color: var(--carrier-blue, #0659F9);
+  color: var(--carrier-blue-dark);
 }
 
 /* Same look as the file cards' REQUIRED badge (FileUploadCard.css) so the two read as one system. */
 .cb__badge-required {
   margin-left: 6px;
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 1px;
   text-transform: uppercase;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--color-error-bg);
   color: var(--color-required);
 }
@@ -68,19 +67,19 @@
 .cb__error {
   margin: 0;
   padding: 0 16px 10px;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--color-required);
 }
 
 .cb__hint {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--color-text-muted, #64686B);
 }
 
 .cb__header + .cb__textarea {
   min-height: 64px;
   padding: 10px 16px;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 /* ── Two-panel grid ── */
@@ -106,15 +105,15 @@
 }
 
 .cb__lang-label {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--color-text-muted, #64686B);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 1px;
 }
 
 .cb__lang-label--en {
-  color: var(--carrier-blue, #0659F9);
+  color: var(--carrier-blue, #0C77CD);
 }
 
 /* ── Spinner ── */
@@ -122,11 +121,11 @@
   display: inline-block;
   width: 12px;
   height: 12px;
-  border: 2px solid var(--color-border, #DCDEE0);
-  border-top-color: var(--carrier-blue, #0659F9);
-  border-radius: 50%;
   animation: cb-spin 0.7s linear infinite;
   flex-shrink: 0;
+  background: var(--carrier-blue);
+  -webkit-mask: var(--air-icon-loading) center / contain no-repeat;
+  mask: var(--air-icon-loading) center / contain no-repeat;
 }
 
 @keyframes cb-spin {
@@ -135,12 +134,12 @@
 
 /* ── Badges ── */
 .cb__badge {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
-  border-radius: 20px;
+  border-radius: 8px;
   padding: 2px 8px;
   white-space: nowrap;
-  letter-spacing: 0.03em;
+  letter-spacing: 1px;
   text-transform: uppercase;
 }
 
@@ -151,7 +150,7 @@
 
 .cb__badge--warn {
   background: #FFF5D0;
-  color: #f57f17;
+  color: #7D6200;
 }
 
 .cb__badge--error {
@@ -167,7 +166,7 @@
   resize: none;
   font-size: 14px;
   font-family: inherit;
-  line-height: 1.65;
+  line-height: 1.45;
   color: var(--color-text, #141618);
   background: transparent;
   border: none;
@@ -189,7 +188,7 @@
 }
 
 .cb__textarea--translated {
-  background: #f0f7ff;
+  background: #EDF7FE;
   color: var(--color-text, #141618);
 }
 
@@ -223,15 +222,15 @@
 .cb__edit-hint {
   margin: 0;
   padding: 6px 16px 10px;
-  font-size: 11.5px;
-  color: var(--color-text-muted, #90a4ae);
+  font-size: 12px;
+  color: var(--color-text-muted, #999D9F);
   font-style: italic;
 }
 
 .cb__error-hint {
   margin: 0;
   padding: 6px 16px 10px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--color-error);
 }
 
@@ -241,10 +240,10 @@
 
 .cb__error-hint code {
   font-family: monospace;
-  background: var(--color-bg-alt, #f2f5fa);
+  background: var(--color-bg-alt, #F6F8FA);
   border-radius: 3px;
   padding: 1px 4px;
-  font-size: 10.5px;
+  font-size: 10px;
 }
 
 /* ── Responsive: stack on small screens ── */

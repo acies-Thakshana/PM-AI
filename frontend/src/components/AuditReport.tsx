@@ -10,7 +10,8 @@ import TemperatureOutlierTab from "./TemperatureOutlierTab";
 import StatTile from "./StatTile";
 import { IconDoc, IconGrid, IconSearch, IconWarnTriangle, IconClipboard, IconInfo } from "./icons";
 import "./AuditReport.css";
-
+
+import { AirSvg } from "./icons";
 interface AuditReportProps {
   report: AuditReportData;
   onResolve: (issueId: string, decisionId: string, selectedItems?: string[]) => Promise<void>;
@@ -258,7 +259,7 @@ export default function AuditReport({
                       aria-label="Clear column filter"
                       onClick={clearColumnQuery}
                     >
-                      ✕
+                      <AirSvg name="clear" />
                     </button>
                   )}
                   {columnDropdownOpen && matchingColumns.length > 0 && (

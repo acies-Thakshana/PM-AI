@@ -4,7 +4,8 @@ import { IconChevronRight } from "./icons";
 import OutlierBoxPlot from "./OutlierBoxPlot";
 import IssueRowsModal from "./IssueRowsModal";
 import "./AuditIssueCard.css";
-
+
+import { AirSvg } from "./icons";
 export const COLUMN_SCOPED_CATEGORIES = new Set(["fully_empty_columns", "high_null_columns", "constant_value_columns"]);
 
 interface AuditIssueCardProps {
@@ -92,7 +93,7 @@ export default function AuditIssueCard({
             </button>
           </div>
           <p className="audit-issue__resolution">
-            <span className="audit-issue__resolution-icon">✓</span>
+            <span className="audit-issue__resolution-icon"><AirSvg name="check" /></span>
             {resolutionParts!.headline}
           </p>
           {resolutionParts!.detail && (
@@ -133,7 +134,7 @@ export default function AuditIssueCard({
                 </span>
               </div>
               <button type="button" className="audit-issue__modal-close" onClick={() => setDetailOpen(false)} aria-label="Close">
-                ✕
+                <AirSvg name="clear" />
               </button>
             </div>
 

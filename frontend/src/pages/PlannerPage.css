@@ -34,7 +34,7 @@
   border: none;
   border-bottom: 2.5px solid transparent;
   margin-bottom: -2px;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--color-text-muted);
   cursor: pointer;
@@ -51,9 +51,9 @@
 }
 
 .planner-page__tab-accepted {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
-  background: var(--color-success-bg, #e8f7ee);
+  background: var(--color-success-bg, #EDF8EC);
   border-radius: var(--radius-md);
   padding: 1px 7px;
   color: var(--color-success);
@@ -63,7 +63,7 @@
   text-align: center;
   padding: 32px 0;
   color: var(--color-text-muted);
-  font-size: 13.5px;
+  font-size: 14px;
   font-style: italic;
 }
 
@@ -119,22 +119,22 @@
 }
 
 .planner-page__card-name {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--color-text);
   margin: 0 0 4px;
 }
 
 .planner-page__card-desc {
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--color-text-muted);
   margin: 0 0 10px;
-  line-height: 1.5;
+  line-height: 1.45;
 }
 
 /* "How" box (computation plan): neutral grey, so it reads differently from the type-tinted "what" box above it. */
 .planner-page .planner-page__formula {
-  font-size: 12.5px;
+  font-size: 12px;
   font-family: var(--font-mono, ui-monospace, monospace);
   color: var(--color-text);
   background: var(--color-bg);
@@ -142,7 +142,7 @@
   border-radius: var(--radius-sm);
   padding: 8px 10px;
   margin: 0 0 10px;
-  line-height: 1.5;
+  line-height: 1.4;
   align-self: stretch;
 }
 
@@ -161,16 +161,16 @@
 }
 
 .planner-page__columns-label {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--color-text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 1px;
   margin-right: 2px;
 }
 
 .planner-page__col-tag {
-  font-size: 11.5px;
+  font-size: 12px;
   font-family: monospace;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -182,7 +182,7 @@
 /* Required-column status -- whether this recommendation is blocked on a
    sibling feature, missing a column entirely, or has everything it needs. */
 .planner-page__requirement {
-  font-size: 12.5px;
+  font-size: 12px;
   margin-top: 6px;
   padding: 4px 9px;
   border-radius: var(--radius-sm);
@@ -232,14 +232,14 @@
 
 .planner-page__clarifications p {
   margin: 0 0 4px;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--color-text-muted);
 }
 
 .planner-page__clarifications ul {
   margin: 0;
   padding-left: 18px;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--color-text);
 }
 
@@ -260,10 +260,10 @@
 }
 
 .planner-page__more-hint {
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--color-text-muted);
   margin: 0 0 12px;
-  line-height: 1.5;
+  line-height: 1.45;
 }
 
 /* Loading / error */
@@ -280,7 +280,7 @@
   border-radius: var(--radius-md);
   padding: 16px 20px;
   color: var(--color-error);
-  font-size: 13.5px;
+  font-size: 14px;
   margin-bottom: 20px;
 }
 
@@ -301,28 +301,28 @@
 }
 
 .planner-page__spec-label {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 1px;
   color: var(--carrier-blue);
 }
 
 .planner-page__spec-code {
   font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 12.5px;
-  line-height: 1.5;
+  font-size: 12px;
+  line-height: 1.4;
   word-break: break-word;
 }
 
 .planner-page__spec-meta {
-  font-size: 11.5px;
-  color: var(--color-text-muted, #5b6770);
+  font-size: 12px;
+  color: var(--color-text-muted, #64686B);
 }
 
 /* Dependencies: what an analysis reuses vs needs created, and why a card exists. */
 .planner-page__needed-by {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--carrier-blue);
   margin: -4px 0 8px;
 }
@@ -335,7 +335,7 @@
 }
 
 .planner-page__dep {
-  font-size: 12.5px;
+  font-size: 12px;
   padding: 3px 9px;
   border-radius: var(--radius-sm);
   width: fit-content;
@@ -347,13 +347,13 @@
 .planner-page__dep--none { background: var(--color-bg); color: var(--color-text-muted); border: 1px solid var(--color-border); }
 
 .planner-page__guardrail {
-  font-size: 12.5px;
+  font-size: 12px;
   margin-top: 6px;
   padding: 5px 9px;
   border-radius: var(--radius-sm);
   background: var(--accent-amber-bg);
   color: var(--accent-amber);
-  border: 1px solid #f0d49a;
+  border: 1px solid rgba(255, 200, 0, 0.5);
 }
 
 .planner-page__actions .btn {
@@ -373,13 +373,13 @@
   margin: 16px 0;
   padding: 18px 20px;
   border: 1px solid var(--carrier-blue-tint-2);
-  border-radius: 14px;
+  border-radius: 8px;
   background: var(--carrier-blue-tint);
   color: var(--carrier-blue);
 }
 .planner-page__gate p {
   margin: 0 0 8px;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--color-text-muted);
 }
 
@@ -390,10 +390,10 @@
 @keyframes planner-flash {
   0%,
   55% {
-    box-shadow: 0 0 0 4px rgba(0, 120, 200, 0.4);
+    box-shadow: 0 0 0 4px rgba(12, 119, 205, 0.4);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(0, 120, 200, 0);
+    box-shadow: 0 0 0 0 rgba(12, 119, 205, 0);
   }
 }
 
@@ -425,4 +425,11 @@
   .planner-page__clarifications {
     margin-inline: 14px;
   }
+}
+
+/* Planner buttons (Back, Proceed to Audit, Confirm and generate suggestions): a little smaller than the default 48px. */
+.planner-page .page-nav .btn,
+.planner-page .profile__actions .btn {
+  min-height: 42px;
+  padding: 0 18px;
 }

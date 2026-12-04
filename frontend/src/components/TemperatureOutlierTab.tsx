@@ -8,7 +8,8 @@ import EditableNumberCell from "./EditableNumberCell";
 import ExcelTable from "./ExcelTable";
 import { CHART_COLORS } from "../utils/chartTheme";
 import "./OutlierTabs.css";
-
+
+import { AirSvg } from "./icons";
 const Plot = createPlotlyComponent(Plotly);
 
 interface Props {
@@ -190,7 +191,7 @@ function AffectedTripsPanel({
             />
             {query && (
               <button type="button" className="outlier-tab__search-clear" aria-label="Clear filter" onClick={() => setQuery("")}>
-                ✕
+                <AirSvg name="clear" />
               </button>
             )}
           </div>
@@ -352,7 +353,7 @@ export default function TemperatureOutlierTab({ data, sessionId, onUpdated, onIn
             />
             {productQuery && (
               <button type="button" className="outlier-tab__search-clear" aria-label="Clear filter" onClick={() => setProductQuery("")}>
-                ✕
+                <AirSvg name="clear" />
               </button>
             )}
           </div>
@@ -397,7 +398,7 @@ export default function TemperatureOutlierTab({ data, sessionId, onUpdated, onIn
                 <h4 className="audit-issue__title">{activeProduct.product}</h4>
               </div>
               <button type="button" className="audit-issue__modal-close" onClick={() => setOpenProduct(null)} aria-label="Close">
-                ✕
+                <AirSvg name="clear" />
               </button>
             </div>
             <div className="audit-issue__modal-body">

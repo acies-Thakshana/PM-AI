@@ -39,7 +39,7 @@
 
 .issue-rows-modal__subtitle {
   margin: 4px 0 0;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--color-text-muted);
 }
 
@@ -52,7 +52,7 @@
   height: 28px;
   color: var(--color-text-muted);
   cursor: pointer;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .issue-rows-modal__close:hover {
@@ -63,7 +63,7 @@
 .issue-rows-modal__status {
   padding: 30px 20px;
   text-align: center;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--color-text-muted);
 }
 
@@ -78,13 +78,13 @@
 
 .issue-rows-modal__table {
   border-collapse: collapse;
-  font-size: 11.5px;
+  font-size: 12px;
   white-space: nowrap;
 }
 
 .issue-rows-modal__table th,
 .issue-rows-modal__table td {
-  padding: 7px 12px;
+  padding: 7px 16px;
   border-bottom: 1px solid var(--color-border);
   text-align: left;
 }
@@ -92,9 +92,9 @@
 .issue-rows-modal__table th {
   position: sticky;
   top: 0;
-  background: var(--carrier-blue-tint);
-  color: var(--carrier-blue);
-  font-weight: 700;
+  background: var(--color-bg-subtle);
+  color: var(--color-text);
+  font-weight: 600;
   z-index: 1;
 }
 

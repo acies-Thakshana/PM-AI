@@ -38,12 +38,12 @@
 
 .app-header__product {
   font-weight: 700;
-  font-size: 15px;
-  color: var(--carrier-blue);
+  font-size: 16px;
+  color: var(--carrier-blue-dark);
 }
 
 .app-header__subtitle {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--color-text-muted);
 }
 

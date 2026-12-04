@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { useChat } from "../chat/ChatProvider";
 import { PlannerSkippedContext } from "../context/plannerSkipped";
 import "./StepIndicator.css";
-
+
+import { AirSvg } from "./icons";
 interface StepIndicatorProps {
   current: 1 | 2 | 3 | 4 | 5 | 6;
 }
@@ -72,7 +73,7 @@ export default function StepIndicator({ current }: StepIndicatorProps) {
                 onClick={() => navigate(path)}
                 aria-label={`Back to ${label}`}
               >
-                <span className="step-indicator__badge">✓</span>
+                <span className="step-indicator__badge"><AirSvg name="check" /></span>
                 <span className="step-indicator__label">{label}</span>
               </button>
             ) : (

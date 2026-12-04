@@ -39,14 +39,14 @@
 
 .audit-issue__title {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--color-text);
   flex: 1;
 }
 
 .audit-issue__affected {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--color-text-muted);
   font-weight: 600;
   white-space: nowrap;
@@ -54,9 +54,9 @@
 
 .audit-issue__description {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--color-text-muted);
-  line-height: 1.5;
+  line-height: 1.4;
 }
 
 /* -- chart panel --------------------------------------------------------- */
@@ -116,26 +116,26 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.03em;
+  letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--carrier-blue);
 }
 
 .audit-issue__ai-tile-action {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: normal;
   text-transform: none;
   color: var(--color-text);
   background: var(--color-surface);
-  border-radius: 999px;
+  border-radius: 8px;
   padding: 1px 9px;
 }
 
 .audit-issue__ai-tile-note {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--color-text-muted);
   line-height: 1.4;
 }
@@ -186,7 +186,7 @@
   align-items: flex-start;
   gap: 5px;
   margin: 2px 0 0;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.4;
   color: var(--carrier-blue);
   font-weight: 600;
@@ -252,7 +252,7 @@
   height: 28px;
   color: var(--color-text-muted);
   cursor: pointer;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .audit-issue__modal-close:hover {
@@ -273,7 +273,7 @@
   background: none;
   border: none;
   color: var(--carrier-light-blue);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   padding: 0;
@@ -297,7 +297,7 @@
 
 .audit-issue__resolved-title {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--color-text);
 }
@@ -307,7 +307,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--color-success);
   font-weight: 600;
 }
@@ -322,14 +322,14 @@
   border-radius: 50%;
   background: var(--color-success);
   color: #fff;
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
 }
 
 .audit-issue__resolution-detail {
   margin: 0;
-  font-size: 12.5px;
-  line-height: 1.5;
+  font-size: 12px;
+  line-height: 1.4;
   color: var(--color-text-muted);
 }
 
@@ -358,7 +358,7 @@
 }
 
 .audit-issue__checklist-count {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--color-text-muted);
   font-weight: 600;
 }
@@ -367,7 +367,7 @@
   background: none;
   border: none;
   color: var(--carrier-light-blue);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   padding: 0;
@@ -392,14 +392,14 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--color-text);
   cursor: pointer;
   padding: 3px 0;
 }
 
 .audit-issue__checklist-item input[type="checkbox"] {
-  accent-color: var(--carrier-blue);
+  accent-color: #434749;
   width: 14px;
   height: 14px;
   flex-shrink: 0;

@@ -11,6 +11,7 @@ import { useStoredState } from "../state/sessionStore";
 import { IconChatBot } from "./icons";
 import { Spinner } from "./ThinkingLoader";
 import "./ChatPanel.css";
+import { AirSvg } from "./icons";
 
 const ASSISTANT_NAME = "Polar";
 const ASSISTANT_ROLE = "Program Manager Assistant";
@@ -203,32 +204,24 @@ export default function ChatPanel() {
   const itemPath = (item: { id: string; kind?: string }) => `${item.kind === "feature" ? "/features" : "/analysis"}?open=${item.id}`;
   const undoable = chat.changes.filter((c) => c.state === "added");
   const showChanges = undoable.length > 0 && (stage === "features" || stage === "analysis" || stage === "report");
-  // The way on to the next page, from the chat itself, with a line about the page the PM is on.
-  const nextStep: { label: string; path: string; enabled: boolean; hint: string } | null =
+  // The way on to the next page, from the chat itself.
+  const nextStep: { label: string; path: string; enabled: boolean } | null =
     stage === "planner"
       ? {
           label: "Continue to Data audit",
           path: "/audit",
           enabled: chat.plannerReady && tripData.ready,
-          hint: !chat.plannerReady
-            ? "Planner: answer the questions or skip them, so the Planner can suggest what to build."
-            : tripData.ready
-              ? "Planner: accept or reject the suggestions here or on the page, then go on."
-              : `Planner: waiting for the trip data (${tripData.loaded}/${tripData.total}).`,
         }
       : stage === "audit"
         ? {
             label: "Continue to Features",
             path: "/features",
             enabled: chat.audit.reviewed,
-            hint: chat.audit.reviewed
-              ? "Data audit: every decision is made."
-              : `Data audit: decide the findings on the page first${chat.audit.pending ? ` (${chat.audit.pending} left)` : ""}.`,
           }
         : stage === "features"
-          ? { label: "Continue to Analysis", path: "/analysis", enabled: true, hint: "Features: open a calculation to see its formula, or ask me about it." }
+          ? { label: "Continue to Analysis", path: "/analysis", enabled: true }
           : stage === "analysis"
-            ? { label: "Continue to Report", path: "/report", enabled: true, hint: "Analysis: open an analysis to see its chart, or ask me to explain it." }
+            ? { label: "Continue to Report", path: "/report", enabled: true }
             : null;
   // Shortcuts to add something belong to its own page: calculations on Features, analyses on Analysis.
   const showCalculations = stage === "features";
@@ -292,7 +285,7 @@ export default function ChatPanel() {
             ↺
           </button>
           <button type="button" className="chat__icon-btn" title="Close" aria-label="Close the assistant" onClick={() => { setFull(false); chat.setOpen(false); }}>
-            ×
+            <AirSvg name="clear" />
           </button>
         </div>
       </header>
@@ -318,7 +311,7 @@ export default function ChatPanel() {
                   </button>
                 )}
                 <button type="button" className="chat__icon-btn" aria-label="Remove this assumption" title="Remove" onClick={() => chat.removeAssumption(a.id)}>
-                  ×
+                  <AirSvg name="clear" />
                 </button>
               </li>
             ))}
@@ -518,7 +511,6 @@ export default function ChatPanel() {
           <button type="button" className="chat__load" disabled={!nextStep.enabled} onClick={() => openPath(nextStep.path)}>
             {nextStep.label}
           </button>
-          <span className="chat__load-hint">{nextStep.hint}</span>
         </div>
       )}
 
@@ -564,9 +556,7 @@ export default function ChatPanel() {
           }}
         />
         <button type="submit" className="chat__send" disabled={busy || !draft.trim()} aria-label="Send">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <AirSvg name="send" />
         </button>
       </form>
     </aside>

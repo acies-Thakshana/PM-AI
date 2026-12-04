@@ -86,11 +86,11 @@
   gap: 6px;
   background: var(--carrier-blue-tint);
   color: var(--carrier-blue);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.03em;
+  letter-spacing: 1px;
   text-transform: uppercase;
-  border-radius: 999px;
+  border-radius: 4px;
   padding: 5px 14px;
 }
 
@@ -102,8 +102,10 @@
 .welcome-page__title {
   margin: 0;
   font-size: 32px;
-  font-weight: var(--font-weight-title);
-  color: var(--carrier-blue);
+  font-weight: 400;
+  letter-spacing: -0.5px;
+  line-height: 1.25;
+  color: var(--carrier-blue-dark);
 }
 
 .welcome-page__title-underline {
@@ -115,8 +117,8 @@
 
 .welcome-page__lede {
   margin: 0;
-  font-size: 13.5px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.45;
   color: var(--color-text-muted);
 }
 
@@ -226,9 +228,9 @@
 }
 
 .welcome-page__step-number {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.03em;
+  letter-spacing: 1px;
   text-transform: uppercase;
 }
 
@@ -257,7 +259,7 @@
 
 .welcome-page__step-description {
   margin: 0;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.4;
   color: var(--color-text-muted);
 }
@@ -374,14 +376,14 @@
 
 .welcome-page__benefit-title {
   margin: 0 0 2px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--color-text);
 }
 
 .welcome-page__benefit-description {
   margin: 0;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.4;
   color: var(--color-text-muted);
 }
