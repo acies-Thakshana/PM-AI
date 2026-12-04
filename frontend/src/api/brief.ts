@@ -11,9 +11,10 @@ export interface SessionMetadata {
 export async function finalizeBrief(
   brief: BriefState,
   files: FilesState,
-  auditSessionIds: string[]
+  auditSessionIds: string[],
+  extraFiles: File[] = []
 ): Promise<SessionMetadata> {
-  const fileEntries = UPLOAD_SLOTS.filter((s) => files[s.id]).map((s) => {
+  const fileEntries: { slot: string; filename: string; size: number; mime_type: string }[] = UPLOAD_SLOTS.filter((s) => files[s.id]).map((s) => {
     const f = files[s.id]!;
     return {
       slot: s.id,
@@ -22,6 +23,10 @@ export async function finalizeBrief(
       mime_type: f.type || "application/octet-stream",
     };
   });
+
+  for (const f of extraFiles) {
+    fileEntries.push({ slot: "additional", filename: f.name, size: f.size, mime_type: f.type || "application/octet-stream" });
+  }
 
   const body = {
     audit_session_ids: auditSessionIds,

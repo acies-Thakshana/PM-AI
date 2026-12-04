@@ -1,0 +1,39 @@
+﻿Status,Layer,AWS service,Resource,Name / ID,Notes
+Created,Registry,ECR,Repository,uda327-backend-ecr-uat,Backend image; keeps last 10 images
+Created,Registry,ECR,Lifecycle policy,uda327-backend-ecr-uat,Image retention
+Created,Secrets,Secrets Manager,Secret,uda327-swp-api-uat,Six SWP keys; values added by CLI
+Created,Database,DynamoDB,Table,uda327-records-dynamodb-uat,Key: session_id
+Created,Database,DynamoDB,Table,uda327-profiles-dynamodb-uat,Key: user_id
+Created,Database,DynamoDB,Table,uda327-events-dynamodb-uat,Audit log; key: session_id
+Created,Database,DynamoDB,Table,uda327-chats-dynamodb-uat,Key: chat_id
+Created,Storage,S3,Bucket,uda327-storage-s3-uat-331262815260,Report and Excel output files
+Created,Storage,S3,Versioning / encryption / public access block / bucket policy / lifecycle,uda327-storage-s3-uat-331262815260,Settings on the bucket
+To create,Storage,S3,CORS configuration,uda327-storage-s3-uat-331262815260,Allowed origin = frontend
+Created,IAM,IAM,Role (task),uda327-ecs-task-role-uat,App permissions for the container
+Created,IAM,IAM,Role (execution),uda327-ecs-execution-role-uat,"Pull image, write logs, read secrets"
+Created,IAM,IAM,Inline policy,uda327-app-permissions-uat,On the task role
+Created,IAM,IAM,Inline policy,uda327-execution-secrets-uat,On the execution role
+Created,IAM,IAM,Policy attachment,AmazonECSTaskExecutionRolePolicy,AWS managed policy on the execution role
+Created,Network,EC2,Security group (VPC Link),uda327-vpclink-sg-uat (sg-015dda4a0f1c20887),Chain: VPC Link -> ALB -> ECS
+Created,Network,EC2,Security group (ALB),uda327-alb-sg-uat (sg-04f5729fb4f7a581e),
+Created,Network,EC2,Security group (ECS),uda327-ecs-sg-uat (sg-014dffa2df2583039),
+To create,Network,VPC,DynamoDB gateway endpoint,uda327-dynamodb-endpoint-uat,On route table rtb-089da80b0cd203100 (INT-2)
+Created,Compute,ELB,Internal load balancer,uda327-alb-uat,
+Created,Compute,ELB,Target group,uda327-alb-tg-uat,"Port 8000, health check"
+Created,Compute,ELB,Listener,uda327-alb-listener-uat,HTTP 80 now; HTTPS 443 in phase 2
+Created,Compute,ACM,Certificate,uda-327-pmai.carrier.com,Status ISSUED
+Created,Compute,CloudWatch,Log group,/ecs/uda327-task-ecs-uat,Container logs
+Created,Compute,ECS,Cluster,uda327-ecs-uat,
+To create,Compute,ECS,Task definition,uda327-task-ecs-uat,"1 vCPU, 4 GB, Fargate, X86_64"
+To create,Compute,ECS,Service,uda327-service-ecs-uat,"1 task, no public IP"
+Created,API,API Gateway,VPC Link,uda327-vpclink-uat (02vr4l),
+Created,API,CloudWatch,Log group,/aws/apigateway/uda327-api-uat,API access log
+To create,API,API Gateway,HTTP API,uda327-api-uat,
+To create,API,API Gateway,Integration,VPC Link -> ALB listener,
+To create,API,API Gateway,Route,$default,
+To create,API,API Gateway,Stage,$default (uda327-api-stage-uat),Auto deploy
+To create,Frontend,Amplify,App,uda327-frontend-uat,Needs admin-owned GitHub token
+To create,Frontend,Amplify,Branch,uda327-PM-AI-Phase2,
+Not managed,Network,VPC,S3 gateway endpoint,vpce-085a8fd57ef234db9,Carrier's; on INT-1 and INT-2
+Not managed,Network,VPC,Old DynamoDB endpoint,vpce-0bf08eb91ca07c5b6,On INT-1; forgotten by state rm; Carrier may delete
+Existing,Network,VPC,VPC,vpc-0623083afbbed4ff2 (uda327-vpc-uat),Carrier's

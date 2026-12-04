@@ -2,6 +2,7 @@ import ThinkingLoader, { Spinner } from "../components/ThinkingLoader";
 import { LOADING } from "../utils/loadingMessages";
 import { useEffect, useRef, useState } from "react";
 import { announcePageChange, useChatChangeCount, useStoredRef, useStoredState } from "../state/sessionStore";
+import { useChat } from "../chat/ChatProvider";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Header from "../components/Header";
 import StepIndicator from "../components/StepIndicator";
@@ -9,6 +10,7 @@ import PageHeader from "../components/PageHeader";
 import PageNav from "../components/PageNav";
 import StatTile from "../components/StatTile";
 import AnalysisCard from "../components/AnalysisCard";
+import AlarmDashboard from "../components/AlarmDashboard";
 import AnalysisToolbar, { type AnalysisSortKey, type AnalysisStatusFilter } from "../components/AnalysisToolbar";
 import AnalysisDetailModal from "../components/AnalysisDetailModal";
 import Modal from "../components/Modal";
@@ -133,10 +135,23 @@ export default function AnalysisPage({ files, auditReports }: AnalysisPageProps)
   const [openEntry, setOpenEntry] = useState<{ slotId: UploadSlotId; entryId: string } | null>(null);
   // Tells the assistant which analysis is open, so "explain this graph" means this one.
   const [, setChatFocus] = useStoredState<string | null>("chat.focus", null);
+  const [, setChatFocusName] = useStoredState<string>("chat.focusName", "");
+  // The "?" on a card tags that analysis in the chat without opening it; an open analysis is the tagged one while it is open.
+  const chat = useChat();
+  const [taggedId, setTaggedId] = useState<string | null>(null);
+  const focusId = openEntry?.entryId ?? taggedId;
+  const allEntries = Object.values(repositories).flatMap((list) => list ?? []);
+  const focusName = focusId ? allEntries.find((e) => e.id === focusId)?.name ?? "" : "";
   useEffect(() => {
-    setChatFocus(openEntry?.entryId ?? null);
-    return () => setChatFocus(null);
-  }, [openEntry?.entryId]);
+    setChatFocusName(focusName);
+  }, [focusName]);
+  useEffect(() => {
+    setChatFocus(focusId);
+    return () => {
+      setChatFocus(null);
+      setChatFocusName("");
+    };
+  }, [focusId]);
   // Bumped after each guided Confirm so the open modal switches to its Selected Drill-downs tab.
   const [openSelectedSignal, setOpenSelectedSignal] = useState(0);
 
@@ -655,6 +670,8 @@ export default function AnalysisPage({ files, auditReports }: AnalysisPageProps)
                 {drilldownEntries.length > 0 && <StatTile icon={<IconBarChart />} color="amber" value={drilldownEntries.length} label="Drilldowns" />}
               </div>
 
+              <AlarmDashboard sessionId={auditReports[id]!.session_id} />
+
               {topLevelEntries.length > 0 && (
                 <div className="analysis-page__summary">
                   <p className="analysis-page__summary-title">
@@ -735,6 +752,15 @@ export default function AnalysisPage({ files, auditReports }: AnalysisPageProps)
                           }}
                           featureBusy={featureBusy[entry.id]}
                           featureError={featureErrors[entry.id]}
+                          tagged={focusId === entry.id}
+                          onTag={() => {
+                            if (taggedId === entry.id) {
+                              setTaggedId(null);
+                              return;
+                            }
+                            setTaggedId(entry.id);
+                            chat.setOpen(true);
+                          }}
                         />
                       ))}
                     </div>

@@ -60,7 +60,7 @@ def _existing_block(existing_entries: Iterable[dict]) -> str:
     return "\n".join(lines) if lines else "(none yet)"
 
 
-def suggest_features(df: pd.DataFrame, existing_entries: Iterable[dict] = ()) -> list[dict]:
+def suggest_features(df: pd.DataFrame, existing_entries: Iterable[dict] = (), guidance: str = "") -> list[dict]:
     """Returns repository-shaped candidate dicts: name, description,
     output_column, calculation_intent, input_columns -- ready to hand to
     feature_repository.add_ai_suggested_entries. `existing_entries` are the
@@ -70,6 +70,7 @@ def suggest_features(df: pd.DataFrame, existing_entries: Iterable[dict] = ()) ->
     user_prompt = (
         f"Columns:\n{_columns_block(df)}\n\n"
         f"Existing features (do not repeat these):\n{_existing_block(existing_entries)}\n\n"
+        f"{guidance + chr(10) * 2 if guidance else ''}"
         "Propose the features now."
     )
     raw = llm.chat_json(

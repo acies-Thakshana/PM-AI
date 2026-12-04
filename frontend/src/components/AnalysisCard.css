@@ -179,3 +179,38 @@
   border-radius: var(--radius-sm);
   padding: 8px 10px;
 }
+
+/* The "?" that tags this analysis in the chat. */
+.analysis-card__head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.analysis-card__tag {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid #0659F9;
+  background: #fff;
+  color: #0659F9;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s;
+}
+.analysis-card__tag:hover,
+.analysis-card__tag:focus-visible {
+  background: #D9E5FE;
+}
+.analysis-card__tag--on {
+  background: #0659F9;
+  color: #fff;
+}
+.analysis-card__tag--on:hover,
+.analysis-card__tag--on:focus-visible {
+  background: #0659F9;
+}

@@ -8,7 +8,7 @@
 .intransit__wrap {
   max-height: 480px;
   overflow: auto;
-  border: 1px solid var(--border, #e2e6f0);
+  border: 1px solid var(--border, #DCDEE0);
   border-radius: 10px;
 }
 
@@ -25,7 +25,7 @@
   padding: 8px 12px;
   text-align: left;
   white-space: nowrap;
-  border-bottom: 1px solid var(--border, #e2e6f0);
+  border-bottom: 1px solid var(--border, #DCDEE0);
   background: var(--surface, #fff);
 }
 
@@ -33,7 +33,7 @@
   position: sticky;
   top: 0;
   z-index: 2;
-  background: var(--surface-muted, #f4f6fb);
+  background: var(--surface-muted, #F6F8FA);
   font-weight: 600;
 }
 
@@ -50,12 +50,12 @@
 
 .intransit__sticky-left {
   left: 0;
-  box-shadow: 2px 0 0 var(--border, #e2e6f0);
+  box-shadow: 2px 0 0 var(--border, #DCDEE0);
 }
 
 .intransit__sticky-right {
   right: 0;
-  box-shadow: -2px 0 0 var(--border, #e2e6f0);
+  box-shadow: -2px 0 0 var(--border, #DCDEE0);
 }
 
 .intransit__id {
@@ -134,7 +134,7 @@
   padding: 12px 14px;
   border: 1px solid var(--color-border);
   border-radius: 10px;
-  background: var(--surface-muted, #f6f8fc);
+  background: var(--surface-muted, #F6F8FA);
 }
 
 .intransit__arrive-field {
@@ -172,6 +172,6 @@
   margin: 0 0 14px;
   padding: 10px 14px;
   border-radius: 8px;
-  background: color-mix(in srgb, var(--color-success, #1a8f5e) 10%, transparent);
+  background: color-mix(in srgb, var(--color-success, #33862F) 10%, transparent);
   font-size: 13px;
 }

@@ -15,6 +15,7 @@ import { clearAnalysisDefinitions, clearFeatureDefinitions, uploadAnalysisDefini
 import type { FilesState } from "../App";
 import type { PlannerRecommendation, PlannerSuggestResponse, PmDecisionValue } from "../api/planner";
 import PlanText from "../components/PlanText";
+import ShipmentProfilePanel, { profileConfirmedKey } from "../components/ShipmentProfilePanel";
 import { useStoredRef, useStoredState } from "../state/sessionStore";
 import { getTabs, hasFormula, plannerDecisionsKey, plannerResultKey } from "../utils/plannerRecs";
 import { INTERVIEW_DONE_KEY } from "../chat/signals";
@@ -101,6 +102,8 @@ export default function PlannerPage({ sessionId, files }: PlannerPageProps) {
   const fetched = useRef(Boolean(cached));
   // The assistant's questions come first: the Planner starts when they are done, or when the PM skips them here.
   const [interviewDone, setInterviewDone] = useStoredState<boolean>(INTERVIEW_DONE_KEY, false);
+  // The PM confirms who the report is for and what the data shows (ShipmentProfilePanel); the suggestions are generated from that.
+  const [profileConfirmed] = useStoredState<boolean>(profileConfirmedKey(sessionId), false);
 
   // Keep the cache in step with what is on screen.
   useEffect(() => {
@@ -109,7 +112,7 @@ export default function PlannerPage({ sessionId, files }: PlannerPageProps) {
 
   useEffect(() => {
     // The Planner plans from the brief AND the assistant's questions, so it waits for them (or for "skip").
-    if (!sessionId || fetched.current || !(interviewDone || cached)) return;
+    if (!sessionId || fetched.current || !((interviewDone && profileConfirmed) || cached)) return;
     fetched.current = true;
     setLoading(true);
     setError(null);
@@ -152,7 +155,7 @@ export default function PlannerPage({ sessionId, files }: PlannerPageProps) {
       // Leaving mid-request: let the next visit run its own effect and join the same request.
       fetched.current = false;
     };
-  }, [sessionId, interviewDone]);
+  }, [sessionId, interviewDone, profileConfirmed]);
 
   const handleRequestMore = async () => {
     if (!sessionId || !result) return;
@@ -258,6 +261,8 @@ export default function PlannerPage({ sessionId, files }: PlannerPageProps) {
           subtitle="The Planner has read your brief and the column details of your data. Review its suggested features and analyses below, then accept or reject each one here, or in the assistant, before proceeding to the data audit."
         />
 
+
+        <ShipmentProfilePanel sessionId={sessionId} planned={Boolean(result)} generating={loading} />
 
         {!interviewDone && !result && !loading && (
           <div className="planner-page__gate" role="status">

@@ -134,7 +134,17 @@ variable "alb_listener_port" {
 }
 
 variable "alb_certificate_arn" {
-  description = "ACM certificate ARN if alb_listener_protocol=HTTPS."
+  description = "ARN of an existing ACM certificate, used for the HTTPS listener when create_alb_certificate = false."
+  type        = string
+}
+
+variable "create_alb_certificate" {
+  description = "Create the ACM certificate in this stack (DNS validation, done by the DNS team)."
+  type        = bool
+}
+
+variable "alb_certificate_domain" {
+  description = "Domain name for the new certificate, e.g. api.example.com. Used when create_alb_certificate = true."
   type        = string
 }
 

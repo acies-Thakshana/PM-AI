@@ -2,6 +2,8 @@ import io
 import json
 from typing import Literal
 
+import logging
+
 import pandas as pd
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from fastapi.responses import Response
@@ -9,7 +11,7 @@ from pydantic import BaseModel
 
 from app import config
 from app.schemas import AuditIssue, AuditReport, FeatureReport, ResolveRequest, UpdateTripValueRequest
-from app.services.audit import data_audit
+from app.services.audit import data_audit, dataset_merge
 from app.services.audit.audit_agent import generate_audit_analysis
 from app.services.audit.audit_store import AuditSession, get_or_404, store
 from app.services.audit import outlier_audit
@@ -18,6 +20,8 @@ from app.services.common import ai_cache, audit_log, column_meta, file_store, re
 from app.services.features import feature_engineering, feature_repository
 from app.routers._errors import upstream_error
 from app.routers.job_route import JobRoute
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(route_class=JobRoute, prefix="/api/audit", tags=["audit"])
 
@@ -150,6 +154,77 @@ async def upload_for_profiling(file: UploadFile = File(...), source: str = Form(
         {"filename": session.filename, "source": source, "rows": len(df), "cols": len(df.columns)},
     )
     return _to_upload_response(session)
+
+
+class MergedUploadResponse(UploadOnlyResponse):
+    """The session made from the shipment file with the extra files joined on, and how each one was linked."""
+    merges: list[dict] = []
+    merge_summary: list[str] = []
+
+
+MAX_EXTRA_FILES = 3
+
+
+def _keep_alarm_rows(session_id: str, extras: list[tuple[str, pd.DataFrame]], merges: list) -> None:
+    """The merge reduces an alarm file to one row per shipment, so the alarm rows themselves are kept apart for the alarm
+    dashboard. Best effort: the upload never fails because of it."""
+    try:
+        from app.services.analysis import alarm_dashboard
+
+        for (name, frame), merge in zip(extras, merges):
+            if alarm_dashboard.looks_like_alarm_file(frame, name):
+                alarm_dashboard.save_events(session_id, frame, merge.key_in_file, merge.key_in_shipments, name)
+                return
+    except Exception:
+        logger.exception("Could not keep the alarm rows for session %s", session_id)
+
+
+@router.get("/{session_id}/alarm-dashboard")
+def alarm_dashboard_panels(session_id: str) -> dict:
+    """The alarm dashboard's panels (Plotly figures and one table), or {"available": false} when no alarm file was added."""
+    from app.services.analysis import alarm_dashboard
+
+    session = _get_session_or_404(session_id)
+    loaded = alarm_dashboard.load_events(session_id)
+    if loaded is None:
+        return {"available": False, "panels": [], "missing": []}
+    events, meta = loaded
+    return {"available": True, "source_file": meta.get("filename"), **alarm_dashboard.build(session.df, events, meta)}
+
+
+@router.post("/upload-merged", response_model=MergedUploadResponse)
+async def upload_with_extra_files(
+    file: UploadFile = File(...),
+    source: str = Form(...),
+    extra_files: list[UploadFile] = File(default=[]),
+) -> MergedUploadResponse:
+    """The shipment table plus up to three more files. The column that links them (trip id, serial number ...)
+    is found from the data, every shipment is kept, and the extra columns are added, so the profile, the audit, the
+    features and the analyses all work on the combined table. Nothing is stored when a file cannot be linked."""
+    if len(extra_files) > MAX_EXTRA_FILES:
+        raise HTTPException(status_code=422, detail=f"Add at most {MAX_EXTRA_FILES} extra files.")
+    base = await _read_spreadsheet(file)
+    extras = []
+    for extra in extra_files:
+        _check_filename(extra.filename or "")
+        extras.append((extra.filename or "extra", await _read_spreadsheet(extra)))
+    try:
+        merged, merges = dataset_merge.merge_files(base, extras)
+    except dataset_merge.MergeError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    session = store.create(
+        source=source, filename=file.filename or "upload", df=merged, user_id=request_context.user_id()
+    )
+    _save_column_meta(session)
+    _keep_alarm_rows(session.session_id, extras, merges)
+    details = [m.__dict__ for m in merges]
+    audit_log.log_event(
+        session.session_id, session.user_id, "upload",
+        {"filename": session.filename, "source": source, "rows": len(merged), "cols": len(merged.columns),
+         "extra_files": [m.filename for m in merges], "merges": details},
+    )
+    base_response = _to_upload_response(session)
+    return MergedUploadResponse(**base_response.model_dump(), merges=details, merge_summary=[m.sentence() for m in merges])
 
 
 class UploadUrlRequest(BaseModel):

@@ -214,8 +214,20 @@ variable "alb_listener_port" {
   default     = 80
 }
 
+variable "create_alb_certificate" {
+  description = "Create the ACM certificate for the ALB in this stack. The DNS team validates it (see the alb_certificate_validation_records output); switch the listener to HTTPS only after it shows ISSUED."
+  type        = bool
+  default     = false
+}
+
+variable "alb_certificate_domain" {
+  description = "Domain name for the new certificate, e.g. api.example.com. Required when create_alb_certificate = true."
+  type        = string
+  default     = ""
+}
+
 variable "alb_certificate_arn" {
-  description = "ACM certificate ARN if alb_listener_protocol=HTTPS."
+  description = "ARN of an existing ACM certificate (made by hand or by another team). Used for the HTTPS listener when create_alb_certificate = false."
   type        = string
   default     = ""
 }

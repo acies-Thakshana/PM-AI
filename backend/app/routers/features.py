@@ -16,6 +16,7 @@ from app.services.audit.audit_store import get_or_404, store as audit_store
 from app.services.common.audit_log import log_event
 from app.services.features import feature_definitions_store as defs_store
 from app.services.features import feature_designer, feature_repository, feature_suggester
+from app.services.planner import shipment_profile
 from app.routers._errors import upstream_error
 from app.routers.job_route import JobRoute
 
@@ -98,7 +99,9 @@ def suggest_features(session_id: str) -> SuggestFeatureEntriesResponse:
     session = _get_session_or_404(session_id)
     base_df = session.pre_feature_df if session.pre_feature_df is not None else session.df
     try:
-        suggestions = feature_suggester.suggest_features(base_df, feature_repository.get_repository(session_id))
+        suggestions = feature_suggester.suggest_features(
+            base_df, feature_repository.get_repository(session_id), shipment_profile.guidance_for_session(session_id)
+        )
     except Exception as exc:
         raise upstream_error(502, "Feature suggestions are unavailable right now. Please try again.", exc) from exc
     new_entries = feature_repository.add_ai_suggested_entries(session_id, suggestions)

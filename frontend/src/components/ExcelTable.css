@@ -13,7 +13,7 @@
 
 .excel-table__count {
   font-size: 12.5px;
-  color: var(--color-text-muted, #64748b);
+  color: var(--color-text-muted, #64686B);
 }
 
 .excel-table__clear {
@@ -22,14 +22,14 @@
   padding: 0;
   font-size: 12.5px;
   font-weight: 700;
-  color: var(--carrier-light-blue, #1891f6);
+  color: var(--carrier-light-blue, #0E49C7);
   cursor: pointer;
 }
 
 .excel-table__wrap {
   overflow: auto;
   max-height: 460px;
-  border: 1px solid var(--color-border, #e2e8f0);
+  border: 1px solid var(--color-border, #DCDEE0);
   border-radius: var(--radius-md, 10px);
 }
 
@@ -45,10 +45,10 @@
 .excel-table__table td {
   padding: 6px 14px;
   white-space: nowrap;
-  border-right: 1px solid var(--color-border, #f1f5f9);
-  border-top: 1px solid var(--color-border, #f1f5f9);
+  border-right: 1px solid var(--color-border, #F1F3F5);
+  border-top: 1px solid var(--color-border, #F1F3F5);
   background: var(--color-surface, #fff);
-  color: var(--color-text, #334155);
+  color: var(--color-text, #141618);
   text-align: left;
 }
 
@@ -61,8 +61,8 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--color-text-muted, #64748b);
-  background: var(--color-surface-raised, #f8f9fa);
+  color: var(--color-text-muted, #64686B);
+  background: var(--color-surface-raised, #F6F8FA);
 }
 
 /* Pinned columns: stuck to the left edge (the `left` offset is set inline) and above the scrolling cells. */
@@ -79,23 +79,23 @@
 
 /* A shadow on the last pinned column shows where the frozen block ends. */
 .excel-table__table .is-pinned-last {
-  box-shadow: 2px 0 4px -1px rgba(15, 23, 42, 0.18);
+  box-shadow: 2px 0 4px -1px rgba(20, 22, 24, 0.18);
 }
 
 /* The value being corrected: a tinted, bolder column from header to last row. */
 .excel-table__table th.is-highlight {
-  color: var(--carrier-blue, #152c73);
-  background: var(--carrier-blue-tint-2, #dce7fa);
+  color: var(--carrier-blue, #0659F9);
+  background: var(--carrier-blue-tint-2, #D9E5FE);
 }
 
 .excel-table__table td.is-highlight {
   font-weight: 700;
-  color: var(--carrier-blue, #152c73);
-  background: var(--carrier-blue-tint, #eaf1fb);
+  color: var(--carrier-blue, #0659F9);
+  background: var(--carrier-blue-tint, #EEF3FF);
 }
 
 .excel-table__table tbody tr:hover td:not(.is-highlight) {
-  background: var(--carrier-blue-tint, #eaf1fb);
+  background: var(--carrier-blue-tint, #EEF3FF);
 }
 
 .excel-table__head {
@@ -113,7 +113,7 @@
 
 .excel-table__sort-mark {
   font-size: 12.5px;
-  color: var(--carrier-blue, #152c73);
+  color: var(--carrier-blue, #0659F9);
 }
 
 .excel-table__menu-btn {
@@ -123,7 +123,7 @@
   background: none;
   border: 1px solid transparent;
   border-radius: 4px;
-  color: var(--color-text-muted, #94a3b8);
+  color: var(--color-text-muted, #999D9F);
   cursor: pointer;
 }
 
@@ -133,20 +133,20 @@
 }
 
 .excel-table__menu-btn:hover {
-  border-color: var(--color-border, #cbd5e1);
+  border-color: var(--color-border, #D5D8D9);
   background: #fff;
 }
 
 /* A filtered column's button stays lit, like Excel's filled funnel. */
 .excel-table__menu-btn.is-active {
   color: #fff;
-  background: var(--carrier-blue, #152c73);
+  background: var(--carrier-blue, #0659F9);
 }
 
 .excel-table__empty {
   padding: 20px;
   text-align: center;
-  color: var(--color-text-muted, #64748b);
+  color: var(--color-text-muted, #64686B);
 }
 
 /* -- the header popup ------------------------------------------------------ */
@@ -157,9 +157,9 @@
   width: 250px;
   padding: 6px;
   background: var(--color-surface, #fff);
-  border: 1px solid var(--color-border, #e2e8f0);
+  border: 1px solid var(--color-border, #DCDEE0);
   border-radius: var(--radius-md, 10px);
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+  box-shadow: 0 10px 28px rgba(20, 22, 24, 0.22);
   font-size: 12.5px;
   text-transform: none;
   letter-spacing: normal;
@@ -171,7 +171,7 @@
   padding: 7px 10px;
   text-align: left;
   font: inherit;
-  color: var(--color-text, #1b2333);
+  color: var(--color-text, #141618);
   background: none;
   border: none;
   border-radius: var(--radius-sm);
@@ -179,7 +179,7 @@
 }
 
 .excel-menu__item:hover:not(:disabled) {
-  background: var(--carrier-blue-tint, #eaf1fb);
+  background: var(--carrier-blue-tint, #EEF3FF);
 }
 
 .excel-menu__item:disabled {
@@ -189,14 +189,14 @@
 
 .excel-menu__item.is-on {
   font-weight: 700;
-  color: var(--carrier-blue, #152c73);
-  background: var(--carrier-blue-tint, #eaf1fb);
+  color: var(--carrier-blue, #0659F9);
+  background: var(--carrier-blue-tint, #EEF3FF);
 }
 
 .excel-menu__divider {
   height: 1px;
   margin: 6px 4px;
-  background: var(--color-border, #e2e8f0);
+  background: var(--color-border, #DCDEE0);
 }
 
 .excel-menu__search {
@@ -204,7 +204,7 @@
   padding: 6px 8px;
   margin-bottom: 6px;
   font: inherit;
-  border: 1px solid var(--color-border, #cbd5e1);
+  border: 1px solid var(--color-border, #D5D8D9);
   border-radius: var(--radius-sm);
 }
 
@@ -226,11 +226,11 @@
 }
 
 .excel-menu__check:hover {
-  background: var(--carrier-blue-tint, #eaf1fb);
+  background: var(--carrier-blue-tint, #EEF3FF);
 }
 
 .excel-menu__check input {
-  accent-color: var(--carrier-blue, #152c73);
+  accent-color: var(--carrier-blue, #0659F9);
 }
 
 .excel-menu__value {
@@ -243,13 +243,13 @@
 
 .excel-menu__n {
   font-size: 11.5px;
-  color: var(--color-text-muted, #94a3b8);
+  color: var(--color-text-muted, #999D9F);
 }
 
 .excel-menu__more {
   padding: 6px;
   font-size: 11.5px;
-  color: var(--color-text-muted, #64748b);
+  color: var(--color-text-muted, #64686B);
 }
 
 /* -- clickable / selected rows (opaque colours, so pinned cells never show scrolled content through) -- */
@@ -267,7 +267,7 @@
 }
 
 .excel-table__table tr.is-selected td:first-child {
-  box-shadow: inset 3px 0 0 #f59e0b;
+  box-shadow: inset 3px 0 0 #FFC800;
 }
 
 @media (max-width: 720px) {

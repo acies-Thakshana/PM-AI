@@ -100,11 +100,11 @@
 .step-indicator__item--skipped .step-indicator__badge {
   background: transparent;
   border: 1px dashed currentColor;
-  color: var(--color-text-muted, #8a90ad);
+  color: var(--color-text-muted, #64686B);
 }
 
 .step-indicator__item--skipped .step-indicator__label {
-  color: var(--color-text-muted, #8a90ad);
+  color: var(--color-text-muted, #64686B);
   text-decoration: line-through;
 }
 

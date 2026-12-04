@@ -135,3 +135,63 @@ export function persistDecisions(
     recommendations.map((_, i) => ({ recommendation_index: i, pm_decision: decisions[i] ?? "pending", pm_notes: "" }))
   );
 }
+
+// ---------------------------------------------------------------------------------------- audience and shipment profile
+export type AudienceId = "quality" | "logistics" | "management";
+export type FocusArea = "supplier" | "carrier" | "product" | "lane" | "receiver" | "legs" | "logistics_performance";
+
+export interface DetectedChoice<T extends string> {
+  /** What the data says; null when it cannot tell (the PM chooses). */
+  value: T | null;
+  evidence: string;
+  columns: string[];
+  confidence: "high" | "medium" | "low" | "none";
+}
+
+export interface ShipmentProfile {
+  detected: {
+    rows: number;
+    product_mode: DetectedChoice<"single" | "multi">;
+    leg_mode: DetectedChoice<"single" | "multi">;
+    direction: DetectedChoice<"inbound" | "outbound">;
+    focus_areas: Record<FocusArea, { available: boolean; columns: string[]; distinct: number; empty_columns: string[] }>;
+    geographic_hotspots_possible: boolean;
+    suggested_focus: FocusArea[];
+  };
+  choices: ProfileChoices;
+  audiences: { id: AudienceId; label: string; summary: string }[];
+  focus_labels: Record<FocusArea, string>;
+}
+
+export interface ProfileChoices {
+  audience: AudienceId | null;
+  product_mode: "single" | "multi" | null;
+  leg_mode: "single" | "multi" | null;
+  direction: "inbound" | "outbound" | null;
+  focus_areas: FocusArea[];
+  /** The PM said the profile is right: the Planner may now generate the features and analyses. */
+  confirmed: boolean;
+}
+
+export const AUDIENCE_OPTIONS: { id: AudienceId; label: string; summary: string }[] = [
+  { id: "quality", label: "Quality", summary: "Strict temperature specifications, critical review of excursions, post-harvest knowledge." },
+  { id: "logistics", label: "Logistics", summary: "Transit times and cost drivers, broader temperature tolerances, quality balanced against cost." },
+  { id: "management", label: "Senior Management", summary: "Little technical detail, the big picture, major losses and wins." },
+];
+
+export async function fetchProfile(sessionId: string): Promise<ShipmentProfile> {
+  const res = await apiFetch(`${API_BASE_URL}/api/planner/${sessionId}/profile`);
+  if (!res.ok) throw new Error(`Could not read the shipment profile: ${res.status}`);
+  return res.json();
+}
+
+/** Saves what the PM chose; a field left out keeps its saved value. */
+export async function saveProfile(sessionId: string, patch: Partial<ProfileChoices>): Promise<ProfileChoices> {
+  const res = await apiFetch(`${API_BASE_URL}/api/planner/${sessionId}/profile`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(patch),
+  });
+  if (!res.ok) throw new Error(`Could not save the shipment profile: ${res.status}`);
+  return (await res.json()).choices;
+}

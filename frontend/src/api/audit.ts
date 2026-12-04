@@ -450,6 +450,25 @@ export async function uploadOnly(source: string, file: File): Promise<UploadOnly
   return response.json();
 }
 
+export interface MergedUploadResponse extends UploadOnlyResponse {
+  /** One plain sentence per extra file: what it was linked on and how many shipments matched. */
+  merge_summary: string[];
+}
+
+/** Upload the shipment file with up to three extra files. The column that links them is found from the data and the
+ * extra columns are joined on, so the session holds one combined table. */
+export async function uploadWithExtraFiles(source: string, file: File, extraFiles: File[]): Promise<MergedUploadResponse> {
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("source", source);
+  for (const extra of extraFiles) formData.append("extra_files", extra);
+  const response = await apiFetch(`${API_BASE_URL}/api/audit/upload-merged`, { method: "POST", body: formData });
+  if (!response.ok) {
+    throw new AuditApiError(await parseErrorDetail(response));
+  }
+  return response.json();
+}
+
 /** Upload the PM's corrected export into the SAME session: the backend diffs it against the
  * original upload, saves the change log, and replaces the session's data (audit state is reset). */
 export async function reuploadCorrected(sessionId: string, file: File): Promise<UploadOnlyResponse> {
@@ -1107,4 +1126,34 @@ export async function translateTexts(language: string, texts: string[]): Promise
     throw new AuditApiError(await parseErrorDetail(response));
   }
   return (await response.json()).translations;
+}
+
+export interface AlarmDashboardPanel {
+  id: string;
+  title: string;
+  /** A Plotly figure ({data, layout}) for the chart panels. */
+  figure?: { data: unknown[]; layout: Record<string, unknown> };
+  /** The "acknowledged by user" panel is a table. */
+  table?: { columns: string[]; rows: (string | number)[][] };
+  /** The trip table: the Trip ID to open in Inspect for each row (empty when the trip has none). */
+  inspect?: string[];
+}
+
+export interface AlarmDashboard {
+  available: boolean;
+  source_file?: string;
+  panels: AlarmDashboardPanel[];
+  /** The panels that could not be drawn, and why (a column the alarm file does not have). */
+  missing: string[];
+  alarms?: number;
+  trips?: number;
+}
+
+/** The alarm dashboard of a session: {available: false} when no alarm file was added with the shipments. */
+export async function fetchAlarmDashboard(sessionId: string): Promise<AlarmDashboard> {
+  const response = await apiFetch(`${API_BASE_URL}/api/audit/${sessionId}/alarm-dashboard`);
+  if (!response.ok) {
+    throw new AuditApiError(await parseErrorDetail(response));
+  }
+  return response.json();
 }

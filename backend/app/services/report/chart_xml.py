@@ -94,6 +94,9 @@ def add_combo_chart(
     `chart.value_axis` property deliberately returns the SECOND one (see its
     docstring), so setting the primary axis's title from the caller after
     this returns would silently land on the wrong axis."""
+    # The legend says which axis each series is read against.
+    bar_series_name = f"{bar_series_name} (left axis)"
+    line_series_name = f"{line_series_name} (right axis)"
     chart_data = CategoryChartData()
     chart_data.categories = categories
     chart_data.add_series(bar_series_name, bar_values)
@@ -101,6 +104,7 @@ def add_combo_chart(
     graphic_frame = slide.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, x, y, cx, cy, chart_data)
     chart = graphic_frame.chart
     style.set_chart_default_font(chart, style.CHART_DATA_LABEL_FONT_PT, style.FONT_BODY)
+    chart.value_axis.minimum_scale = 0   # both value axes start at the bottom of the plot
     if bar_axis_title:
         chart.value_axis.axis_title.text_frame.text = bar_axis_title
         chart.value_axis.axis_title.text_frame.paragraphs[0].font.size = Pt(style.CHART_AXIS_TITLE_FONT_PT)
@@ -157,10 +161,12 @@ def add_combo_chart(
     line_chart_el = parse_xml(line_chart_xml)
     bar_chart_el.addnext(line_chart_el)
 
+    is_percent = "%" in line_series_name and line_values and max(v for v in line_values if v is not None) <= 100
+    secondary_max = '<c:max val="100"/>' if is_percent else ""
     secondary_val_ax_xml = f"""
     <c:valAx xmlns:c="{C_NS[1:-1]}">
       <c:axId val="{secondary_val_id}"/>
-      <c:scaling><c:orientation val="minMax"/></c:scaling>
+      <c:scaling><c:orientation val="minMax"/>{secondary_max}<c:min val="0"/></c:scaling>
       <c:delete val="0"/>
       <c:axPos val="r"/>
       {_title_xml(line_axis_title) if line_axis_title else ""}

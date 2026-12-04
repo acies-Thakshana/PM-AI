@@ -5,7 +5,7 @@ from app.services.analysis import analysis_repository
 from app.services.audit.audit_store import get_or_404
 from app.services.common import audit_log
 from app.services.features import feature_repository
-from app.services.planner import planner as planner_service, planner_store
+from app.services.planner import planner as planner_service, planner_store, shipment_profile
 from app.routers._errors import upstream_error
 from app.routers.job_route import JobRoute
 
@@ -31,6 +31,37 @@ class SaveRequest(BaseModel):
 class SaveResponse(BaseModel):
     session_id: str
     saved: bool
+
+
+class ProfileChoices(BaseModel):
+    """Whatever the PM sets; a field left out keeps its saved value."""
+    audience: str | None = None
+    product_mode: str | None = None
+    leg_mode: str | None = None
+    direction: str | None = None
+    focus_areas: list[str] | None = None
+    confirmed: bool | None = None
+
+
+@router.get("/{session_id}/profile")
+def get_profile(session_id: str):
+    """What the data says about the shipments (single/multi-product, single/multi-leg, inbound/outbound, the focus
+    areas it can support), the audiences to choose from, and the PM's saved choices."""
+    session = get_or_404(session_id)
+    return {
+        "detected": shipment_profile.detect(session.df),
+        "choices": shipment_profile.load(session_id),
+        "audiences": shipment_profile.audiences(),
+        "focus_labels": shipment_profile.FOCUS_LABELS,
+    }
+
+
+@router.put("/{session_id}/profile")
+def save_profile(session_id: str, body: ProfileChoices):
+    session = get_or_404(session_id)
+    choices = shipment_profile.save(session_id, body.model_dump(exclude_none=True))
+    audit_log.log_event(session_id, session.user_id, "planner_profile_saved", {k: v for k, v in choices.items()})
+    return {"choices": choices}
 
 
 @router.post("/suggest")

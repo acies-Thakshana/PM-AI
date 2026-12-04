@@ -40,6 +40,7 @@ from app.services.audit.audit_store import AuditSession, get_or_404, store
 from app.services.common import request_context
 from app.services.common.audit_log import log_event
 from app.services.features import feature_repository
+from app.services.planner import shipment_profile
 from app.routers._errors import upstream_error
 from app.routers.job_route import JobRoute
 
@@ -202,6 +203,7 @@ def suggest_analyses(session_id: str) -> SuggestAnalysisEntriesResponse:
     try:
         suggestions = analysis_suggester.suggest_analyses(
             session.df, analysis_repository.get_repository(session_id), feature_repository.get_approved_entries(session_id),
+            shipment_profile.guidance_for_session(session_id),
         )
     except Exception as exc:
         logger.exception("Analysis suggestion agent failed for session %s", session_id)

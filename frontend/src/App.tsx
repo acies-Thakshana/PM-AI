@@ -23,6 +23,7 @@ import type { TripDataState } from "./context/tripData";
 import { EMPTY_SWP_CONFIG } from "./utils/swpTrips";
 import { ChatProvider } from "./chat/ChatProvider";
 import ChatPanel from "./components/ChatPanel";
+import type { AudienceId } from "./api/planner";
 import type { SwpConfigState } from "./utils/swpTrips";
 
 export type FilesState = Record<UploadSlotId, File | null>;
@@ -37,13 +38,16 @@ export type { SwpConfigState };
 
 const EMPTY_FILES: FilesState = {
   sensiwatch: null,
-  coldstream: null,
   customerKpis: null,
   analysisProfile: null,
 };
 
 function App() {
   const [files, setFiles] = useState<FilesState>(EMPTY_FILES);
+  // Extra data files (up to three) joined onto the SensiWatch export by a shared id column when the files are uploaded.
+  const [extraFiles, setExtraFiles] = useState<File[]>([]);
+  // Who the report is for (Quality, Logistics, Senior Management): chosen on the upload page, saved with the session.
+  const [audience, setAudience] = useState<AudienceId | null>(null);
   const [brief, setBrief] = useState<BriefState>(EMPTY_BRIEF);
   const [dataSource, setDataSource] = useState<DataSource>("upload");
   // The Program ID entered on the first page is used by every later SWP call (Inspect, outlier details, ...); it is
@@ -123,7 +127,8 @@ function App() {
     resetAllState();
     setTripData({ ready: true, loaded: 0, total: 0, error: null });
     setDataSource(source);
-    setFiles((prev) => ({ ...prev, sensiwatch: null, coldstream: null }));
+    setExtraFiles([]);
+    setFiles((prev) => ({ ...prev, sensiwatch: null }));
     setUploadedSessionIds({});
     setUploadedBriefSignature(null);
     setPlannerSessionId(null);
@@ -184,6 +189,17 @@ function App() {
     }
   };
 
+  // The shipment table is built from the SensiWatch file plus these files: changing them starts the data over.
+  const handleExtraFilesChange = (next: File[]) => {
+    resetAllState();
+    setExtraFiles(next);
+    setUploadedSessionIds((prev) => ({ ...prev, sensiwatch: undefined }));
+    setAuditReports((prev) => ({ ...prev, sensiwatch: undefined }));
+    setAuditErrors((prev) => ({ ...prev, sensiwatch: undefined }));
+    setAuditLoading((prev) => ({ ...prev, sensiwatch: false }));
+    setResolvingIssueId((prev) => ({ ...prev, sensiwatch: undefined }));
+  };
+
   const handleRemove = (id: UploadSlotId) => {
     resetAllState();
     setFiles((prev) => ({ ...prev, [id]: null }));
@@ -197,6 +213,8 @@ function App() {
   const handleClearAll = () => {
     resetAllState();
     setFiles(EMPTY_FILES);
+    setExtraFiles([]);
+    setAudience(null);
     setBrief(EMPTY_BRIEF);
     setSwpConfig(EMPTY_SWP_CONFIG);
     setSwpTrips(null);
@@ -313,6 +331,10 @@ function App() {
           element={
             <UploadPage
               files={files}
+              extraFiles={extraFiles}
+              onExtraFilesChange={handleExtraFilesChange}
+              audience={audience}
+              onAudienceChange={setAudience}
               brief={brief}
               dataSource={dataSource}
               onSourceChange={handleSourceChange}

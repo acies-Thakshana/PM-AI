@@ -43,6 +43,12 @@ function Message({ msg, onOpen }: { msg: ChatMsg; onOpen: (path: string) => void
       )}
       <div className="chat__msg-body">
         <div className="chat__bubble">
+          {msg.tag && (
+            <span className="chat__tag chat__tag--in-bubble">
+              <span className="chat__tag-at" aria-hidden="true">@</span>
+              {msg.tag}
+            </span>
+          )}
           {msg.facts ? (
             <>
               <div className="chat__facts-title">{msg.text.split("\n")[0]}</div>
@@ -188,7 +194,8 @@ export default function ChatPanel() {
   const waiting = (r: { state: string }) => r.state === "pending" || r.state === "working" || r.state === "error";
   const stageReview = reviewStage ? chat.review.filter((r) => r.stage === reviewStage && (reviewStage === "planner" || waiting(r))) : [];
   const pendingReview = stageReview.filter(waiting);
-  const reviewOpen = reviewStage === "planner" || chat.suggestedFor === reviewStage;
+  // Open only on the Planner page; elsewhere it stays folded until the PM opens it, so the chat is not full of suggestions.
+  const reviewOpen = reviewStage === "planner";
   // The list of analyses is for watching them being built: it is gone once they have all finished.
   const showBuildItems = chat.buildItems.some((i) => i.state === "queued" || i.state === "running");
   const itemKinds = new Set(chat.buildItems.map((i) => i.kind ?? "analysis"));
@@ -482,7 +489,7 @@ export default function ChatPanel() {
       )}
 
       {chat.nextQuestions.length > 0 && !busy && (
-        <details className="chat__card chat__ask">
+        <details className="chat__card chat__ask" key={`ask-${chat.focus?.id ?? "none"}`} open={!!chat.focus}>
           <summary>
             Suggested questions <span className="chat__ask-count">{chat.nextQuestions.length}</span>
           </summary>
@@ -526,6 +533,16 @@ export default function ChatPanel() {
         </div>
       )}
 
+      {chat.focus && (
+        <div className="chat__tagbar" role="status">
+          <span className="chat__tag" title="Your questions are about this analysis">
+            <span className="chat__tag-at" aria-hidden="true">@</span>
+            {chat.focus.name || "Open analysis"}
+          </span>
+          <span className="chat__tagbar-hint">Ask anything about it, or say "drill down by origin".</span>
+        </div>
+      )}
+
       <form
         className="chat__composer"
         onSubmit={(e) => {
@@ -537,7 +554,7 @@ export default function ChatPanel() {
           id="chat-input"
           rows={2}
           value={draft}
-          placeholder={phase === "refine" ? `Ask ${ASSISTANT_NAME} for a change…` : "Paste the brief or answer here…"}
+          placeholder={chat.focus ? `Ask about "${chat.focus.name || "this analysis"}"…` : phase === "refine" ? `Ask ${ASSISTANT_NAME} for a change…` : "Paste the brief or answer here…"}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {

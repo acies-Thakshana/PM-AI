@@ -10,14 +10,6 @@ export const UPLOAD_SLOTS: UploadSlotConfig[] = [
     acceptLabel: "Excel or CSV (.xlsx, .xls, .csv)",
   },
   {
-    id: "coldstream",
-    title: "ColdStream Export",
-    description: "Trip and sensor data exported from the ColdStream monitoring platform.",
-    required: false,
-    accept: ".xlsx,.xls,.csv",
-    acceptLabel: "Excel or CSV (.xlsx, .xls, .csv)",
-  },
-  {
     id: "customerKpis",
     title: "Customer KPI Profile",
     description: "JSON feature definitions for the Features step (e.g. % In Spec formula).",
@@ -35,10 +27,9 @@ export const UPLOAD_SLOTS: UploadSlotConfig[] = [
   },
 ];
 
-// Only the tabular data sources get audited -- duplicate/outlier checks aren't
-// meaningful for the reference documents even though their accept lists also
-// permit spreadsheet formats.
-export const AUDITED_SLOTS: UploadSlotId[] = ["sensiwatch", "coldstream"];
+// Only the tabular shipment data gets audited (the additional data files are joined onto it first) -- duplicate/outlier
+// checks aren't meaningful for the reference documents even though their accept lists also permit spreadsheet formats.
+export const AUDITED_SLOTS: UploadSlotId[] = ["sensiwatch"];
 
 export function isAudited(id: UploadSlotId): boolean {
   return AUDITED_SLOTS.includes(id);

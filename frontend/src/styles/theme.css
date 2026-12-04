@@ -1,47 +1,68 @@
 :root {
-  --carrier-blue: #152c73;
-  --carrier-blue-dark: #0d1c4d;
-  --carrier-light-blue: #1891f6;
-  --carrier-blue-tint: #eaf1fb;
-  --carrier-blue-tint-2: #dce7fa;
+  --carrier-blue: #0659F9;
+  --carrier-blue-dark: #102B6E;
+  --carrier-light-blue: #0E49C7;
+  --carrier-blue-tint: #EEF3FF;
+  --carrier-blue-tint-2: #D9E5FE;
 
-  --color-bg: #f4f6fb;
+  --color-bg: #F6F8FA;
   --color-surface: #ffffff;
-  --color-border: #dde3ef;
-  --color-bg-subtle: #f6f8fc; /* quiet panels, table headers, code blocks */
-  --color-surface-raised: #f6f8fc;
-  --color-text: #1b2333;
-  --color-text-muted: #5b6478;
-  --color-success: #1a8f5e;
-  --color-success-bg: #e8f7f0;
-  --color-error: #c62828;
-  --color-error-bg: #fdecec;
-  --color-required: #c62828;
+  --color-border: #DCDEE0;
+  --color-bg-subtle: #F6F8FA; /* quiet panels, table headers, code blocks */
+  --color-surface-raised: #F6F8FA;
+  --color-text: #141618;
+  --color-text-muted: #64686B;
+  --color-success: #33862F;
+  --color-success-bg: #EDF8EC;
+  --color-error: #E71B0C;
+  --color-error-bg: #FEF4F3;
+  --color-required: #E71B0C;
 
   /* Icon-badge accents for stat tiles -- amber matches the warning tone
      already used inline across the audit components. */
-  --accent-purple: #6f42c1;
-  --accent-purple-bg: #f1ebfa;
-  --accent-teal: #0f8b8d;
-  --accent-teal-bg: #e3f4f4;
-  --accent-amber: #b45309; /* amber text: orange, readable on the pale background */
-  --accent-amber-solid: #f59e0b; /* amber borders, dots and fills */
-  --accent-amber-bg: #fef3c7;
+  --accent-purple: #4B0082;
+  --accent-purple-bg: #F3E9F9;
+  --accent-teal: #0C77CD;
+  --accent-teal-bg: #EDF7FE;
+  --accent-amber: #7D6200; /* amber text: orange, readable on the pale background */
+  --accent-amber-solid: #FFC800; /* amber borders, dots and fills */
+  --accent-amber-bg: #FFF5D0;
 
   --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-input: 8px; /* AIR styleTokens.borderRadius.large: inputs, selects, text areas */
+  --radius-md: 8px;
+  --radius-lg: 12px;
 
-  --shadow-sm: 0 1px 2px rgba(21, 44, 115, 0.06);
-  --shadow-md: 0 4px 16px rgba(21, 44, 115, 0.08);
+  /* AIR elevations: 1 = AppBar outline, 2 = resting card, 4 = menu / raised card, 6 = modal / picker */
+  --shadow-sm: 0 1px 3px rgba(20, 22, 24, 0.12), 0 1px 2px rgba(20, 22, 24, 0.08);
+  --shadow-md: 0 4px 8px rgba(20, 22, 24, 0.12), 0 2px 4px rgba(20, 22, 24, 0.08);
+  --shadow-modal: 0 11px 15px rgba(20, 22, 24, 0.2), 0 24px 38px rgba(20, 22, 24, 0.14);
+  --color-snackbar: #0D2358;
+  --color-disabled-bg: #F1F3F5;
+  --color-disabled-text: #B9BCBE;
+  --color-focus: #DCDEE0;
+  --color-warning-text: #302500;
+  --color-info: #0C77CD;
+  --color-info-bg: #EDF7FE;
 
   /* Page-title weight shared by every page heading (Welcome, Upload, and the PageHeader used by Planner etc.). */
-  --font-weight-title: 800;
+  --font-weight-title: 600; /* AIR h5/h6 = SemiBold */
   --page-width: 1080px;
   /* Every pop-up uses the same width and height limit and the same backdrop. */
   --modal-width: 960px;
   --modal-max-height: 88vh;
-  --modal-backdrop: rgba(13, 28, 77, 0.5);
+  --modal-backdrop: rgba(20, 22, 24, 0.6);
+
+  /* AIR typography (Foundations/Typography): size / weight / letter-spacing */
+  --type-h1: 300 64px/1.1 var(--font-sans); --type-h1-spacing: -1.5px;
+  --type-h2: 400 48px/1.15 var(--font-sans); --type-h2-spacing: -1px;
+  --type-h3: 400 40px/1.2 var(--font-sans); --type-h3-spacing: -0.5px;
+  --type-h4: 400 32px/1.25 var(--font-sans); --type-h4-spacing: -0.5px;
+  --type-h5: 600 24px/1.3 var(--font-sans);
+  --type-h6: 600 20px/1.3 var(--font-sans);
+  --type-body1: 400 16px/1.5 var(--font-sans);
+  --type-body2: 400 14px/1.45 var(--font-sans);
+  --type-body3: 400 12px/1.4 var(--font-sans); --type-body3-spacing: 0.25px;
 
   --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
 }
@@ -66,7 +87,7 @@ body,
 
 body {
   margin: 0;
-  font-family: var(--font-sans);
+  font: var(--type-body2); /* AIR body2: 14px regular */
   background: var(--color-bg);
   color: var(--color-text);
   -webkit-font-smoothing: antialiased;
@@ -77,7 +98,20 @@ button {
 }
 
 a {
-  color: var(--carrier-light-blue);
+  color: var(--carrier-blue);
+}
+
+/* AIR focus state fill */
+:focus-visible {
+  outline: 2px solid var(--carrier-blue);
+  outline-offset: 2px;
+}
+
+/* AIR form inputs: 8px radius, #D5D8D9 outline, hover #999D9F, focus primary */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+select,
+textarea {
+  border-radius: var(--radius-input);
 }
 
 
@@ -96,7 +130,7 @@ a {
   border-radius: var(--radius-sm);
   padding: 11px 24px;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
@@ -119,20 +153,20 @@ a {
 }
 
 .btn--primary:hover:not(:disabled) {
-  background: var(--carrier-light-blue);
-  border-color: var(--carrier-light-blue);
+  background: #0E49C7; /* AIR primary contained hover */
+  border-color: #0E49C7;
 }
 
 .btn--secondary {
   background: transparent;
-  border: 1px solid var(--color-border);
-  color: var(--color-text-muted);
+  border: 1px solid #A4C3FD; /* AIR primary outlined resting border */
+  color: var(--carrier-blue);
 }
 
 .btn--secondary:hover:not(:disabled) {
-  background: var(--color-bg);
-  border-color: var(--color-text-muted);
-  color: var(--color-text);
+  background: #EEF3FF; /* AIR outlined hover background */
+  border-color: var(--carrier-blue);
+  color: #0E49C7;
 }
 
 /* AI actions: filled purple with a sparkle icon, so it is obvious the AI is doing the work. */
@@ -143,8 +177,8 @@ a {
 }
 
 .btn--ai:hover:not(:disabled) {
-  background: #5a34a6;
-  border-color: #5a34a6;
+  background: #4B0082;
+  border-color: #4B0082;
 }
 
 .btn--secondary.btn--selected {
@@ -154,7 +188,10 @@ a {
 }
 
 .btn:disabled {
-  opacity: 0.6;
+  opacity: 1;
+  background: var(--color-disabled-bg);
+  border-color: var(--color-disabled-bg);
+  color: var(--color-disabled-text);
   cursor: not-allowed;
 }
 
@@ -183,9 +220,9 @@ a {
       red = reject, required or error, purple = AI only (see .btn--ai). ---- */
 .tag {
   display: inline-block;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1px;
   text-transform: uppercase;
   padding: 2px 8px;
   border-radius: 999px;

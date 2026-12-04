@@ -138,6 +138,26 @@ def _xy_traces(table: list[dict], roles: ChartRoles, trace_type: str, mode: str 
     return [trace(col, xs, [_num_or_none(row.get(col)) for row in table]) for col in roles.y]
 
 
+SCALE_RATIO = 3.0   # the larger metric reaches this many times the smaller one's size: they can't share an axis
+
+
+def _is_percentage(name: str) -> bool:
+    n = str(name).lower()
+    return "%" in n or "percent" in n or "rate" in n or "share" in n
+
+
+def _scales_differ(table: list[dict], columns: list[str]) -> bool:
+    # A percentage next to a count or an amount are different kinds of number, even when their sizes happen to be close.
+    if len({_is_percentage(c) for c in columns}) > 1:
+        return True
+    peaks = []
+    for col in columns:
+        values = [abs(row.get(col)) for row in table if _is_number(row.get(col))]
+        peaks.append(max(values) if values else 0)
+    low, high = min(peaks), max(peaks)
+    return low > 0 and high / low >= SCALE_RATIO
+
+
 def build_chart(table: list[dict], chart_type: str, roles: ChartRoles | None = None) -> ChartResult:
     """Builds the figure for `table` as `chart_type`. Falls back to a plain
     table (spec None -- the frontend and report both render the data table
@@ -148,6 +168,16 @@ def build_chart(table: list[dict], chart_type: str, roles: ChartRoles | None = N
     roles = roles or infer_roles(table, chart_type)
     if roles is None or not roles.y:
         return ChartResult("table", None, ["The result has no numeric column to chart, so it is shown as a table."])
+
+    promoted = False
+    if chart_type in ("line", "bar", "grouped_bar") and not roles.series and len(roles.y) == 2 and _scales_differ(table, roles.y):
+        # Two metrics on one axis (e.g. a count in the hundreds next to a 0-100 percentage) squash the smaller one flat,
+        # so draw the first as bars and the second as a line on its own right-hand axis.
+        bars, line = roles.y
+        if _is_percentage(bars) and not _is_percentage(line):
+            bars, line = line, bars   # volume as bars, the percentage as the line
+        roles = ChartRoles(x=roles.x, y=[bars], combo_y=line)
+        chart_type, promoted = "combo", True
 
     y_title = roles.y[0] if len(roles.y) == 1 else "Value"
     layout: dict = {"xaxis": _axis(roles.x), "yaxis": _axis(y_title)}
@@ -195,7 +225,8 @@ def build_chart(table: list[dict], chart_type: str, roles: ChartRoles | None = N
                        "tickfont": {"color": line_color}, "overlaying": "y", "side": "right",
                        "rangemode": "tozero"},
         }
-        return ChartResult("combo", {"data": [bar_trace, line_trace], "layout": combo_layout})
+        notes = ["The two metrics are on different scales, so each has its own axis (bars on the left, line on the right)."] if promoted else []
+        return ChartResult("combo", {"data": [bar_trace, line_trace], "layout": combo_layout}, notes)
 
     if chart_type == "pie":
         rows = [r for r in table if _is_number(r.get(roles.y[0])) and r.get(roles.y[0]) >= 0]

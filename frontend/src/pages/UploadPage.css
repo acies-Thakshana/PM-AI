@@ -7,7 +7,7 @@
 
 .upload-page__error {
   background: var(--color-error-bg);
-  border: 1px solid #f5c2c2;
+  border: 1px solid #FBAFA9;
   border-radius: var(--radius-md);
   padding: 12px 16px;
   color: var(--color-error);
@@ -83,7 +83,7 @@
   backdrop-filter: blur(14px) saturate(160%);
   border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: 20px;
-  box-shadow: 0 8px 28px rgba(16, 38, 84, 0.14), 0 0 0 1px rgba(16, 38, 84, 0.06);
+  box-shadow: 0 8px 28px rgba(20, 22, 24, 0.14), 0 0 0 1px rgba(20, 22, 24, 0.06);
 }
 
 .upload-page__left {
@@ -115,11 +115,11 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #2fb36d;
+  background: #33862F;
   box-shadow: 0 0 0 3px rgba(47, 179, 109, 0.2);
 }
 .upload-page__count--empty {
-  background: #eef1f6;
+  background: #F1F3F5;
   color: var(--color-text-muted);
 }
 .upload-page__count--empty::before {
@@ -159,7 +159,7 @@
   padding: 11px 26px;
   border: none;
   background: linear-gradient(135deg, var(--carrier-blue), var(--carrier-light-blue));
-  box-shadow: 0 6px 16px rgba(0, 70, 150, 0.32);
+  box-shadow: 0 6px 16px rgba(20, 22, 24, 0.32);
 }
 .upload-page__actions .btn--primary::after {
   content: "→";
@@ -170,16 +170,16 @@
 .upload-page__actions .btn--primary:hover:not(:disabled) {
   background: linear-gradient(135deg, var(--carrier-blue), var(--carrier-light-blue));
   filter: brightness(1.08);
-  box-shadow: 0 8px 20px rgba(0, 70, 150, 0.4);
+  box-shadow: 0 8px 20px rgba(20, 22, 24, 0.4);
 }
 .upload-page__actions .btn--primary:hover:not(:disabled)::after {
   transform: translateX(3px);
 }
 /* Not ready yet: a calm, pale button instead of a faded one. */
 .upload-page__actions .btn--primary:disabled {
-  background: #dfe5ef;
+  background: #DCDEE0;
   box-shadow: none;
-  color: #8793a8;
+  color: #999D9F;
   opacity: 1;
 }
 @media (max-width: 720px) {
@@ -207,7 +207,7 @@
   border: 1px solid var(--color-border);
   border-top: 3px solid var(--carrier-blue);
   border-radius: 16px;
-  box-shadow: 0 1px 3px rgba(16, 38, 84, 0.06), 0 8px 24px rgba(16, 38, 84, 0.06);
+  box-shadow: 0 1px 3px rgba(20, 22, 24, 0.06), 0 8px 24px rgba(20, 22, 24, 0.06);
   padding: 22px 26px 22px;
   margin-bottom: 8px;
 }
@@ -229,7 +229,7 @@
   border-radius: 13px;
   background: linear-gradient(135deg, var(--carrier-blue), var(--carrier-light-blue));
   color: #fff;
-  box-shadow: 0 4px 12px rgba(0, 70, 150, 0.28);
+  box-shadow: 0 4px 12px rgba(20, 22, 24, 0.28);
 }
 .swp-card__badge svg {
   width: 22px;
@@ -339,7 +339,7 @@
   margin-left: auto;
   padding: 2px 8px;
   border-radius: 999px;
-  background: #eef1f6;
+  background: #F1F3F5;
   color: var(--color-text-muted);
   font-size: 10.5px;
   font-weight: 700;
@@ -372,7 +372,7 @@
   box-shadow: 0 0 0 4px rgba(0, 120, 200, 0.14);
 }
 .swp-field__input:disabled {
-  background: #eef1f6;
+  background: #F1F3F5;
   color: var(--color-text-muted);
 }
 
@@ -426,7 +426,7 @@
   font: inherit;
   font-size: 14px;
   font-weight: 700;
-  box-shadow: 0 6px 16px rgba(0, 70, 150, 0.3);
+  box-shadow: 0 6px 16px rgba(20, 22, 24, 0.3);
   cursor: pointer;
   transition: filter 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 }
@@ -436,12 +436,12 @@
 }
 .swp-fetch:hover:not(:disabled) {
   filter: brightness(1.08);
-  box-shadow: 0 8px 20px rgba(0, 70, 150, 0.4);
+  box-shadow: 0 8px 20px rgba(20, 22, 24, 0.4);
   transform: translateY(-1px);
 }
 .swp-fetch:disabled {
-  background: #dfe5ef;
-  color: #8793a8;
+  background: #DCDEE0;
+  color: #999D9F;
   box-shadow: none;
   cursor: not-allowed;
 }
@@ -612,7 +612,7 @@ button.swp-picker__row--button {
 }
 
 button.swp-picker__row--button:hover:not(:disabled) {
-  background: #f4f6fa;
+  background: #F6F8FA;
 }
 
 /* A small phone: two date boxes side by side are too narrow to show a full date, so they stack. */
@@ -678,4 +678,11 @@ button.swp-picker__row--button:hover:not(:disabled) {
 .source-toggle__option:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+.upload-page__audience {
+  margin: 8px 0 24px;
+}
+.upload-page__audience .upload-page__subheading {
+  margin-bottom: 4px;
 }

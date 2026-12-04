@@ -39,6 +39,29 @@ output "internal_alb_dns_name" {
   value       = module.compute.alb_dns_name
 }
 
+output "alb_certificate_arn" {
+  description = "ARN of the ACM certificate created by this stack (empty when create_alb_certificate = false)."
+  value       = module.compute.alb_certificate_arn
+}
+
+output "alb_certificate_status" {
+  description = "Certificate status at the last apply: PENDING_VALIDATION until the DNS team adds the record, then ISSUED."
+  value       = module.compute.alb_certificate_status
+}
+
+output "dns_team_request" {
+  description = "Everything the DNS team needs: record 1 validates the certificate, record 2 points the domain at the internal ALB."
+  value = {
+    domain                        = var.alb_certificate_domain
+    record_1_validate_certificate = module.compute.alb_certificate_validation_records
+    record_2_route_domain_to_alb = {
+      name  = var.alb_certificate_domain
+      type  = "CNAME"
+      value = module.compute.alb_dns_name
+    }
+  }
+}
+
 output "s3_bucket_name" {
   description = "App data bucket name."
   value       = module.storage.s3_bucket_name

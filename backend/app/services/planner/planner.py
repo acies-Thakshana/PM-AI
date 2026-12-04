@@ -10,7 +10,7 @@ from app.config import PLANNER_AGENT_MODEL, model_for
 from app.services.analysis import analysis_agent
 from app.services.common import column_meta, doc_store, llm, request_context
 from app.services.features import feature_agent
-from app.services.planner import planner_dependencies, planner_store
+from app.services.planner import planner_dependencies, planner_store, shipment_profile
 from app.prompts import planner as _prompts
 
 _SYSTEM_PROMPT = _prompts.SYSTEM_PROMPT
@@ -101,7 +101,10 @@ def _build_user_prompt(
     catalog_block: str,
     additional_context: str = "",
     interview_block: str = "",
+    profile_block: str = "",
 ) -> str:
+    if profile_block:
+        interview_block = "\n\n".join(b for b in (interview_block, profile_block) if b)
     extra = f"\n\nADDITIONAL PM REQUEST:\n{additional_context}" if additional_context.strip() else ""
     interview = f"\n\n{interview_block}" if interview_block else ""
     return (
@@ -159,7 +162,8 @@ def suggest(session_id: str, additional_context: str = "") -> dict:
     catalog_block = planner_dependencies.render_context(context)
 
     user_prompt = _build_user_prompt(
-        final_brief, columns_block, catalog_block, additional_context, _interview_block(session_id)
+        final_brief, columns_block, catalog_block, additional_context, _interview_block(session_id),
+        shipment_profile.guidance_for_session(session_id),
     )
 
     raw = llm.chat_json(

@@ -123,13 +123,17 @@ def _validate(candidates: list, available_columns: set[str], existing_names: set
     return suggestions
 
 
-def suggest_analyses(df: pd.DataFrame, existing_entries: Iterable[dict] = (), features: Iterable[dict] = ()) -> list[dict]:
+def suggest_analyses(df: pd.DataFrame, existing_entries: Iterable[dict] = (), features: Iterable[dict] = (), guidance: str = "") -> list[dict]:
     """Returns repository-shaped candidate dicts: name, description,
     calculation_intent, input_columns -- ready to hand to
     analysis_repository.add_ai_suggested_entries. `existing_entries` are the
     repository's current entries, shown to the model so it proposes
     genuinely new ideas and used to filter out any repeats it still makes."""
-    existing_entries = list(existing_entries)
+    # The alarm charts are not suggested here: they are cards of their own on the Analysis page (see AlarmDashboard).
+    return _llm_suggestions(df, list(existing_entries), features, guidance)
+
+
+def _llm_suggestions(df: pd.DataFrame, existing_entries: list[dict], features: Iterable[dict], guidance: str) -> list[dict]:
     feature_lines = [
         f"- {f['name']} (column {f['output_column']}): {f.get('calculation_intent') or f.get('description') or ''}"
         for f in features
@@ -140,6 +144,7 @@ def suggest_analyses(df: pd.DataFrame, existing_entries: Iterable[dict] = (), fe
         f"Existing features already computed as columns (use them, do not recompute):\n"
         f"{chr(10).join(feature_lines) or '(none)'}\n\n"
         f"Existing analyses (do not repeat these):\n{_existing_block(existing_entries)}\n\n"
+        f"{guidance + chr(10) * 2 if guidance else ''}"
         "Propose the analyses now."
     )
 

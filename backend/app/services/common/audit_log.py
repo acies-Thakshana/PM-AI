@@ -59,6 +59,7 @@ EVENT_CATALOG: dict[str, EventSpec] = {
     # -- step 2: Planner ---------------------------------------------------------------------
     "planner_suggest": EventSpec("planner", 2, None, "Planner proposed {count} recommendations"),
     "planner_save": EventSpec("planner", 2, None, "Saved planner decisions"),
+    "planner_profile_saved": EventSpec("planner", 2, None, "Saved the report audience and shipment profile"),
     # -- step 3: Audit -----------------------------------------------------------------------
     "audit_run": EventSpec("audit", 3, "SESSIONS", "Audit found {issues} issues"),
     "decision": EventSpec("audit", 3, "ISSUES#{issue_id}", "Resolved audit issue {issue_id}"),

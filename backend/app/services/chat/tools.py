@@ -191,6 +191,67 @@ def get_analysis(ctx: ToolContext, id: str = "") -> dict:  # noqa: A002 - `id` i
     }
 
 
+MAX_FOCUS_OPTIONS = 15
+MAX_DRILL_SUGGESTIONS = 6
+
+
+def drillable_ids(session_id: str) -> set[str]:
+    """Ids of every entry a drill-down may start from: the analyses and the drill-down levels already made (a level
+    can be drilled further). Rejected entries are left out."""
+    return {e["id"] for e in analysis_repository.get_repository(session_id) if e.get("status") != "rejected"}
+
+
+def get_drilldown_options(ctx: ToolContext, id: str = "") -> dict:  # noqa: A002
+    """What a drill-down from one analysis (or drill-down level) can look like: the values it can focus on, the
+    columns it can break them down by, the measures, and the AI suggestions made so far (cached, no model cost)."""
+    from fastapi import HTTPException
+
+    from app.routers import analysis as analysis_router  # late: the router imports services, not the other way round
+
+    if id not in drillable_ids(ctx.session_id):
+        return {"error": "No analysis has that id.", "known_ids": [e["id"] for e in _analyses(ctx.session_id)]}
+    try:
+        options = analysis_router.drilldown_options(ctx.session_id, id)
+    except HTTPException as exc:
+        return {"error": str(exc.detail)}
+    out: dict[str, Any] = {
+        "id": id,
+        "level": options.level,
+        "max_level": options.max_level,
+        "can_drill": options.can_drill,
+        "reason": _text(options.reason, 300) or None,
+    }
+    if not options.can_drill:
+        return out
+    out.update(
+        focus_dimension=options.focus_dimension,
+        focus_values=[
+            {"value": o.value, "trips": o.rows, "groups_below": o.child_count} for o in options.focus_options[:MAX_FOCUS_OPTIONS]
+        ],
+        default_focus=options.default_focus,
+        break_down_by=options.candidate_dimensions[:MAX_COLUMNS],
+        suggested_next_column=options.child_dimension,
+        numeric_columns=options.numeric_columns[:MAX_COLUMNS],
+        metrics=options.metrics,
+        default_rank=options.default_rank.model_dump(),
+        max_columns_per_chart=options.max_dimensions,
+    )
+    result = (getattr(get_or_404(ctx.session_id), "analysis_results", None) or {}).get(id)
+    proposals = list(getattr(result, "guided_proposals", None) or [])[:MAX_DRILL_SUGGESTIONS]
+    out["ai_suggestions"] = [
+        {
+            "break_down_by": p.child_dimensions or [p.child_dimension],
+            "metric": p.metric,
+            "metric_column": p.metric_column,
+            "rank": p.rank.model_dump(),
+            "focus_values": p.focus_values[:5],
+            "why": _text(p.reason, 200),
+        }
+        for p in proposals
+    ]
+    return out
+
+
 def _column_stats(df: pd.DataFrame, column: str) -> dict:
     series = df[column]
     stats: dict[str, Any] = {"non_empty": int(series.notna().sum()), "empty": int(series.isna().sum())}
@@ -335,6 +396,7 @@ TOOLS: dict[str, Tool] = {t.name: t for t in (
     Tool("get_report_overview", get_report_overview, "What exists: analyses and calculations (with ids and state), the audit state, row count, the brief."),
     Tool("find_item", find_item, "Find an analysis or calculation by (part of) its name; returns ids.", '{"query": "name or words from it"}'),
     Tool("get_analysis", get_analysis, "One analysis: how it was calculated, what it shows, its top result rows.", '{"id": "analysis id"}'),
+    Tool("get_drilldown_options", get_drilldown_options, "What a drill-down from an analysis (or a drill-down level) can use: values to focus on, columns to break them down by, measures, and AI suggestions. Call it before a drill_down action.", '{"id": "analysis id"}'),
     Tool("get_feature", get_feature, "One calculation: its formula, the columns it uses and how its values look.", '{"id": "calculation id"}'),
     Tool("get_dataset_summary", get_dataset_summary, "The loaded data: rows, every column (type, empty share, range, top values) and what stands out."),
     Tool("get_audit_summary", get_audit_summary, "The data audit: summary and each finding with its state."),

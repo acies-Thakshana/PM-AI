@@ -86,11 +86,41 @@ resource "aws_lb_target_group" "backend" {
   }
 }
 
+# ACM certificate for the HTTPS listener (optional: create_alb_certificate = true).
+# DNS validation is done by the DNS team: they add the CNAME shown in the alb_certificate_validation_records
+# output. There is deliberately NO aws_acm_certificate_validation resource here, because it waits for the
+# certificate to be issued and would hang the first apply while the DNS team has not added the record yet.
+# Flow: apply 1 (listener HTTP) -> DNS team adds the records -> certificate Issued -> apply 2 (listener HTTPS).
+resource "aws_acm_certificate" "alb" {
+  count = var.create_alb_certificate ? 1 : 0
+
+  domain_name       = var.alb_certificate_domain
+  validation_method = "DNS"
+
+  lifecycle {
+    create_before_destroy = true
+
+    precondition {
+      condition     = var.alb_certificate_domain != ""
+      error_message = "alb_certificate_domain must be set when create_alb_certificate = true."
+    }
+  }
+
+  tags = {
+    Name = "${var.project}-alb-cert-${var.environment}"
+  }
+}
+
+locals {
+  # The certificate this module created, or the ARN of one that already exists (made by hand or by another team).
+  listener_certificate_arn = var.create_alb_certificate ? aws_acm_certificate.alb[0].arn : var.alb_certificate_arn
+}
+
 resource "aws_lb_listener" "http" {
   load_balancer_arn = aws_lb.backend.arn
   port              = var.alb_listener_port
   protocol          = var.alb_listener_protocol
-  certificate_arn   = var.alb_listener_protocol == "HTTPS" ? var.alb_certificate_arn : null
+  certificate_arn   = var.alb_listener_protocol == "HTTPS" ? local.listener_certificate_arn : null
   ssl_policy        = var.alb_listener_protocol == "HTTPS" ? "ELBSecurityPolicy-TLS13-1-2-2021-06" : null
 
   default_action {
@@ -100,6 +130,18 @@ resource "aws_lb_listener" "http" {
 
   tags = {
     Name = "${var.project}-alb-listener-${var.environment}"
+  }
+
+  lifecycle {
+    precondition {
+      condition     = var.alb_listener_protocol != "HTTPS" || local.listener_certificate_arn != ""
+      error_message = "An HTTPS listener needs a certificate: set create_alb_certificate = true with alb_certificate_domain, or give alb_certificate_arn."
+    }
+    # The protocol and the port are separate settings; this catches changing only one of them.
+    precondition {
+      condition     = var.alb_listener_protocol != "HTTPS" || var.alb_listener_port != 80
+      error_message = "HTTPS is normally served on port 443: set alb_listener_port = 443 together with alb_listener_protocol = \"HTTPS\"."
+    }
   }
 }
 

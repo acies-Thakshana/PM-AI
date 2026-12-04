@@ -169,6 +169,8 @@ module "compute" {
   alb_idle_timeout_seconds         = var.alb_idle_timeout_seconds
   alb_listener_protocol            = var.alb_listener_protocol
   alb_listener_port                = var.alb_listener_port
+  create_alb_certificate           = var.create_alb_certificate
+  alb_certificate_domain           = var.alb_certificate_domain
   alb_certificate_arn              = var.alb_certificate_arn
   health_check_path                = var.health_check_path
   health_check_matcher             = var.health_check_matcher

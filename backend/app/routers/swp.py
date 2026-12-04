@@ -11,6 +11,7 @@ import re
 import threading
 import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 import pandas as pd
@@ -30,6 +31,11 @@ from app.services.swp.transform import (
 log = logging.getLogger(__name__)
 
 router = APIRouter(route_class=JobRoute, prefix="/api/swp", tags=["swp"])
+
+# What this server run has seen of SWP, by the numeric Trip ID of the export / the trip GUID: the GUID of each trip number, and the
+# search record of each trip that was listed as in transit (so its detail can be fetched later without another search).
+_guids: dict[str, str] = {}
+_in_transit_records: dict[str, dict] = {}
 
 SENSORS_FILE = "swp_sensors.parquet"
 ROUTE_FILE = "swp_route.parquet"
@@ -83,6 +89,47 @@ class TripsResponse(BaseModel):
     from_cache: bool
 
 
+def _trip_summary(r: dict) -> TripSummary:
+    k = preprocess.record_kpis(r)
+    return TripSummary(
+        trip_id=r["tripID"], number=k["number"], status=client.status_name(r), departure=k["departure"], arrival=k["arrival"],
+        created=r.get("createDate"), updated=r.get("lastUpdatedDate"), alarmed=k["alarmed"], template=r.get("templateName"),
+        trailer_id=r.get("trailerID"), product=k["product"], origin=k["origin"], destination=k["destination"],
+        carrier=k["carrier"], mean_temp=k["mean_temp"], segment_days=k["segment_days"],
+    )
+
+
+def _trips_response(program: str, records: list[dict], fetched_at: float, from_cache: bool) -> TripsResponse:
+    trips = [_trip_summary(r) for r in records]
+    trips.sort(key=lambda t: t.updated or "", reverse=True)
+    counts: dict[str, int] = {}
+    for t in trips:
+        counts[t.status] = counts.get(t.status, 0) + 1
+    return TripsResponse(
+        program_id=program, total=len(trips), status_counts=counts, trips=trips,
+        sample_fields=client.record_fields(records[0]) if records else [],
+        fetched_at=datetime.fromtimestamp(fetched_at, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), from_cache=from_cache,
+    )
+
+
+@router.get("/in-transit", response_model=TripsResponse)
+def list_in_transit_trips(program_id: str = "", progress_id: str = "") -> TripsResponse:
+    """The upload flow: ONLY the trips still in transit (one search, no detail calls). The arrived trips come from the uploaded
+    file. The trips seen here are remembered (their search records and numeric Trip IDs), so a trip moved to Arrived can be
+    added to the session later without searching for it again."""
+    program = program_id.strip() or config.SWP_PROGRAM_ID
+    _guard(program)
+    progress.start(progress_id, label="Fetching the in-transit trips")
+    records = _swp_call(client.in_transit_trips, program)
+    progress.finish()
+    for r in records:
+        _in_transit_records[r["tripID"]] = r
+        number = _number_text(r.get("id"))
+        if number:
+            _guids[number] = r["tripID"]
+    return _trips_response(program, records, time.time(), False)
+
+
 @router.get("/trips", response_model=TripsResponse)
 def list_all_trips(program_id: str = "", refresh: bool = False, progress_id: str = "") -> TripsResponse:
     """Step 1: EVERY trip of the program from the trip search (call 2), each with its numbers from the search record. No
@@ -93,24 +140,7 @@ def list_all_trips(program_id: str = "", refresh: bool = False, progress_id: str
     progress.start(progress_id, label="Fetching all trips")
     records_list, fetched_at, from_cache = _swp_call(client.all_trips_info, program, refresh)
     progress.finish()
-    trips = []
-    for r in records_list:
-        k = preprocess.record_kpis(r)
-        trips.append(TripSummary(
-            trip_id=r["tripID"], number=k["number"], status=client.status_name(r), departure=k["departure"], arrival=k["arrival"],
-            created=r.get("createDate"), updated=r.get("lastUpdatedDate"), alarmed=k["alarmed"], template=r.get("templateName"),
-            trailer_id=r.get("trailerID"), product=k["product"], origin=k["origin"], destination=k["destination"],
-            carrier=k["carrier"], mean_temp=k["mean_temp"], segment_days=k["segment_days"],
-        ))
-    trips.sort(key=lambda t: t.updated or "", reverse=True)
-    counts: dict[str, int] = {}
-    for t in trips:
-        counts[t.status] = counts.get(t.status, 0) + 1
-    return TripsResponse(
-        program_id=program, total=len(trips), status_counts=counts,
-        trips=trips, sample_fields=client.record_fields(records_list[0]) if records_list else [],
-        fetched_at=datetime.fromtimestamp(fetched_at, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), from_cache=from_cache,
-    )
+    return _trips_response(program, records_list, fetched_at, from_cache)
 
 
 class PrefetchRequest(BaseModel):
@@ -624,10 +654,14 @@ def session_trips(session_id: str) -> list[SessionTrip]:
     removed are gone from here too."""
     session = get_or_404(session_id)
     df = session.df
-    if "SWP Trip Key" not in df.columns:
-        raise HTTPException(status_code=404, detail="This session has no SWP trips.")
-    sensors = _frame(session_id, SENSORS_FILE)
-    route = _frame(session_id, ROUTE_FILE)
+    # A session loaded from SWP knows each trip by its GUID ("SWP Trip Key"). One made from an uploaded file knows only the numeric
+    # Trip ID: the trip is then keyed by that number, and its readings are fetched from SWP the first time it is inspected (trip_raw).
+    key_column = "SWP Trip Key" if "SWP Trip Key" in df.columns else "Trip ID" if "Trip ID" in df.columns else None
+    if key_column is None:
+        raise HTTPException(status_code=404, detail="This session has no trips to inspect: the data has no Trip ID column.")
+    uploaded = key_column == "Trip ID"
+    sensors = _frame_or_empty(session_id, SENSORS_FILE, SENSOR_COLUMNS)
+    route = _frame_or_empty(session_id, ROUTE_FILE, ROUTE_COLUMNS)
     by_trip = {str(t): g for t, g in sensors.groupby("tripID")}
     points = route.groupby("tripID").size().to_dict()
 
@@ -640,18 +674,20 @@ def session_trips(session_id: str) -> list[SessionTrip]:
         return str(int(value)) if isinstance(value, float) and value.is_integer() else str(value)  # 4750576.0 -> "4750576"
 
     out = []
-    for key, rows in df.groupby("SWP Trip Key", sort=False):
-        tid = str(key)
+    for key, rows in df.groupby(key_column, sort=False):
+        tid = _number_text(key) if uploaded else str(key)
         first = rows.iloc[0]
         temperature = rows[rows["Sensor Type"] == "Temperature"] if "Sensor Type" in rows.columns else rows
-        g = by_trip.get(tid)
+        # Once an uploaded trip's readings were fetched they are held under its GUID.
+        held = _guids.get(tid, tid) if uploaded else tid
+        g = by_trip.get(held)
         out.append(SessionTrip(
             trip_id=tid, trip_number=text(first, "Trip ID"), status=text(first, "Trip Status"),
             departure=text(first, "Actual Departure Time CET"), arrival=text(first, "Actual Arrival Time CET"),
             mean_temp=_num(temperature["Mean Value"].iloc[0]) if len(temperature) else None,
             segment_days=_num(first.get("Segment Length (Days)")),
             sensors=sorted(g["sensor"].unique().tolist()) if g is not None else [],
-            readings=0 if g is None else len(g), gps_points=int(points.get(tid, 0)),
+            readings=0 if g is None else len(g), gps_points=int(points.get(held, 0)),
             edited=bool(text(first, "editedInApp")),
         ))
     return out

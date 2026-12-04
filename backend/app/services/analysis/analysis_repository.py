@@ -203,8 +203,9 @@ def _normalize_name(name: str) -> str:
     return " ".join(name.lower().split())
 
 
-def add_ai_suggested_entries(session_id: str, suggestions: list[dict]) -> list[dict]:
-    """Appends new AI-suggested candidates (status=pending), skipping any
+def add_ai_suggested_entries(session_id: str, suggestions: list[dict], status: str = "pending") -> list[dict]:
+    """Appends new AI-suggested candidates (status=pending unless `status` says otherwise, e.g. "approved" for the alarm
+    analyses that are part of the table from the start), skipping any
     whose name already exists in the repository (case/whitespace-insensitive)
     so re-running suggestions doesn't pile up duplicates."""
     existing = get_repository(session_id)
@@ -217,7 +218,7 @@ def add_ai_suggested_entries(session_id: str, suggestions: list[dict]) -> list[d
         entry = {
             "id": f"ai_{uuid.uuid4().hex[:8]}",
             "source": "ai_suggested",
-            "status": "pending",
+            "status": status,
             "name": s["name"],
             "description": with_answer(s.get("description", ""), s.get("business_question")),
             "calculation_intent": s["calculation_intent"],

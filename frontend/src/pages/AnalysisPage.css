@@ -26,7 +26,7 @@
   margin: 0 0 16px;
   font-size: 12.5px;
   color: var(--color-text-muted);
-  background: var(--color-bg-subtle, #f4f6f8);
+  background: var(--color-bg-subtle, #F6F8FA);
   border-radius: var(--radius-sm);
   padding: 8px 12px;
 }

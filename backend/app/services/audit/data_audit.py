@@ -115,7 +115,11 @@ def detect_fully_empty_columns(df: pd.DataFrame) -> list[str]:
 
 def detect_high_null_columns(df: pd.DataFrame, empty_cols: list[str]) -> pd.Series:
     null_pct = (df.isna().mean() * 100).round(1)
-    return null_pct[(null_pct >= HIGH_NULL_THRESHOLD_PCT) & (~null_pct.index.isin(empty_cols))].sort_values(
+    # Alarm columns an alarm analysis is built on are empty for every trip without alarms by nature: not "too sparse".
+    from app.services.analysis import alarm_analyses
+
+    keep = alarm_analyses.protected_columns(df)
+    return null_pct[(null_pct >= HIGH_NULL_THRESHOLD_PCT) & (~null_pct.index.isin(empty_cols)) & (~null_pct.index.isin(keep))].sort_values(
         ascending=False
     )
 

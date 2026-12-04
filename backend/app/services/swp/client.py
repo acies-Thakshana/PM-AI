@@ -250,6 +250,25 @@ def status_name(record: dict) -> str:
     return STATUS_LABELS.get(key, "Unknown") if key else "Unknown"
 
 
+def in_transit_trips(program_id: str | None = None) -> list[dict]:
+    """The trips still in transit: ONE keyword search (all its pages), no detail calls. Arrived trips come from the uploaded file."""
+    program = _program(program_id)
+    progress.add_total(1 + (0 if has_token() else 1))   # the first page, and the token when none is held yet
+    token = get_token()
+    return [r for r in search_trips(token, "InTransit", program) if status_name(r) == "InTransit"]
+
+
+def find_trip_by_number(number: str, program_id: str | None = None) -> dict | None:
+    """The search record of the trip whose numeric Trip ID is `number` (one keyword search), or None."""
+    program = _program(program_id)
+    progress.add_total(1 + (0 if has_token() else 1))
+    wanted = str(number).strip()
+    for record in search_trips(get_token(), wanted, program):
+        if str(record.get("id") if record.get("id") is not None else "").strip() in {wanted, wanted.removesuffix(".0")}:
+            return record
+    return None
+
+
 def all_trips(program_id: str | None = None, refresh: bool = False) -> list[dict]:
     """Every trip in the program (de-duplicated across the per-status searches)."""
     return all_trips_info(program_id, refresh)[0]

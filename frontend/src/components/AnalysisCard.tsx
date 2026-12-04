@@ -26,6 +26,10 @@ interface AnalysisCardProps {
   /** "select:<featureId>" | "compute" while a required-feature action runs. */
   featureBusy?: string;
   featureError?: string;
+  /** This analysis is tagged in the chat: the PM's questions are about it. */
+  tagged?: boolean;
+  /** The "?" button: tags the analysis in the chat (or removes the tag when it is already tagged). */
+  onTag?: () => void;
 }
 
 // The source tag colours (see utils/analysisSourceTag.ts) mapped onto the shared tag classes.
@@ -43,6 +47,8 @@ export default function AnalysisCard({
   onComputeFeatures,
   featureBusy,
   featureError,
+  tagged,
+  onTag,
 }: AnalysisCardProps) {
   const tag = sourceTag(entry.source);
   const requiredFeatures = entry.required_features ?? [];
@@ -73,7 +79,25 @@ export default function AnalysisCard({
     >
       <div className="analysis-card__head">
         <span className={`tag tag--${TAG_CLASS[tag.color] ?? "new"}`}>{tag.label}</span>
-        <span className={`tag tag--${status.cls}`}>{status.label}</span>
+        <span className="analysis-card__head-right">
+          {onTag && (
+            <button
+              type="button"
+              className={`analysis-card__tag${tagged ? " analysis-card__tag--on" : ""}`}
+              aria-pressed={!!tagged}
+              aria-label={tagged ? `Stop asking the assistant about ${entry.name}` : `Ask the assistant about ${entry.name}`}
+              title={tagged ? "Tagged in the chat: click to remove" : "Ask the assistant about this analysis"}
+              onClick={(e) => {
+                e.stopPropagation();
+                onTag();
+              }}
+              onKeyDown={(e) => e.stopPropagation()}
+            >
+              ?
+            </button>
+          )}
+          <span className={`tag tag--${status.cls}`}>{status.label}</span>
+        </span>
       </div>
 
       <h3 className="analysis-card__name">{entry.name}</h3>

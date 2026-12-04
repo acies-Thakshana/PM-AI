@@ -5,6 +5,10 @@ import Header from "../components/Header";
 import { IconChevronLeft } from "../components/icons";
 import SourceSelect from "../components/SourceSelect";
 import FileUploadCard from "../components/FileUploadCard";
+import ExtraFilesCard from "../components/ExtraFilesCard";
+import AudienceSelect from "../components/AudienceSelect";
+import { saveProfile } from "../api/planner";
+import type { AudienceId } from "../api/planner";
 import StepIndicator from "../components/StepIndicator";
 import ClientBriefInput from "../components/ClientBriefInput";
 import SwpConfigPanel from "../components/SwpConfigPanel";
@@ -18,7 +22,7 @@ import InTransitPanel from "../components/InTransitPanel";
 import ApiProgress from "../components/ApiProgress";
 import { selectedTrips } from "../utils/swpTrips";
 import type { SwpConfigState } from "../utils/swpTrips";
-import { uploadOnly } from "../api/audit";
+import { uploadWithExtraFiles } from "../api/audit";
 import { finalizeBrief } from "../api/brief";
 import { useChat } from "../chat/ChatProvider";
 import { briefQuality } from "../chat/rules";
@@ -35,7 +39,7 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000
 type ErrorsState = Partial<Record<UploadSlotId, string>>;
 
 // Bundled example files (see backend/data/samples/, served statically at /samples/* by main.py) for the
-// "Add all samples" button in upload mode. Not every slot has a sample; coldstream is left for the user.
+// "Add all samples" button in upload mode. Not every slot has a sample; the additional data files are left for the user.
 const SAMPLE_FILES: { id: UploadSlotId; filename: string; mimeType: string; fallback?: { filename: string; mimeType: string } }[] = [
   // the current SensiWatch sample export (247 trips)
   { id: "sensiwatch", filename: "sensiwatch_sample.xlsx", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" },
@@ -48,6 +52,12 @@ const PROFILE_SLOTS = UPLOAD_SLOTS.filter((s) => !isAudited(s.id));
 
 interface UploadPageProps {
   files: FilesState;
+  /** Extra data files (up to three) joined onto the SensiWatch export by a shared id column. */
+  extraFiles: File[];
+  onExtraFilesChange: (files: File[]) => void;
+  /** Who the report is for: kept with the session, and it shapes the suggested analyses. */
+  audience: AudienceId | null;
+  onAudienceChange: (audience: AudienceId | null) => void;
   brief: BriefState;
   dataSource: DataSource;
   onSourceChange: (source: DataSource) => void;
@@ -74,6 +84,10 @@ const SHOW_SWP_CONFIGURE = false;
 
 export default function UploadPage({
   files,
+  extraFiles,
+  onExtraFilesChange,
+  audience,
+  onAudienceChange,
   brief,
   dataSource,
   onSourceChange,
@@ -150,9 +164,20 @@ export default function UploadPage({
     }
   };
 
+  // The audience is saved with the session the Planner reads. Best effort: the Planner page asks for it again when it is missing.
+  const saveAudience = async (sessionId: string | undefined) => {
+    if (!sessionId || !audience) return;
+    try {
+      await saveProfile(sessionId, { audience });
+    } catch (err) {
+      console.warn("Could not save the audience:", err instanceof Error ? err.message : err);
+    }
+  };
+
   // With a brief the Planner is next. It reads the assistant's interview when it runs, so that is saved with the
   // session first. Without a brief there is nothing to plan: straight to the data audit.
   const goOn = async (plannerSessionId: string | undefined) => {
+    await saveAudience(plannerSessionId);
     if (!hasBrief(brief)) {
       navigate("/audit");
       return;
@@ -219,7 +244,7 @@ export default function UploadPage({
 
     // Same files and the same brief as the sessions we already have: carry on with them. Uploading again
     // would create new sessions and run the Planner (and everything after it) all over again.
-    const briefSignature = `${brief.rawText} ${brief.finalText}`;
+    const briefSignature = `${brief.rawText} ${brief.finalText} ${extraFiles.map((f) => `${f.name}:${f.size}`).join(",")}`;
     const haveSessions = AUDITED_SLOTS.some((id) => uploadedSessionIds[id]);
     const allUploaded = AUDITED_SLOTS.every((id) => !files[id] || uploadedSessionIds[id]);
     if (haveSessions && allUploaded && briefSignature === uploadedBriefSignature) {
@@ -234,8 +259,12 @@ export default function UploadPage({
       for (const id of AUDITED_SLOTS) {
         const file = files[id];
         if (!file) continue;
-        const result = await uploadOnly(id, file);
+        // The extra files are linked to the SensiWatch export here, so everything after this works on one combined table.
+        const result = await uploadWithExtraFiles(id, file, id === "sensiwatch" ? extraFiles : []);
         sessionIds[id] = result.session_id;
+        if (result.merge_summary.length) {
+          chat.announce(`I joined your additional files onto the shipment data. ${result.merge_summary.join(" ")}`);
+        }
         // the trips moved from in-transit to arrived join the uploaded arrived trips (their detail is fetched, one call each)
         if (id === "sensiwatch" && Object.keys(converted).length > 0) {
           const moved = crypto.randomUUID();
@@ -245,7 +274,7 @@ export default function UploadPage({
         }
       }
       const sessionIdsList = Object.values(sessionIds).filter((s): s is string => Boolean(s));
-      if (sessionIdsList.length > 0) await finalizeBrief(brief, files, sessionIdsList);
+      if (sessionIdsList.length > 0) await finalizeBrief(brief, files, sessionIdsList, extraFiles);
 
       onUploadComplete(sessionIds, briefSignature);
       await goOn(sessionIds.sensiwatch);
@@ -340,6 +369,15 @@ export default function UploadPage({
           }}
         />
 
+        <section className="upload-page__audience" aria-label="Report audience">
+          <h2 className="upload-page__subheading">Who is the report for?</h2>
+          <p className="upload-page__lede">
+            Optional. It decides which analyses are suggested: Quality gets a strict look at temperature excursions, Logistics gets transit
+            times and cost drivers, Senior Management gets the big picture.
+          </p>
+          <AudienceSelect value={audience} onChange={onAudienceChange} disabled={uploading} />
+        </section>
+
         <div className="upload-page__intro">
           <h1 className="upload-page__heading">Source Data</h1>
           <div className="source-toggle" role="tablist" aria-label="Where the trip data comes from">
@@ -361,7 +399,7 @@ export default function UploadPage({
           <p className="upload-page__lede">
             {apiMode
               ? "Trip data is pulled from the SWP API. All trips of the program are fetched first; choose the arrival dates, the sensors and the trips to bring in. Nothing is written back to SWP."
-              : "Provide the SensiWatch export and a client brief to begin. ColdStream data, the Customer KPI Profile, and the Analysis Profile are optional but improve triage and reporting accuracy. SensiWatch and ColdStream files go through the data audit."}
+              : "Provide the SensiWatch export and a client brief to begin. Additional data files (up to three, such as sensor logs or device tables), the Customer KPI Profile and the Analysis Profile are optional. The additional files are linked to the SensiWatch export by a shared column such as trip id or serial number, and the combined data goes through the data audit, features and analyses."}
           </p>
         </div>
 
@@ -418,6 +456,14 @@ export default function UploadPage({
               />
             </div>
           ))}
+          {!apiMode && (
+            <ExtraFilesCard
+              files={extraFiles}
+              disabled={uploading}
+              onAdd={(added) => onExtraFilesChange([...extraFiles, ...added])}
+              onRemove={(i) => onExtraFilesChange(extraFiles.filter((_, j) => j !== i))}
+            />
+          )}
         </div>
 
         {/* The one action bar of the page: it stays at the bottom of the window while the PM scrolls. */}

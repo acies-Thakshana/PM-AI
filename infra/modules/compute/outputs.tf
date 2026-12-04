@@ -8,6 +8,27 @@ output "alb_dns_name" {
   value       = aws_lb.backend.dns_name
 }
 
+output "alb_certificate_arn" {
+  description = "ARN of the ACM certificate created by this module, or \"\" when none was created."
+  value       = var.create_alb_certificate ? aws_acm_certificate.alb[0].arn : ""
+}
+
+output "alb_certificate_status" {
+  description = "Certificate status at the last apply (PENDING_VALIDATION until the DNS team adds the record, then ISSUED)."
+  value       = var.create_alb_certificate ? aws_acm_certificate.alb[0].status : ""
+}
+
+output "alb_certificate_validation_records" {
+  description = "DNS records the DNS team must add so ACM can validate the certificate."
+  value = var.create_alb_certificate ? [
+    for o in aws_acm_certificate.alb[0].domain_validation_options : {
+      name  = o.resource_record_name
+      type  = o.resource_record_type
+      value = o.resource_record_value
+    }
+  ] : []
+}
+
 output "cluster_name" {
   description = "ECS cluster name."
   value       = aws_ecs_cluster.backend.name

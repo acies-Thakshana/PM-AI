@@ -14,6 +14,8 @@ import type {
   ActionStatus,
   Assumption,
   ChatAction,
+  DrillDownAction,
+  EditReportAction,
   ChatPhase,
   ChatTurnMessage,
   HandledBy,
@@ -26,6 +28,9 @@ import {
   addCustomAnalysis,
   addCustomFeature,
   applyFeatures,
+  confirmDrilldown,
+  fetchDrilldownOptions,
+  fetchSupportedReportLanguages,
   draftAnalysis,
   draftCustomFeature,
   fetchAnalysisRepository,
@@ -39,6 +44,8 @@ import type { AnalysisRepositoryEntry, AuditReport } from "../api/audit";
 import type { FilesState } from "../App";
 import type { BriefState } from "../components/ClientBriefInput";
 import { announceChatChange, usePageChangeCount, useStoredRef, useStoredState } from "../state/sessionStore";
+import type { CustomSlide, DeckState, SlideEdit } from "../utils/deck";
+import { applyReportEdit, reportContext } from "./reportOps";
 import { persistDecisions } from "../api/planner";
 import type { PlannerSuggestResponse, PmDecisionValue } from "../api/planner";
 import { hasFormula, plannerDecisionsKey, plannerResultKey } from "../utils/plannerRecs";
@@ -67,6 +74,8 @@ export interface ChatMsg {
   links?: ChatLink[];
   /** Label and value rows shown as a neat list inside the bubble (what the assistant understood from the brief). */
   facts?: { label: string; value: string }[];
+  /** The analysis the PM had open when they asked: shown on their message as a tag. */
+  tag?: string;
 }
 
 /** What `say` accepts besides the text. `fromModel` marks the model's own reply, which the server records itself. */
@@ -154,6 +163,10 @@ interface ChatValue {
   build: BuildState;
   changes: ChatChange[];
   hasSession: boolean;
+  /** The analysis the PM clicked on the Analysis page: their questions are about it until it is closed. */
+  focus: { id: string; name: string } | null;
+  /** Says something in the chat as the assistant (an app notice, such as how extra files were joined). */
+  announce: (text: string) => void;
   /** Opens the panel and begins the interview. */
   startInterview: () => void;
   /** The PM pressed "Build the report": computes the accepted features and runs the accepted analyses. */
@@ -193,6 +206,12 @@ const GREETING: ChatMsg = {
 };
 
 const SKIP_REPLY = "Skip the questions, use your best guess";
+
+/** The report is built from the first (SensiWatch) session, the one the chat works on. */
+const REPORT_SLOT = "sensiwatch" as const;
+
+/** Offered when the PM clicks an analysis tile: questions about that analysis the assistant can answer. */
+const CLARIFY_QUESTIONS = ["What does this chart show?", "Which columns does it use?", "How was it calculated?", "Suggest drill-downs for this"];
 
 const UNDERSTANDING_ROWS: [keyof Understanding, string][] = [
   ["goal", "Goal"],
@@ -255,6 +274,20 @@ export function ChatProvider({ brief, onBriefChange, files, sessionId, auditRepo
   const [repoReview, setReview] = useState<ReviewItem[]>([]);
   // The analysis or calculation open on its page (set by the page): "this graph" in a question means this one.
   const [chatFocus] = useStoredState<string | null>("chat.focus", null);
+  const [chatFocusName] = useStoredState<string>("chat.focusName", "");
+  // What the Report page holds (the same store keys it writes): the assistant edits the report through these.
+  const [reportRepos] = useStoredState<Partial<Record<string, AnalysisRepositoryEntry[]>>>("report.repositories", {});
+  const [reportSelected, setReportSelected] = useStoredState<Record<string, boolean>>("report.selected", {});
+  const [reportOrder, setReportOrder] = useStoredState<Partial<Record<string, string[]>>>("report.slideOrder", {});
+  const [reportEdits, setReportEdits] = useStoredState<Record<string, SlideEdit>>("report.edits", {});
+  const [reportCover, setReportCover] = useStoredState<Partial<Record<string, DeckState["cover"]>>>("report.cover", {});
+  const [reportCustom, setReportCustom] = useStoredState<Partial<Record<string, CustomSlide[]>>>("report.customSlides", {});
+  const [summaryEdited, setSummaryEdited] = useStoredState<Partial<Record<string, boolean>>>("report.summaryEdited", {});
+  const [summaryText, setSummaryText] = useStoredState<Partial<Record<string, string[]>>>("report.summaryText", {});
+  const [summaryBullets] = useStoredState<Partial<Record<string, string[]>>>("report.summaryBullets", {});
+  const [reportLanguage, setReportLanguage] = useStoredState<string>("report.language", "en");
+  const summarizedFor = useStoredRef<{ current: Partial<Record<string, string>> }>("report.summarizedFor", () => ({ current: {} }));
+  const reportLanguages = useRef<Record<string, string>>({ en: "English" });
   // The interview is over (confirmed or skipped): the Planner page waits for this before it plans.
   const [interviewDone, setInterviewDone] = useStoredState<boolean>(INTERVIEW_DONE_KEY, false);
 
@@ -315,8 +348,18 @@ export function ChatProvider({ brief, onBriefChange, files, sessionId, auditRepo
 
   // Latest values for the async code (a build outlives the render that started it).
   const pendingSuggestions = review.filter((r) => r.state === "pending").length;
-  const live = useRef({ brief, files, sessionId, auditReport, understanding, assumptions, phase, build, messages, pendingSuggestions, chatFocus, pathname: location.pathname });
-  live.current = { brief, files, sessionId, auditReport, understanding, assumptions, phase, build, messages, pendingSuggestions, chatFocus, pathname: location.pathname };
+  const reportDeck: DeckState = {
+    selected: reportSelected,
+    order: reportOrder[REPORT_SLOT] ?? [],
+    edits: reportEdits,
+    cover: reportCover[REPORT_SLOT] ?? {},
+    custom: reportCustom[REPORT_SLOT] ?? [],
+    bullets: summaryEdited[REPORT_SLOT] ? summaryText[REPORT_SLOT] ?? [] : summaryBullets[REPORT_SLOT] ?? null,
+    bulletsEdited: !!summaryEdited[REPORT_SLOT],
+  };
+  const report = { entries: reportRepos[REPORT_SLOT] ?? [], deck: reportDeck, language: reportLanguage };
+  const live = useRef({ brief, files, sessionId, auditReport, understanding, assumptions, phase, build, messages, pendingSuggestions, chatFocus, chatFocusName, report, pathname: location.pathname });
+  live.current = { brief, files, sessionId, auditReport, understanding, assumptions, phase, build, messages, pendingSuggestions, chatFocus, chatFocusName, report, pathname: location.pathname };
 
   // The conversation this chat window holds (a new one after "start over" or a reload, which both empty the messages).
   const chatId = useRef(newChatId());
@@ -768,6 +811,113 @@ export function ChatProvider({ brief, onBriefChange, files, sessionId, auditRepo
     }
   };
 
+  /** The level the last drill-down of this answer made (the parent of the next level of a chain). */
+  const lastDrillEntry = useRef<string | null>(null);
+
+  /** The PM asked to drill into an analysis: the same call the Drill-down tab makes, then the new level opens. */
+  const drillDownAction = async (a: DrillDownAction): Promise<ActionResult> => {
+    const sid = readySession();
+    if (!sid) return { status: "blocked" };
+    // "previous": the level the drill-down before this one made, so a request for three levels is a chain.
+    const parent = a.id === "previous" ? lastDrillEntry.current : a.id;
+    if (!parent) return { status: "skipped" };
+    let focus = a.focus_values;
+    let columns = a.child_dimensions;
+    // What this level can really be split by (never the column it is already grouped or filtered on) and its biggest group.
+    let options: Awaited<ReturnType<typeof fetchDrilldownOptions>> | null = null;
+    try {
+      options = await fetchDrilldownOptions(sid, parent);
+    } catch {
+      options = null;
+    }
+    if (options && options.candidate_dimensions.length > 0) {
+      const allowed = columns.filter((c) => options!.candidate_dimensions.includes(c));
+      columns = allowed.length > 0 ? allowed : options.child_dimension ? [options.child_dimension] : columns;
+    }
+    // No value named (a chain's next level, or "drill by destination"): start from the biggest group of that level.
+    if (focus.length === 0) {
+      focus = options?.default_focus.slice(0, 1) ?? [];
+      if (focus.length === 0) {
+        say("I could not drill down: there is nothing in that level to drill into. Tell me which value to start from.", { error: true });
+        return { status: "failed" };
+      }
+    }
+    const where = focus.slice(0, 2).join(", ") + (focus.length > 2 ? ` +${focus.length - 2}` : "");
+    say(`Drilling into ${where} by ${columns.join(" × ")}…`);
+    try {
+      const entry = await confirmDrilldown(sid, parent, {
+        focus_values: focus,
+        child_dimension: columns[0],
+        child_dimensions: columns,
+        metric: a.metric,
+        metric_column: a.metric_column,
+        rank: a.rank,
+        split: a.split,
+      });
+      // The Analysis page reads the repository again, so the new level is listed there and under its analysis.
+      announceChatChange();
+      lastDrillEntry.current = entry.id;
+      if (!a.split) addChange({ kind: "analysis", label: entry.name, entryId: entry.id, sessionId: sid });
+      say(
+        `Done: "${entry.name}"${a.split ? " and the other slides, one per value," : ""} ${a.split ? "are" : "is"} added as ${a.split ? "drill-downs" : "a drill-down"} and will be in the report. You can ask me to go one level deeper.`,
+        { links: [{ label: "Open this drill-down", path: `/analysis?open=${entry.id}` }] }
+      );
+      navigate(`/analysis?open=${entry.id}`);
+      return { status: "applied", entry_id: entry.id };
+    } catch (err) {
+      say(`I could not drill down: ${explainFailure(errorText(err, ""))}`, { error: true });
+      return { status: "failed" };
+    }
+  };
+
+  /** Writes a deck the same way the Report page does (only text the PM typed is kept as the summary). */
+  const commitDeck = (next: DeckState) => {
+    setReportSelected(next.selected);
+    setReportOrder((prev) => ({ ...prev, [REPORT_SLOT]: next.order }));
+    setReportEdits(next.edits);
+    setReportCover((prev) => ({ ...prev, [REPORT_SLOT]: next.cover }));
+    setReportCustom((prev) => ({ ...prev, [REPORT_SLOT]: next.custom }));
+    setSummaryEdited((prev) => ({ ...prev, [REPORT_SLOT]: next.bulletsEdited }));
+    if (next.bulletsEdited) setSummaryText((prev) => ({ ...prev, [REPORT_SLOT]: next.bullets ?? [] }));
+  };
+
+  /** One change to the report, made on the same data the Report page shows: it is there when the PM looks. */
+  const editReportAction = async (a: EditReportAction): Promise<ActionResult> => {
+    const current = live.current.report;
+    if (!current.entries.length) {
+      say("I can't see the report's slides yet: open the Report page, then ask me again.", { links: [{ label: "Open the report", path: "/report" }] });
+      return { status: "blocked" };
+    }
+    if (a.op === "set_language") {
+      const code = (a.language ?? "").trim();
+      if (!reportLanguages.current[code]) {
+        const known = await fetchSupportedReportLanguages().then((r) => r.languages).catch(() => []);
+        reportLanguages.current = Object.fromEntries([["en", "English"], ...known.map((l) => [l.code, l.name])]);
+      }
+      if (!reportLanguages.current[code]) {
+        say(`The report cannot be written in "${code}": it is not one of the languages on the Report page.`, { error: true });
+        return { status: "failed" };
+      }
+      setReportLanguage(code);
+      say(`The report language is now ${reportLanguages.current[code]}.`, { links: [{ label: "Open the report", path: "/report" }] });
+      return { status: "applied" };
+    }
+    const outcome = applyReportEdit(current.deck, current.entries, a, () => `chat_${nextId()}`);
+    if ("error" in outcome) {
+      say(`I could not change the report: ${outcome.error}.`, { error: true });
+      return { status: "failed" };
+    }
+    commitDeck(outcome.deck);
+    if (a.op === "regenerate_summary") {
+      // Forgetting the signature makes the Report page write the summary again from the slides.
+      summarizedFor.current[REPORT_SLOT] = undefined;
+      setSummaryText((prev) => ({ ...prev, [REPORT_SLOT]: undefined }));
+    }
+    announceChatChange();
+    say(outcome.said, { links: [{ label: "Open the report", path: "/report" }] });
+    return { status: "applied" };
+  };
+
   /** Carries out one action of the model's reply and says what became of it (the turn's record keeps that). */
   const runAction = async (action: ChatAction): Promise<ActionResult> => {
     switch (action.type) {
@@ -796,6 +946,10 @@ export function ChatProvider({ brief, onBriefChange, files, sessionId, auditRepo
         return addAnalysisAction(action.name, action.description);
       case "add_feature":
         return addFeatureAction(action.name, action.description);
+      case "drill_down":
+        return drillDownAction(action);
+      case "edit_report":
+        return editReportAction(action);
       case "check_ready":
         await checkReadyAction();
         return { status: "applied" };
@@ -818,7 +972,8 @@ export function ChatProvider({ brief, onBriefChange, files, sessionId, auditRepo
     (raw: string, opts: { hidden?: boolean } = {}) => {
       const text = raw.trim();
       if (!text || busy) return;
-      const userMsg: ChatMsg = { id: nextId(), role: "user", text };
+      const tagged = !opts.hidden && live.current.chatFocus && stageOf(live.current.pathname) === "analysis" ? live.current.chatFocusName : "";
+      const userMsg: ChatMsg = { id: nextId(), role: "user", text, ...(tagged ? { tag: tagged } : {}) };
       const history = opts.hidden ? live.current.messages : [...live.current.messages, userMsg];
       live.current.messages = history;
       setMessages(history);
@@ -924,8 +1079,17 @@ export function ChatProvider({ brief, onBriefChange, files, sessionId, auditRepo
         brief_candidate: briefCandidate,
         brief_candidate_source: candidateSource,
         open_item: live.current.chatFocus
-          ? { id: live.current.chatFocus, kind: stageOf(live.current.pathname) === "features" ? "calculation" : "analysis" }
+          ? {
+              id: live.current.chatFocus,
+              name: live.current.chatFocusName || undefined,
+              kind: stageOf(live.current.pathname) === "features" ? "calculation" : "analysis",
+            }
           : null,
+        // The slides the PM can see on the Report page: only there can the assistant edit the report.
+        report:
+          stage === "report" && live.current.report.entries.length
+            ? reportContext(live.current.report.entries, live.current.report.deck, live.current.report.language, reportLanguages.current)
+            : undefined,
         phase: live.current.phase,
         understanding: live.current.understanding,
         assumptions: live.current.assumptions,
@@ -1004,6 +1168,7 @@ export function ChatProvider({ brief, onBriefChange, files, sessionId, auditRepo
               setInterviewDone(true);
             }
           }
+          lastDrillEntry.current = null;
           for (const [index, action] of res.actions.entries()) {
             const result = await runAction(action);
             turn.outcomes.push({ index, type: action.type, status: result.status, entry_id: result.entry_id });
@@ -1042,6 +1207,29 @@ export function ChatProvider({ brief, onBriefChange, files, sessionId, auditRepo
     startInterview();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname, sessionId, interviewDone, alreadyPlanned]);
+
+  // The PM clicked an analysis tile: the assistant opens (when it was closed) with questions about that analysis, and what
+  // they ask next is about it. Closing the analysis ends this (the page clears the focus).
+  const lastFocus = useRef<string | null>(null);
+  useEffect(() => {
+    if (!chatFocus || stageOf(location.pathname) !== "analysis") {
+      lastFocus.current = null;
+      return;
+    }
+    if (lastFocus.current === chatFocus) return;
+    lastFocus.current = chatFocus;
+    setOpen(true);
+    setNextQuestions(CLARIFY_QUESTIONS);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chatFocus, location.pathname]);
+
+  // The report's languages, for the assistant to name (fetched once, the first time the PM is on the Report page).
+  useEffect(() => {
+    if (stageOf(location.pathname) !== "report" || Object.keys(reportLanguages.current).length > 1) return;
+    fetchSupportedReportLanguages()
+      .then((r) => (reportLanguages.current = Object.fromEntries([["en", "English"], ...r.languages.map((l) => [l.code, l.name])])))
+      .catch(() => undefined);
+  }, [location.pathname]);
 
   // The pending suggestions of both kinds, as cards the PM accepts or rejects in the chat.
   const loadReview = async (sid: string) => {
@@ -1312,6 +1500,8 @@ export function ChatProvider({ brief, onBriefChange, files, sessionId, auditRepo
       build,
       changes,
       hasSession: Boolean(sessionId),
+      focus: chatFocus && stageOf(location.pathname) === "analysis" ? { id: chatFocus, name: chatFocusName } : null,
+      announce: (text: string) => say(text),
       startInterview,
       startBuild,
       persistInterview,
@@ -1323,7 +1513,7 @@ export function ChatProvider({ brief, onBriefChange, files, sessionId, auditRepo
       undoChange,
       reset,
     }),
-    [review, suggestedFor, audit, autoAccept, setAutoAccept, decide, acceptAll, inspect, buildItems, open, messages, busy, phase, plannerResult, understanding, assumptions, quickReplies, nextQuestions, build, changes, location.pathname, sessionId, startInterview, startBuild, persistInterview, suggestWithAi, openPage, send, editAssumption, removeAssumption, undoChange, reset]
+    [review, suggestedFor, audit, autoAccept, setAutoAccept, decide, acceptAll, inspect, buildItems, open, messages, busy, phase, plannerResult, understanding, assumptions, quickReplies, nextQuestions, build, changes, location.pathname, sessionId, chatFocus, chatFocusName, startInterview, startBuild, persistInterview, suggestWithAi, openPage, send, editAssumption, removeAssumption, undoChange, reset]
   );
 
   return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>;

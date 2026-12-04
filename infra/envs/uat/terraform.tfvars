@@ -63,6 +63,24 @@ allowed_egress_cidrs   = ["0.0.0.0/0"]
 # create_security_groups = true
 # allowed_egress_cidrs   = [""]
 
+# ALB certificate (ACM) and HTTPS: two applies, because the DNS team has to validate the certificate in between.
+#
+# Apply 1: create the certificate, keep the listener on HTTP. Then give the DNS team the output "dns_team_request"
+#   (record 1 validates the certificate, record 2 points the domain at the ALB).
+# create_alb_certificate = true
+# alb_certificate_domain = "api.example.com"      # CHANGE_ME: the real domain from the DNS team
+# alb_listener_protocol  = "HTTP"
+# alb_listener_port      = 80
+#
+# Wait until the output alb_certificate_status (or the ACM console) shows ISSUED.
+#
+# Apply 2: switch the listener. Change the protocol AND the port together.
+# alb_listener_protocol  = "HTTPS"
+# alb_listener_port      = 443
+#
+# Already have a certificate (made by hand)? Leave create_alb_certificate = false and set its ARN instead:
+# alb_certificate_arn    = "arn:aws:acm:<region>:<account>:certificate/<id>"
+
 # Backend sizing based on the manual ECS/Fargate setup.
 container_port = 8000
 ecs_cpu        = 1024

@@ -53,10 +53,10 @@
     box-shadow: 0 0 0 0 var(--carrier-blue-tint-2);
   }
   70% {
-    box-shadow: 0 0 0 8px rgba(21, 44, 115, 0);
+    box-shadow: 0 0 0 8px rgba(20, 22, 24, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(21, 44, 115, 0);
+    box-shadow: 0 0 0 0 rgba(20, 22, 24, 0);
   }
 }
 

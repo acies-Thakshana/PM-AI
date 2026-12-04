@@ -1,0 +1,93 @@
+.alarm-dash {
+  margin: 20px 0;
+  padding: 16px;
+  border: 1px solid #DCDEE0;
+  border-radius: 12px;
+  background: #f6f7fb;
+}
+
+.alarm-dash__title {
+  margin: 0;
+  font-size: 18px;
+  color: #0659F9;
+}
+
+.alarm-dash__lede,
+.alarm-dash__note {
+  margin: 4px 0 12px;
+  font-size: 13px;
+  color: #64686B;
+}
+
+.alarm-dash__row {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.alarm-dash__row--1 { grid-template-columns: 1fr; }
+.alarm-dash__row--2 { grid-template-columns: repeat(2, 1fr); }
+.alarm-dash__row--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.alarm-dash__panel {
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.alarm-dash__panel-title {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0659F9;
+}
+
+.alarm-dash__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.alarm-dash__table th,
+.alarm-dash__table td {
+  padding: 5px 8px;
+  text-align: left;
+  border-bottom: 1px solid #F1F3F5;
+}
+
+.alarm-dash__table td:last-child,
+.alarm-dash__table th:last-child {
+  text-align: right;
+}
+
+.alarm-dash__total td {
+  font-weight: 700;
+}
+
+.alarm-dash__missing {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  color: #8a6d1d;
+}
+
+@media (max-width: 1100px) {
+  .alarm-dash__row--3,
+  .alarm-dash__row--2 { grid-template-columns: 1fr; }
+}
+
+.alarm-dash__modal {
+  width: min(1200px, 94vw);
+  max-width: min(1200px, 94vw);
+  max-height: 94vh;
+}
+
+.alarm-dash__table-wrap {
+  max-height: 60vh;
+  overflow: auto;
+}
+
+.alarm-dash .analysis-page__grid {
+  margin-top: 4px;
+}

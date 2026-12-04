@@ -1,0 +1,46 @@
+.audience {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+
+.audience__option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 14px;
+  text-align: left;
+  border: 1.5px solid #DCDEE0;
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+  font: inherit;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.audience__option:hover:not(:disabled) {
+  border-color: #0659F9;
+}
+
+.audience__option--on {
+  border-color: #0659F9;
+  background: #D9E5FE;
+  box-shadow: 0 0 0 1px #0659F9 inset;
+}
+
+.audience__option:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.audience__label {
+  font-weight: 700;
+  color: #0659F9;
+}
+
+.audience__summary {
+  font-size: 12.5px;
+  color: #64686B;
+  line-height: 1.35;
+}

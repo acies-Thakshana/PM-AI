@@ -1,4 +1,4 @@
-export type UploadSlotId = "sensiwatch" | "coldstream" | "customerKpis" | "analysisProfile";
+export type UploadSlotId = "sensiwatch" | "customerKpis" | "analysisProfile";
 
 export interface UploadSlotConfig {
   id: UploadSlotId;

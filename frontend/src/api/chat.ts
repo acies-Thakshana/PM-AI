@@ -30,8 +30,54 @@ export type ChatAction =
   | { type: "navigate"; page: "upload" | "planner" | "audit" | "features" | "analysis" | "report"; open?: string }
   | { type: "add_analysis"; name: string; description: string }
   | { type: "add_feature"; name: string; description: string }
+  | DrillDownAction
+  | EditReportAction
   | { type: "check_ready" }
   | { type: "continue_build" };
+
+/** Drill into an analysis (or a drill-down level) from the chat, like the Drill-down tab on the Analysis page. */
+export interface DrillDownAction {
+  type: "drill_down";
+  /** The analysis or drill-down level to drill into. */
+  id: string;
+  focus_values: string[];
+  child_dimensions: string[];
+  metric: "count" | "pct_in_spec" | "mean" | "sum" | "median" | "max" | "min";
+  metric_column: string | null;
+  rank: { mode: "all" | "top" | "bottom"; n: number; by: "count" | "pct_in_spec" };
+  /** One slide per focus value. */
+  split: boolean;
+}
+
+export type ReportOp =
+  | "set_heading"
+  | "set_explanation"
+  | "set_caption"
+  | "include"
+  | "exclude"
+  | "move"
+  | "set_cover"
+  | "set_summary"
+  | "regenerate_summary"
+  | "set_language"
+  | "add_slide"
+  | "remove_slide";
+
+/** One change to the report, made from the chat instead of the Report page. Which fields are set depends on `op`. */
+export interface EditReportAction {
+  type: "edit_report";
+  op: ReportOp;
+  id?: string;
+  text?: string;
+  target_id?: string;
+  after?: boolean;
+  to?: "first" | "last";
+  title?: string;
+  subtitle?: string;
+  bullets?: string[];
+  language?: string;
+  heading?: string;
+}
 
 export interface ChatTurnRequest {
   session_id: string | null;

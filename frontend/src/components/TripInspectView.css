@@ -89,7 +89,7 @@
   border: 1px solid transparent;
   border-radius: 50%;
   background: transparent;
-  color: var(--color-error, #b42318);
+  color: var(--color-error, #E71B0C);
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
@@ -100,8 +100,8 @@
 }
 
 .trip-inspect__delete-btn:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-error, #b42318) 12%, transparent);
-  border-color: var(--color-error, #b42318);
+  background: color-mix(in srgb, var(--color-error, #E71B0C) 12%, transparent);
+  border-color: var(--color-error, #E71B0C);
 }
 
 .trip-inspect__delete-btn:disabled {
@@ -112,10 +112,10 @@
 .trip-inspect__alert {
   margin: 0 0 12px;
   padding: 10px 14px;
-  border: 1px solid color-mix(in srgb, var(--color-error, #b42318) 35%, transparent);
-  border-left: 4px solid var(--color-error, #b42318);
+  border: 1px solid color-mix(in srgb, var(--color-error, #E71B0C) 35%, transparent);
+  border-left: 4px solid var(--color-error, #E71B0C);
   border-radius: var(--radius-md, 8px);
-  background: color-mix(in srgb, var(--color-error, #b42318) 7%, transparent);
+  background: color-mix(in srgb, var(--color-error, #E71B0C) 7%, transparent);
   font-size: 13px;
   color: var(--color-text);
   word-break: break-word;
@@ -128,4 +128,13 @@
   margin: 6px 0;
   font-size: 13px;
   color: var(--color-text-muted);
+}
+
+.trip-inspect__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 8px;
+  font-size: 13px;
 }

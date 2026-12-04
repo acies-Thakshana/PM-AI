@@ -276,7 +276,7 @@
 
 .planner-page__error {
   background: var(--color-error-bg);
-  border: 1px solid #f5c2c2;
+  border: 1px solid #FBAFA9;
   border-radius: var(--radius-md);
   padding: 16px 20px;
   color: var(--color-error);

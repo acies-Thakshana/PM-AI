@@ -43,7 +43,8 @@ INTERVIEW_DOC = "INTERVIEW"
 
 PHASES = ("interview", "readback", "ready", "build", "refine")
 PAGES = ("upload", "planner", "audit", "features", "analysis", "report")
-ACTION_TYPES = ("set_brief", "navigate", "add_analysis", "add_feature", "check_ready", "continue_build")
+PREVIOUS_LEVEL = "previous"  # a drill_down parent: the level the drill-down before it made
+ACTION_TYPES = ("set_brief", "navigate", "add_analysis", "add_feature", "check_ready", "continue_build", "drill_down", "edit_report")
 # Features and analyses are built on the audited data: these actions are only passed on once the data is loaded and
 # every audit decision is made. (The browser applies the same rule; this keeps the model's reply truthful.)
 ACTIONS_NEEDING_AUDITED_DATA = frozenset({"add_analysis", "add_feature"})
@@ -54,10 +55,23 @@ INTENTS = ("interview", "ask", "change", "generate", "other")
 ACTIONS_BY_INTENT = {
     "interview": frozenset({"set_brief", "navigate"}),
     "ask": frozenset({"navigate", "check_ready"}),
-    "change": frozenset({"add_analysis", "add_feature", "navigate"}),
+    "change": frozenset({"add_analysis", "add_feature", "navigate", "drill_down", "edit_report"}),
     "generate": frozenset({"set_brief", "continue_build", "navigate", "check_ready"}),
     "other": frozenset({"navigate"}),
 }
+# Drill-downs and report edits are only passed on for the data the browser or session really holds.
+DRILL_METRICS = ("count", "pct_in_spec", "mean", "sum", "median", "max", "min")
+RANK_MODES = ("all", "top", "bottom")
+RANK_BY = ("count", "pct_in_spec")
+MAX_FOCUS_VALUES = 30
+MAX_DRILL_COLUMNS = 5
+# What the PM may change in the report from the chat (the browser applies it, see frontend chat/reportOps.ts).
+REPORT_OPS = (
+    "set_heading", "set_explanation", "set_caption", "include", "exclude", "move",
+    "set_cover", "set_summary", "regenerate_summary", "set_language", "add_slide", "remove_slide",
+)
+MAX_REPORT_TEXT = 1500
+MAX_BULLETS = 12
 UNDERSTANDING_KEYS = ("goal", "scope", "period", "limits", "output", "kpis")
 # A navigate action may open one item on its page: an analysis on "analysis", a calculation on "features".
 OPENABLE_KIND = {"analysis": "analysis", "features": "feature"}
@@ -124,6 +138,8 @@ class CleanedActions:
     needs_audit: list[str] = field(default_factory=list)
     #: Types dropped because the PM's message was not a request for them (e.g. a question that "adds" something).
     off_intent: list[str] = field(default_factory=list)
+    #: Report edits dropped because the Report page is not open (the assistant sees the slides only there).
+    needs_report: bool = False
 
 
 def _clean_actions(
@@ -131,11 +147,14 @@ def _clean_actions(
     audited: bool = True,
     intent: str | None = None,
     known_items: dict[str, str] | None = None,
+    drillable: set[str] | None = None,
+    report_ids: set[str] | None = None,
 ) -> CleanedActions:
     """The model's actions, limited to the known types with clean fields.
 
     `audited`: whether features and analyses may be added yet. `intent`: when given, only the actions that intent
-    allows are kept. `known_items` ({entry id: kind}): a navigate action may only open an item that exists."""
+    allows are kept. `known_items` ({entry id: kind}): a navigate action may only open an item that exists. `drillable`: ids a
+    drill_down may start from. `report_ids`: the slide ids on the Report page (None = the page is not open)."""
     out = CleanedActions()
     allowed = ACTIONS_BY_INTENT.get(intent) if intent else None
     for a in (actions or [])[:MAX_ACTIONS]:
@@ -161,12 +180,116 @@ def _clean_actions(
             name, desc = _clean_text(a.get("name"), 120), _clean_text(a.get("description"))
             if name and desc:
                 out.actions.append({"type": kind, "name": name, "description": desc})
+        elif kind == "drill_down":
+            action = _clean_drill_down(a, drillable or set(), chained=any(x.get("type") == "drill_down" for x in out.actions))
+            if action:
+                out.actions.append(action)
+        elif kind == "edit_report":
+            if report_ids is None:
+                out.needs_report = True
+                continue
+            action = _clean_report_edit(a, report_ids)
+            if action:
+                out.actions.append(action)
         elif kind == "set_brief":
             text = _clean_text(a.get("text"), 8000)
             if text:
                 out.actions.append({"type": kind, "text": text})
         else:
             out.actions.append({"type": kind})
+    return out
+
+
+def _clean_columns(value: Any, limit: int) -> list[str]:
+    items = value if isinstance(value, list) else []
+    return list(dict.fromkeys(c for c in (_clean_text(v, 120) for v in items) if c))[:limit]
+
+
+def _clean_bullets(value: Any) -> list[str]:
+    items = value if isinstance(value, list) else []
+    return [b for b in (_clean_text(v, 500) for v in items) if b][:MAX_BULLETS]
+
+
+def _clean_drill_down(a: dict, drillable: set[str], chained: bool = False) -> dict | None:
+    """A drill_down action with known fields only. The backend checks the columns and values against the data when
+    the browser sends it, so this only keeps the shape right and the parent real. The parent "previous" is the level the
+    drill-down just before it in the same answer made (a chain of levels: level 1, then 2 inside it, then 3); its focus values
+    are then taken from that level's own groups when none are given."""
+    parent = a.get("id")
+    columns = _clean_columns(a.get("child_dimensions") or [a.get("child_dimension")], MAX_DRILL_COLUMNS)
+    values = _clean_columns(a.get("focus_values"), MAX_FOCUS_VALUES)
+    is_chain = parent == PREVIOUS_LEVEL and chained
+    if not isinstance(parent, str) or not (parent in drillable or is_chain) or not columns:
+        return None
+    metric = a.get("metric") if a.get("metric") in DRILL_METRICS else "count"
+    metric_column = _clean_text(a.get("metric_column"), 120) or None
+    if metric not in ("count", "pct_in_spec") and not metric_column:
+        metric = "count"
+    rank = a.get("rank") if isinstance(a.get("rank"), dict) else {}
+    mode = rank.get("mode") if rank.get("mode") in RANK_MODES else "all"
+    try:
+        n = min(max(int(rank.get("n", 5)), 1), 10)
+    except (TypeError, ValueError):
+        n = 5
+    return {
+        "type": "drill_down",
+        "id": parent,
+        "focus_values": values,
+        "child_dimensions": columns,
+        "metric": metric,
+        "metric_column": metric_column if metric not in ("count", "pct_in_spec") else None,
+        "rank": {"mode": mode, "n": n, "by": rank.get("by") if rank.get("by") in RANK_BY else "count"},
+        "split": bool(a.get("split")) and len(values) > 1,
+    }
+
+
+def _clean_report_edit(a: dict, report_ids: set[str]) -> dict | None:
+    """An edit_report action: one change to the report, on a slide that is really on the Report page."""
+    op = a.get("op")
+    if op not in REPORT_OPS:
+        return None
+    out: dict[str, Any] = {"type": "edit_report", "op": op}
+    slide = a.get("id")
+    if op in ("set_heading", "set_explanation", "set_caption", "include", "exclude", "move", "remove_slide"):
+        if not isinstance(slide, str) or slide not in report_ids:
+            return None
+        out["id"] = slide
+    if op in ("set_heading", "set_explanation", "set_caption"):
+        text = a.get("text")
+        if not isinstance(text, str):
+            return None
+        out["text"] = text.strip()[:MAX_REPORT_TEXT]
+    elif op == "move":
+        target = a.get("target_id")
+        to = a.get("to") if a.get("to") in ("first", "last") else None
+        if isinstance(target, str) and target in report_ids and target != slide:
+            out.update(target_id=target, after=bool(a.get("after")))
+        elif to:
+            out["to"] = to
+        else:
+            return None
+    elif op == "set_cover":
+        title, subtitle = a.get("title"), a.get("subtitle")
+        if not isinstance(title, str) and not isinstance(subtitle, str):
+            return None
+        if isinstance(title, str):
+            out["title"] = _clean_text(title, 200)
+        if isinstance(subtitle, str):
+            out["subtitle"] = _clean_text(subtitle, 300)
+    elif op == "set_summary":
+        out["bullets"] = _clean_bullets(a.get("bullets"))
+        if not out["bullets"]:
+            return None
+    elif op == "set_language":
+        code = _clean_text(a.get("language"), 12)
+        if not code:
+            return None
+        out["language"] = code
+    elif op == "add_slide":
+        heading = _clean_text(a.get("heading"), 200)
+        if not heading:
+            return None
+        out.update(heading=heading, bullets=_clean_bullets(a.get("bullets")))
     return out
 
 
@@ -245,6 +368,7 @@ def _refusal_note(refused: list[str], pending: int | None) -> str:
 
 
 OFF_INTENT_NOTE = "I have not changed anything: tell me if you want that added."
+NEEDS_REPORT_NOTE = "I have not changed the report: open the Report page first (it is where I see the slides), then ask me again."
 
 # ---- the parts of a reply the app writes itself, so the format and the "what next" line never depend on the model
 UNDERSTANDING_LABELS = (("goal", "Goal"), ("scope", "Scope"), ("period", "Period"),
@@ -384,6 +508,8 @@ def _normalise(
     looked_at: list[tuple[str, str]] | None = None,
     has_data: bool = False,
     refusals: dict[str, list[str]] | None = None,
+    drillable: set[str] | None = None,
+    report_ids: set[str] | None = None,
 ) -> dict:
     """Turn whatever the model returned into the response shape, falling back to the previous state.
     `audited` is whether features and analyses may be added yet (data loaded, audit decisions made).
@@ -427,7 +553,7 @@ def _normalise(
         assumptions.append({"id": aid, "text": text})
 
     quick = [_clean_text(q, 80) for q in (raw.get("quick_replies") or []) if isinstance(q, str) and q.strip()][:4]
-    cleaned = _clean_actions(raw.get("actions"), audited, intent, known_items)
+    cleaned = _clean_actions(raw.get("actions"), audited, intent, known_items, drillable, report_ids)
     if candidate and brief_check != "ok":
         # Only a text judged to be the brief may be stored as the brief (a question or a greeting never is).
         cleaned.actions = [a for a in cleaned.actions if a.get("type") != "set_brief"]
@@ -447,6 +573,8 @@ def _normalise(
         notes.append(_refusal_note(cleaned.needs_audit, pending))
     if cleaned.off_intent:
         notes.append(OFF_INTENT_NOTE)
+    if cleaned.needs_report:
+        notes.append(NEEDS_REPORT_NOTE)
     if unverified:
         notes.append(_unverified_note(unverified))
     if notes:
@@ -495,6 +623,27 @@ def _user_prompt(req: ChatTurnRequest, audited: bool, pending: int | None) -> st
     )
 
 
+def _report_slide_ids(state: dict) -> set[str] | None:
+    """The ids the browser says are on the Report page (analysis slides and added slides), or None when that page's
+    slides were not sent (the PM is elsewhere or nothing is built yet)."""
+    report = state.get("report")
+    if not isinstance(report, dict):
+        return None
+    ids = {s.get("id") for s in report.get("slides") or [] if isinstance(s, dict)}
+    ids |= {s.get("id") for s in report.get("added_slides") or [] if isinstance(s, dict)}
+    return {i for i in ids if isinstance(i, str) and i}
+
+
+def _drillable(session_id: str | None) -> set[str]:
+    if not session_id:
+        return set()
+    try:
+        return chat_tools.drillable_ids(session_id)
+    except Exception as exc:  # noqa: BLE001 - without it no drill-down is passed on
+        log.warning("chat: could not list the drillable items of %s: %s", session_id, exc)
+        return set()
+
+
 def _ask_model(system_prompt: str, user_prompt: str) -> str:
     return llm.chat_json(
         system_prompt, user_prompt,
@@ -541,6 +690,14 @@ def _answer(req: ChatTurnRequest, audited: bool, pending: int | None, recorder: 
             f"\n\nNOTE: the PM's last message is about \"{name}\" (id {item_id}). If it asks about it, call {tool} with "
             f"id \"{item_id}\" first and explain it in this same answer, in the order given above."
         )
+    open_item = req.state.get("open_item") if isinstance(req.state.get("open_item"), dict) else None
+    if open_item and isinstance(open_item.get("id"), str) and req.session_id and not named:
+        # The PM clicked an analysis tile: "this", "it" and a question that names nothing else are about that analysis.
+        label = _clean_text(open_item.get("name"), 120)
+        user += (
+            f'\n\nNOTE: the PM has the analysis "{label}" (id {open_item["id"]}) open on the page. A question that '
+            f'names nothing else is about it: call get_analysis with id "{open_item["id"]}" first and answer from the result.'
+        )
     ctx = chat_tools.ToolContext(req.session_id) if req.session_id else None
     try:
         result = orchestrator.run_turn(system, user, _ask_model, ctx)
@@ -560,6 +717,7 @@ def _answer(req: ChatTurnRequest, audited: bool, pending: int | None, recorder: 
     response = _normalise(
         raw, req.state, audited, pending, _known_items(req.session_id), unverified, asked, result.looked_at,
         has_data=bool(req.session_id), refusals=refusals,
+        drillable=_drillable(req.session_id), report_ids=_report_slide_ids(req.state),
     )
     response["actions"] = _open_what_was_named(response["actions"], asked[-1] if asked else "", req.session_id)
     recorder.complete(

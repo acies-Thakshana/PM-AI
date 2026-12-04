@@ -1,0 +1,144 @@
+.profile {
+  margin: 0 0 20px;
+  padding: 18px 20px;
+  border: 1px solid #DCDEE0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.profile--folded > summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #0659F9;
+}
+
+.profile--error {
+  border-color: #e3a5a5;
+  background: #fdf1f1;
+}
+
+.profile__lede {
+  margin: 0 0 14px;
+  color: #64686B;
+}
+
+.profile__heading {
+  margin: 16px 0 8px;
+  font-size: 14px;
+  color: #0659F9;
+}
+
+.profile__rows {
+  margin: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.profile__row {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.profile__row dt {
+  font-weight: 600;
+  padding-top: 6px;
+}
+
+.profile__row dd {
+  margin: 0;
+}
+
+.profile__segmented {
+  display: inline-flex;
+  border: 1.5px solid #DCDEE0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.profile__seg {
+  padding: 6px 14px;
+  border: 0;
+  background: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.profile__seg + .profile__seg {
+  border-left: 1.5px solid #DCDEE0;
+}
+
+.profile__seg--on {
+  background: #0659F9;
+  color: #fff;
+}
+
+.profile__seg:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.profile__evidence,
+.profile__effect,
+.profile__hint {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: #64686B;
+}
+
+.profile__effect {
+  color: #0659F9;
+}
+
+.profile__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.profile__chip {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #DCDEE0;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.profile__chip--on {
+  border-color: #0659F9;
+  background: #D9E5FE;
+  color: #0659F9;
+  font-weight: 600;
+}
+
+.profile__chip:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.profile__chip-note {
+  font-weight: 400;
+  font-size: 11.5px;
+}
+
+.profile__error {
+  margin: 12px 0 0;
+  color: #b3261e;
+}
+
+.profile__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+@media (max-width: 640px) {
+  .profile__row {
+    grid-template-columns: 1fr;
+  }
+}
