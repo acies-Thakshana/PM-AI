@@ -20,7 +20,7 @@ MAX_ERROR_CHARS = 200
 # happened to this analysis" (audit_log.events_for_target) also finds the chat turns that read or opened it.
 _TOOL_TARGET = {"get_analysis": "ANALYSES", "get_feature": "FEATURES"}
 _PAGE_TARGET = {"analysis": "ANALYSES", "features": "FEATURES"}
-_ACTION_TARGET = {"add_analysis": "ANALYSES", "add_feature": "FEATURES"}
+_ACTION_TARGET = {"add_analysis": "ANALYSES", "add_feature": "FEATURES", "import_analysis": "ANALYSES"}
 
 
 def _log(event_type: str, payload: dict[str, Any], *, target: str | None = None, result: str | None = None) -> None:

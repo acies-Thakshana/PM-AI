@@ -134,7 +134,8 @@ export interface SuggestFeatureEntriesResponse {
 
 // The five sources that can contribute a candidate analysis to a session's
 // repository -- see backend/app/services/analysis_repository.py.
-export type AnalysisSource = "predefined" | "planner" | "custom" | "ai_suggested" | "drilldown";
+// "shared" is a copy of a colleague's analysis added from the team library (see api/analysisLibrary.ts).
+export type AnalysisSource = "predefined" | "planner" | "custom" | "ai_suggested" | "drilldown" | "shared";
 export type AnalysisEntryStatus = "approved" | "pending" | "rejected";
 export type AnalysisRunStatus = "not_run" | "done" | "error";
 
@@ -384,6 +385,10 @@ export interface AnalysisRepositoryEntry {
   notes: string[];
   // Set only on a filtered view returned by filterAnalysisEntry.
   applied_filters: Record<string, AnalysisFilterSelection> | null;
+  // Set only for source === "shared": whose analysis this is a copy of.
+  shared_from?: { user_id: string; user_name: string; program_id: string; key: string; name: string } | null;
+  // Set when this analysis was built from a colleague's.
+  derived_from?: { user_id: string; user_name: string; key: string; name: string } | null;
 }
 
 export interface AnalysisRepositoryResponse {
@@ -434,10 +439,11 @@ export interface UploadOnlyResponse {
 }
 
 /** Upload a file and profile its columns. Does NOT run the audit agent. */
-export async function uploadOnly(source: string, file: File): Promise<UploadOnlyResponse> {
+export async function uploadOnly(source: string, file: File, programId = ""): Promise<UploadOnlyResponse> {
   const formData = new FormData();
   formData.append("file", file);
   formData.append("source", source);
+  formData.append("program_id", programId);
 
   const response = await apiFetch(`${API_BASE_URL}/api/audit/upload`, {
     method: "POST",
@@ -457,10 +463,11 @@ export interface MergedUploadResponse extends UploadOnlyResponse {
 
 /** Upload the shipment file with up to three extra files. The column that links them is found from the data and the
  * extra columns are joined on, so the session holds one combined table. */
-export async function uploadWithExtraFiles(source: string, file: File, extraFiles: File[]): Promise<MergedUploadResponse> {
+export async function uploadWithExtraFiles(source: string, file: File, extraFiles: File[], programId = ""): Promise<MergedUploadResponse> {
   const formData = new FormData();
   formData.append("file", file);
   formData.append("source", source);
+  formData.append("program_id", programId);
   for (const extra of extraFiles) formData.append("extra_files", extra);
   const response = await apiFetch(`${API_BASE_URL}/api/audit/upload-merged`, { method: "POST", body: formData });
   if (!response.ok) {

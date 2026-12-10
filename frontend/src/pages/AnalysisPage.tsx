@@ -15,6 +15,7 @@ import AnalysisToolbar, { type AnalysisSortKey, type AnalysisStatusFilter } from
 import AnalysisDetailModal from "../components/AnalysisDetailModal";
 import Modal from "../components/Modal";
 import AnalysisSuggestionCard from "../components/AnalysisSuggestionCard";
+import TeamAnalysesPanel from "../components/team/TeamAnalysesPanel";
 import AddAnalysisForm from "../components/AddAnalysisForm";
 import OverallAnalysisCard from "../components/OverallAnalysisCard";
 import { ancestorTrail, buildLevelTree } from "../utils/drilldownTree";
@@ -82,7 +83,7 @@ const isBlocked = (e: AnalysisRepositoryEntry) =>
 const STATUS_ORDER: Record<AnalysisRepositoryEntry["run_status"], number> = { not_run: 0, error: 1, done: 2 };
 // Predefined analyses lead, mirroring the Feature page's PREDEFINED-first grouping --
 // not alphabetical, since "ai_suggested" would otherwise sort before "predefined".
-const SOURCE_ORDER: Record<AnalysisSource, number> = { predefined: 0, planner: 1, custom: 2, ai_suggested: 3, drilldown: 4 };
+const SOURCE_ORDER: Record<AnalysisSource, number> = { predefined: 0, planner: 1, custom: 2, ai_suggested: 3, shared: 4, drilldown: 5 };
 // Same grouping the Feature page uses for its "N features added in total" summary
 // (FeaturesPage.tsx's SOURCE_GROUP_LABELS) -- kept in sync for a consistent pattern.
 const SOURCE_GROUP_LABELS: { source: AnalysisSource; label: string }[] = [
@@ -90,6 +91,7 @@ const SOURCE_GROUP_LABELS: { source: AnalysisSource; label: string }[] = [
   { source: "planner", label: "Planner-Approved" },
   { source: "ai_suggested", label: "AI Suggested" },
   { source: "custom", label: "User Added" },
+  { source: "shared", label: "From the Team" },
 ];
 
 export default function AnalysisPage({ files, auditReports }: AnalysisPageProps) {
@@ -864,6 +866,14 @@ export default function AnalysisPage({ files, auditReports }: AnalysisPageProps)
                     + Add Custom Analysis
                   </button>
                 </div>
+
+                <TeamAnalysesPanel
+                  sessionId={auditReports[id]!.session_id}
+                  refreshKey={repo.length}
+                  onImported={() => {
+                    refreshRepository(id, auditReports[id]!.session_id).catch(() => undefined);
+                  }}
+                />
               </div>
 
               {showSuggestionsModal[id] && (

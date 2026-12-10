@@ -44,10 +44,10 @@ INTERVIEW_DOC = "INTERVIEW"
 PHASES = ("interview", "readback", "ready", "build", "refine")
 PAGES = ("upload", "planner", "audit", "features", "analysis", "report")
 PREVIOUS_LEVEL = "previous"  # a drill_down parent: the level the drill-down before it made
-ACTION_TYPES = ("set_brief", "navigate", "add_analysis", "add_feature", "check_ready", "continue_build", "drill_down", "edit_report")
+ACTION_TYPES = ("set_brief", "navigate", "add_analysis", "add_feature", "import_analysis", "check_ready", "continue_build", "drill_down", "edit_report")
 # Features and analyses are built on the audited data: these actions are only passed on once the data is loaded and
 # every audit decision is made. (The browser applies the same rule; this keeps the model's reply truthful.)
-ACTIONS_NEEDING_AUDITED_DATA = frozenset({"add_analysis", "add_feature"})
+ACTIONS_NEEDING_AUDITED_DATA = frozenset({"add_analysis", "add_feature", "import_analysis"})
 
 # What the PM's last message is. The model names it, and the intent decides which actions it may take: a question
 # ("ask") can never change the report, whatever else the model wrote.
@@ -55,7 +55,7 @@ INTENTS = ("interview", "ask", "change", "generate", "other")
 ACTIONS_BY_INTENT = {
     "interview": frozenset({"set_brief", "navigate"}),
     "ask": frozenset({"navigate", "check_ready"}),
-    "change": frozenset({"add_analysis", "add_feature", "navigate", "drill_down", "edit_report"}),
+    "change": frozenset({"add_analysis", "add_feature", "import_analysis", "navigate", "drill_down", "edit_report"}),
     "generate": frozenset({"set_brief", "continue_build", "navigate", "check_ready"}),
     "other": frozenset({"navigate"}),
 }
@@ -149,12 +149,14 @@ def _clean_actions(
     known_items: dict[str, str] | None = None,
     drillable: set[str] | None = None,
     report_ids: set[str] | None = None,
+    team_items: set[tuple[str, str]] | None = None,
 ) -> CleanedActions:
     """The model's actions, limited to the known types with clean fields.
 
     `audited`: whether features and analyses may be added yet. `intent`: when given, only the actions that intent
     allows are kept. `known_items` ({entry id: kind}): a navigate action may only open an item that exists. `drillable`: ids a
-    drill_down may start from. `report_ids`: the slide ids on the Report page (None = the page is not open)."""
+    drill_down may start from. `report_ids`: the slide ids on the Report page (None = the page is not open). `team_items`:
+    {(owner id, key)} of the team analyses that exist on the session's program: an import_analysis may only point at one."""
     out = CleanedActions()
     allowed = ACTIONS_BY_INTENT.get(intent) if intent else None
     for a in (actions or [])[:MAX_ACTIONS]:
@@ -180,6 +182,10 @@ def _clean_actions(
             name, desc = _clean_text(a.get("name"), 120), _clean_text(a.get("description"))
             if name and desc:
                 out.actions.append({"type": kind, "name": name, "description": desc})
+        elif kind == "import_analysis":
+            owner, key = _clean_text(a.get("owner_id"), 200), _clean_text(a.get("key"), 120)
+            if (owner, key) in (team_items or set()):
+                out.actions.append({"type": kind, "owner_id": owner, "key": key, "name": _clean_text(a.get("name"), 120) or key})
         elif kind == "drill_down":
             action = _clean_drill_down(a, drillable or set(), chained=any(x.get("type") == "drill_down" for x in out.actions))
             if action:
@@ -510,6 +516,7 @@ def _normalise(
     refusals: dict[str, list[str]] | None = None,
     drillable: set[str] | None = None,
     report_ids: set[str] | None = None,
+    team_items: set[tuple[str, str]] | None = None,
 ) -> dict:
     """Turn whatever the model returned into the response shape, falling back to the previous state.
     `audited` is whether features and analyses may be added yet (data loaded, audit decisions made).
@@ -553,7 +560,7 @@ def _normalise(
         assumptions.append({"id": aid, "text": text})
 
     quick = [_clean_text(q, 80) for q in (raw.get("quick_replies") or []) if isinstance(q, str) and q.strip()][:4]
-    cleaned = _clean_actions(raw.get("actions"), audited, intent, known_items, drillable, report_ids)
+    cleaned = _clean_actions(raw.get("actions"), audited, intent, known_items, drillable, report_ids, team_items)
     if candidate and brief_check != "ok":
         # Only a text judged to be the brief may be stored as the brief (a question or a greeting never is).
         cleaned.actions = [a for a in cleaned.actions if a.get("type") != "set_brief"]
@@ -644,6 +651,16 @@ def _drillable(session_id: str | None) -> set[str]:
         return set()
 
 
+def _team_items(session_id: str | None) -> set[tuple[str, str]]:
+    if not session_id:
+        return set()
+    try:
+        return chat_tools.team_item_ids(session_id)
+    except Exception as exc:  # noqa: BLE001 - without it no import is passed on
+        log.warning("chat: could not list the team analyses of %s: %s", session_id, exc)
+        return set()
+
+
 def _ask_model(system_prompt: str, user_prompt: str) -> str:
     return llm.chat_json(
         system_prompt, user_prompt,
@@ -718,6 +735,7 @@ def _answer(req: ChatTurnRequest, audited: bool, pending: int | None, recorder: 
         raw, req.state, audited, pending, _known_items(req.session_id), unverified, asked, result.looked_at,
         has_data=bool(req.session_id), refusals=refusals,
         drillable=_drillable(req.session_id), report_ids=_report_slide_ids(req.state),
+        team_items=_team_items(req.session_id),
     )
     response["actions"] = _open_what_was_named(response["actions"], asked[-1] if asked else "", req.session_id)
     recorder.complete(

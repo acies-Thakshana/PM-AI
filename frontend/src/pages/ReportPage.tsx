@@ -380,7 +380,7 @@ export default function ReportPage({ files, auditReports }: ReportPageProps) {
         <PageHeader
           icon={<IconClipboard />}
           title="Report"
-          subtitle="Pick which completed analyses go into the downloadable report, drag to reorder, preview each slide, then export it as a .pptx."
+          subtitle="Pick which completed analyses go into the downloadable report, drag to reorder, preview each slide, then export it as a .pptx. Downloading also shares the analyses in the report with your team on the same program ID (the analysis only, never your data)."
         />
 
         <div className="report-page__toolbar">

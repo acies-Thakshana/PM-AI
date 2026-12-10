@@ -41,6 +41,7 @@ import {
   suggestFeatureEntries,
 } from "../api/audit";
 import type { AnalysisRepositoryEntry, AuditReport } from "../api/audit";
+import { importTeamAnalysis } from "../api/analysisLibrary";
 import type { FilesState } from "../App";
 import type { BriefState } from "../components/ClientBriefInput";
 import { announceChatChange, usePageChangeCount, useStoredRef, useStoredState } from "../state/sessionStore";
@@ -745,6 +746,30 @@ export function ChatProvider({ brief, onBriefChange, files, sessionId, auditRepo
     }
   };
 
+  // A colleague's shared analysis: the same call as the "Add this analysis" button on the Analysis page, then it runs
+  // (the code that came with it replays on this data).
+  const importAnalysisAction = async (ownerId: string, key: string, name: string): Promise<ActionResult> => {
+    const sid = readySession();
+    if (!sid) return { status: "blocked" };
+    say(`Adding "${name}" from your team: copying it, then running it on this data…`);
+    try {
+      const entry = await importTeamAnalysis(sid, ownerId, key);
+      addChange({ kind: "analysis", label: entry.name, entryId: entry.id, sessionId: sid });
+      const outcome = await runAnalysis(sid, entry.id, entry.name);
+      announceChatChange();
+      say(
+        outcome.ok
+          ? `I added "${entry.name}" and ran it. You can undo it under "What I changed".`
+          : `I added "${entry.name}", but ${outcome.reason}`,
+        { error: !outcome.ok, links: [{ label: "Open this analysis", path: `/analysis?open=${entry.id}` }] }
+      );
+      return { status: "applied", entry_id: entry.id };
+    } catch (err) {
+      say(`I could not add "${name}": ${explainFailure(errorText(err, ""))}`, { error: true });
+      return { status: "failed" };
+    }
+  };
+
   const addFeatureAction = async (name: string, description: string, quiet = false): Promise<ActionResult> => {
     const sid = readySession();
     if (!sid) return { status: "blocked" };
@@ -946,6 +971,8 @@ export function ChatProvider({ brief, onBriefChange, files, sessionId, auditRepo
         return addAnalysisAction(action.name, action.description);
       case "add_feature":
         return addFeatureAction(action.name, action.description);
+      case "import_analysis":
+        return importAnalysisAction(action.owner_id, action.key, action.name);
       case "drill_down":
         return drillDownAction(action);
       case "edit_report":

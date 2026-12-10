@@ -3,6 +3,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from app.services.library.models import DerivedFrom, SharedFrom
+
 Severity = Literal["info", "warning", "critical"]
 IssueStatus = Literal["pending", "resolved"]
 ReportStatus = Literal["pending_review", "reviewed"]
@@ -219,7 +221,7 @@ class SuggestFeatureEntriesResponse(BaseModel):
     entries: list[FeatureRepositoryEntry]
 
 
-AnalysisSource = Literal["predefined", "planner", "custom", "ai_suggested", "drilldown"]
+AnalysisSource = Literal["predefined", "planner", "custom", "ai_suggested", "drilldown", "shared"]
 AnalysisEntryStatus = Literal["approved", "pending", "rejected"]
 AnalysisRunStatus = Literal["not_run", "done", "error"]
 
@@ -414,6 +416,10 @@ class AnalysisRepositoryEntry(BaseModel):
     template_summary: str | None = None
     chart_recommendation: AnalysisChartRecommendation | None = None
     filters: list[AnalysisFilter] = []
+    # Set only for source == "shared": the team analysis this one was imported from (who made it, which version).
+    shared_from: SharedFrom | None = None
+    # Set when this analysis was built from a colleague's (it is still this user's own work).
+    derived_from: DerivedFrom | None = None
 
     run_status: AnalysisRunStatus = "not_run"
     plan_text: str | None = None

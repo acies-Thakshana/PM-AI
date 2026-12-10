@@ -139,11 +139,15 @@ class AuditSession:
         summary: str = "",
         *,
         user_id: str = "local",
+        program_id: str = "",
     ):
         self.session_id = session_id
         self.source = source
         self.filename = filename
         self.user_id = user_id
+        # The project this session belongs to (see services/common/program_id.py); "" for a session that was
+        # made without one. It decides which team analyses the session can see and share (services/library).
+        self.program_id = program_id
         self.issues: list[AuditIssue] = issues if issues is not None else []
         self.summary = summary
         # Size of the dataset as uploaded (the Planner reads these; the column profiles are the single
@@ -339,6 +343,7 @@ class AuditSession:
         return {
             "session_id": self.session_id,
             "user_id": self.user_id,
+            "program_id": self.program_id,
             "source": self.source,
             "filename": self.filename,
             "summary": self.summary,
@@ -380,6 +385,7 @@ class AuditSession:
             source=header.get("source", ""),
             filename=header.get("filename", ""),
             user_id=header.get("user_id") or "local",
+            program_id=header.get("program_id") or "",
         )
         session.summary = header.get("summary", "")
         session.row_count = int(header.get("row_count", 0) or 0)
@@ -421,6 +427,7 @@ class AuditStore:
         summary: str = "",
         *,
         user_id: str = "local",
+        program_id: str = "",
     ) -> AuditSession:
         session = AuditSession(
             session_id=uuid.uuid4().hex,
@@ -430,6 +437,7 @@ class AuditStore:
             issues=issues,
             summary=summary,
             user_id=user_id,
+            program_id=program_id,
         )
         self.save(session)
         return session

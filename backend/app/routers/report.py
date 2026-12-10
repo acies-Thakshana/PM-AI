@@ -22,6 +22,7 @@ from app.services.analysis import analysis_drilldown
 from app.services.audit.audit_store import get_or_404
 from app.services.common import ai_cache, file_store
 from app.services.common.audit_log import log_event
+from app.services.library import publisher as library_publisher
 from app.services.report import final_summary_agent, report_generator, translation_service
 from app.routers._errors import upstream_error
 from app.routers.job_route import JobRoute
@@ -155,6 +156,7 @@ def download_report(
         lambda: report_generator.build_report(session.filename, session.df, entries, summary_bullets, language),
         cacheable=summary_ok,
     )
+    library_publisher.publish_report_entries(session, entries)   # share the report's analyses with the team (never raises)
     log_event(session_id, session.user_id, "report_downloaded", {"language": language, "entry_count": len(entries)})
     filename = f"{report_generator.REPORT_NAME}.pptx"
     return Response(
@@ -216,6 +218,7 @@ def export_report(session_id: str, body: ReportExportRequest):
         ),
         cacheable=summary_ok,
     )
+    library_publisher.publish_report_entries(session, entries)   # share the report's analyses with the team (never raises)
     log_event(session_id, session.user_id, "report_downloaded", {"language": body.language, "entry_count": len(entries)})
     filename = f"{report_generator.REPORT_NAME}.pptx"
     return Response(

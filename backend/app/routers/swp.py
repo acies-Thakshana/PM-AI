@@ -23,6 +23,7 @@ from app.routers._errors import upstream_error
 from app.routers.job_route import JobRoute
 from app.services.audit.audit_store import get_or_404, store
 from app.services.common import audit_log, column_meta, file_store, request_context
+from app.services.common import program_id as program_id_rules
 from app.services.swp import cache, client, prefetch, preprocess, progress
 from app.services.swp.transform import (
     ROUTE_COLUMNS, SENSOR_COLUMNS, TIMEZONE, build_tables, record_table,
@@ -317,7 +318,10 @@ def load_trips(body: LoadRequest) -> LoadResponse:
     if agg.empty:
         raise HTTPException(status_code=404, detail="The API returned no usable trip data.")
 
-    session = store.create(source="sensiwatch", filename=SOURCE_NAME, df=agg, user_id=request_context.user_id())
+    session = store.create(
+        source="sensiwatch", filename=SOURCE_NAME, df=agg, user_id=request_context.user_id(),
+        program_id=program_id_rules.or_blank(program),   # never blocks the load; an odd id just shares nothing
+    )
     try:
         column_meta.save(session.session_id, session.df)
     except Exception:  # noqa: BLE001 - best effort, like an upload

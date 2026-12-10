@@ -113,6 +113,7 @@ export default function UploadPage({
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [briefError, setBriefError] = useState<string | undefined>();
+  const [programError, setProgramError] = useState<string | undefined>();
   const [samplesLoading, setSamplesLoading] = useState(false);
   const [progressId, setProgressId] = useState<string | null>(null);
   // Upload mode: in-transit trips moved to arrived (trip GUID -> arrival UTC). Only these are added to the uploaded file.
@@ -240,11 +241,13 @@ export default function UploadPage({
       if (slot.required && !files[slot.id]) nextErrors[slot.id] = `${slot.title} is required.`;
     }
     setErrors(nextErrors);
-    if (!checkBrief() || Object.keys(nextErrors).length > 0) return;
+    const programProblem = !config.programId.trim() ? "Program ID is required." : undefined;
+    setProgramError(programProblem);
+    if (!checkBrief() || Object.keys(nextErrors).length > 0 || programProblem) return;
 
     // Same files and the same brief as the sessions we already have: carry on with them. Uploading again
     // would create new sessions and run the Planner (and everything after it) all over again.
-    const briefSignature = `${brief.rawText} ${brief.finalText} ${extraFiles.map((f) => `${f.name}:${f.size}`).join(",")}`;
+    const briefSignature = `${brief.rawText} ${brief.finalText} ${config.programId.trim()} ${extraFiles.map((f) => `${f.name}:${f.size}`).join(",")}`;
     const haveSessions = AUDITED_SLOTS.some((id) => uploadedSessionIds[id]);
     const allUploaded = AUDITED_SLOTS.every((id) => !files[id] || uploadedSessionIds[id]);
     if (haveSessions && allUploaded && briefSignature === uploadedBriefSignature) {
@@ -260,7 +263,7 @@ export default function UploadPage({
         const file = files[id];
         if (!file) continue;
         // The extra files are linked to the SensiWatch export here, so everything after this works on one combined table.
-        const result = await uploadWithExtraFiles(id, file, id === "sensiwatch" ? extraFiles : []);
+        const result = await uploadWithExtraFiles(id, file, id === "sensiwatch" ? extraFiles : [], config.programId.trim());
         sessionIds[id] = result.session_id;
         if (result.merge_summary.length) {
           chat.announce(`I joined your additional files onto the shipment data. ${result.merge_summary.join(" ")}`);
@@ -305,7 +308,9 @@ export default function UploadPage({
               : ""
         : UPLOAD_SLOTS.some((s) => s.required && !files[s.id])
           ? "Add the required files first."
-          : "";
+          : !config.programId.trim()
+            ? "Enter the Program ID first."
+            : "";
   const [, setConfigureStatus] = useStoredState<ConfigureStatus>(CONFIGURE_STATUS_KEY, NOT_READY);
   useEffect(() => {
     setConfigureStatus({ canContinue: !continueDisabled && !missing, label: uploading ? "Loading…" : continueLabel, hint: uploading ? "" : missing });
@@ -402,6 +407,27 @@ export default function UploadPage({
               : "Provide the SensiWatch export and a client brief to begin. Additional data files (up to three, such as sensor logs or device tables), the Customer KPI Profile and the Analysis Profile are optional. The additional files are linked to the SensiWatch export by a shared column such as trip id or serial number, and the combined data goes through the data audit, features and analyses."}
           </p>
         </div>
+
+        {!apiMode && (
+          <div className="upload-page__program">
+            <label className="upload-page__program-label" htmlFor="upload-program-id">Program ID</label>
+            <input
+              id="upload-program-id"
+              className="swp-field__input"
+              type="text"
+              placeholder="e.g. 651"
+              value={config.programId}
+              maxLength={64}
+              onChange={(e) => {
+                setProgramError(undefined);
+                onConfigChange({ ...config, programId: e.target.value });
+              }}
+              disabled={uploading}
+            />
+            <span className="swp-field__hint">The project this data belongs to. People working on the same program ID can see each other's shared analyses.</span>
+            {programError && <span className="upload-page__program-error">{programError}</span>}
+          </div>
+        )}
 
         {!apiMode && (
           <div className="upload-page__search-row">

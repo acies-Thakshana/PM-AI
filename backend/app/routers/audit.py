@@ -17,6 +17,7 @@ from app.services.audit.audit_store import AuditSession, get_or_404, store
 from app.services.audit import outlier_audit
 from app.services.audit.excel_parser import load_spreadsheet
 from app.services.common import ai_cache, audit_log, column_meta, file_store, request_context, session_repo
+from app.services.common import program_id as program_id_rules
 from app.services.features import feature_engineering, feature_repository
 from app.routers._errors import upstream_error
 from app.routers.job_route import JobRoute
@@ -140,13 +141,26 @@ async def _read_spreadsheet(file: UploadFile) -> pd.DataFrame:
     return df
 
 
+def _checked_program_id(raw: str) -> str:
+    """The upload form's program id, normalised; a malformed one is a 422. Blank is allowed here (the page asks for it,
+    but an API caller without one still works: such a session just shares no analyses with the team)."""
+    try:
+        return program_id_rules.validate(raw)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
 @router.post("/upload", response_model=UploadOnlyResponse)
-async def upload_for_profiling(file: UploadFile = File(...), source: str = Form(...)) -> UploadOnlyResponse:
+async def upload_for_profiling(
+    file: UploadFile = File(...), source: str = Form(...), program_id: str = Form("")
+) -> UploadOnlyResponse:
     """Upload a file, create a session, and profile its columns.
     Does NOT run the audit agent — call /{session_id}/run for that."""
+    program = _checked_program_id(program_id)
     df = await _read_spreadsheet(file)
     session = store.create(
-        source=source, filename=file.filename or "upload", df=df, user_id=request_context.user_id()
+        source=source, filename=file.filename or "upload", df=df, user_id=request_context.user_id(),
+        program_id=program,
     )
     _save_column_meta(session)
     audit_log.log_event(
@@ -197,10 +211,12 @@ async def upload_with_extra_files(
     file: UploadFile = File(...),
     source: str = Form(...),
     extra_files: list[UploadFile] = File(default=[]),
+    program_id: str = Form(""),
 ) -> MergedUploadResponse:
     """The shipment table plus up to three more files. The column that links them (trip id, serial number ...)
     is found from the data, every shipment is kept, and the extra columns are added, so the profile, the audit, the
     features and the analyses all work on the combined table. Nothing is stored when a file cannot be linked."""
+    program = _checked_program_id(program_id)
     if len(extra_files) > MAX_EXTRA_FILES:
         raise HTTPException(status_code=422, detail=f"Add at most {MAX_EXTRA_FILES} extra files.")
     base = await _read_spreadsheet(file)
@@ -213,7 +229,8 @@ async def upload_with_extra_files(
     except dataset_merge.MergeError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     session = store.create(
-        source=source, filename=file.filename or "upload", df=merged, user_id=request_context.user_id()
+        source=source, filename=file.filename or "upload", df=merged, user_id=request_context.user_id(),
+        program_id=program,
     )
     _save_column_meta(session)
     _keep_alarm_rows(session.session_id, extras, merges)

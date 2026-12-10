@@ -155,4 +155,4 @@ class EntryDoc:
 
 
 FEATURES = EntryDoc("FEATURES", "features", "feature_count", {"custom", "ai_suggested"})
-ANALYSES = EntryDoc("ANALYSES", "analyses", "analysis_count", {"custom", "ai_suggested", "drilldown"})
+ANALYSES = EntryDoc("ANALYSES", "analyses", "analysis_count", {"custom", "ai_suggested", "drilldown", "shared"})

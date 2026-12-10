@@ -14,6 +14,7 @@ const TAGS: Record<AnalysisSource, AnalysisSourceTag> = {
   ai_suggested: { label: "AI Suggested", color: "purple" },
   custom: { label: "User Added", color: "teal" },
   drilldown: { label: "Drilldown", color: "teal" },
+  shared: { label: "Team", color: "blue" },
 };
 
 export function sourceTag(source: AnalysisSource): AnalysisSourceTag {

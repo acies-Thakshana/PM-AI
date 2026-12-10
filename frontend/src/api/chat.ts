@@ -30,6 +30,8 @@ export type ChatAction =
   | { type: "navigate"; page: "upload" | "planner" | "audit" | "features" | "analysis" | "report"; open?: string }
   | { type: "add_analysis"; name: string; description: string }
   | { type: "add_feature"; name: string; description: string }
+  /** Add a colleague's shared analysis (owner and key come from the assistant's team-analyses tool). */
+  | { type: "import_analysis"; owner_id: string; key: string; name: string }
   | DrillDownAction
   | EditReportAction
   | { type: "check_ready" }

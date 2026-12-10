@@ -14,6 +14,8 @@ T = TypeVar("T")
 
 current_user_id: contextvars.ContextVar[str | None] = contextvars.ContextVar("current_user_id", default=None)
 current_session_id: contextvars.ContextVar[str | None] = contextvars.ContextVar("current_session_id", default=None)
+# The signed-in user's display name (from the sign-in token), shown next to analyses they share with the team.
+current_user_name: contextvars.ContextVar[str | None] = contextvars.ContextVar("current_user_name", default=None)
 
 
 # The feature / analysis entry being computed right now, so an LLM call can be tied to the stored
@@ -34,6 +36,11 @@ LOCAL_USER_ID = "local"
 def user_id() -> str:
     """The user making the current request (the single local user when none is set)."""
     return current_user_id.get() or LOCAL_USER_ID
+
+
+def user_name() -> str:
+    """The display name of the user making the current request ("Local user" when none is set)."""
+    return current_user_name.get() or "Local user"
 
 
 def wrap(fn: Callable[..., T]) -> Callable[..., T]:

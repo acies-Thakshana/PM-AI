@@ -188,6 +188,45 @@ def blob_delete(table: str, key: dict[str, str]) -> None:
     aws_clients.dynamodb().delete_item(TableName=table, Key={k: {"S": v} for k, v in key.items()})
 
 
+def blob_query(
+    table: str, hash_attr: str, hash_value: str, range_attr: str, *, prefix: str = "", fields: tuple[str, ...] = ()
+) -> list[dict[str, Any]]:
+    """Every item under one partition key (only those whose sort key starts with `prefix`, if given), as
+    {range_attr: sort key, "version": n, <field>: its string value}. `fields` are extra string attributes to return;
+    the payload is NOT read unless asked for, so a caller can list many items by a small attribute without pulling
+    each item's (possibly large) body. Use blob_get to read one body."""
+    from app.services.common import aws_clients
+
+    names = {"#h": hash_attr, "#r": range_attr, "#v": "version"}
+    for i, field in enumerate(fields):
+        names[f"#f{i}"] = field
+    condition = "#h = :h" + (" AND begins_with(#r, :p)" if prefix else "")
+    values: dict[str, Any] = {":h": {"S": hash_value}}
+    if prefix:
+        values[":p"] = {"S": prefix}
+    kwargs: dict[str, Any] = {
+        "TableName": table,
+        "ConsistentRead": True,
+        "KeyConditionExpression": condition,
+        "ExpressionAttributeNames": names,
+        "ExpressionAttributeValues": values,
+        "ProjectionExpression": ", ".join(["#r", "#v"] + [f"#f{i}" for i in range(len(fields))]),
+    }
+    ddb = aws_clients.dynamodb()
+    out: list[dict[str, Any]] = []
+    while True:
+        resp = ddb.query(**kwargs)
+        for item in resp.get("Items", []):
+            row: dict[str, Any] = {range_attr: item[range_attr]["S"], "version": int(item.get("version", {"N": "0"})["N"])}
+            for field in fields:
+                if field in item and "S" in item[field]:
+                    row[field] = item[field]["S"]
+            out.append(row)
+        if "LastEvaluatedKey" not in resp:
+            return out
+        kwargs["ExclusiveStartKey"] = resp["LastEvaluatedKey"]
+
+
 # =====================================================================================
 # Public document API
 # =====================================================================================

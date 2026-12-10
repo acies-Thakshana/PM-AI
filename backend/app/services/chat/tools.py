@@ -252,6 +252,101 @@ def get_drilldown_options(ctx: ToolContext, id: str = "") -> dict:  # noqa: A002
     return out
 
 
+MAX_TEAM_ITEMS = 15
+MAX_ALSO_USED = 8
+
+
+def team_item_ids(session_id: str) -> set[tuple[str, str]]:
+    """{(owner id, key)} of every team analysis on the session's program: what an import_analysis action may point at."""
+    from app.services.library import store
+
+    session = get_or_404(session_id)
+    program = getattr(session, "program_id", "") or ""
+    if not program or not store.enabled():
+        return set()
+    return {(s.owner_id, s.key) for s in store.list_summaries(program)}
+
+
+def _resolve_person(person: str, me: str, people: list[dict]) -> list[dict]:
+    """The people on the program that `person` could mean: "me" is the user, otherwise every name containing all the
+    words given (case ignored)."""
+    wanted = person.strip().lower()
+    if wanted in ("me", "my", "mine", "myself", "i"):
+        return [p for p in people if p["user_id"] == me]
+    words = set(re.findall(r"[a-z0-9]+", wanted))
+    exact = [p for p in people if p["user_name"].lower() == wanted or p["user_id"] == person.strip()]
+    if exact:
+        return exact
+    return [p for p in people if words and words <= set(re.findall(r"[a-z0-9]+", p["user_name"].lower()))]
+
+
+def _also_used(program: str, owner_id: str, shared: set[tuple[str, str]]) -> list[dict]:
+    """Team analyses this person added to their own sessions on the program (and that are still shared), read from the
+    audit log. They are not "made by" them, so they are not in their list; the assistant can offer them separately."""
+    out: dict[tuple[str, str], dict] = {}
+    for event in audit_log.events_for_user(owner_id, limit=500):
+        payload = event.get("payload") or {}
+        if event.get("event_type") != "analysis_imported" or payload.get("program") != program:
+            continue
+        ref = (payload.get("owner_id") or "", payload.get("key") or "")
+        if ref in shared and ref[0] != owner_id and ref not in out:
+            out[ref] = {"owner_id": ref[0], "key": ref[1], "name": payload.get("name"), "made_by": payload.get("owner_name")}
+    return list(out.values())[:MAX_ALSO_USED]
+
+
+def list_team_analyses(ctx: ToolContext, person: str = "", query: str = "") -> dict:
+    """Analyses colleagues on this session's program shared with the team (read only; nothing is added by this tool).
+    `person` narrows to one person ("me" for the user's own earlier ones), `query` to analyses whose name has those words."""
+    from app.services.library import catalog, store
+
+    session = get_or_404(ctx.session_id)
+    program = getattr(session, "program_id", "") or ""
+    if not store.enabled():
+        return {"error": "Team analyses are not available right now."}
+    if not program:
+        return {"matches": [], "note": "This session has no program ID, so there are no team analyses to show."}
+    person, query = _text(person, 100), _text(query, 200)
+    owner_id = None
+    found: list[dict] = []
+    people = catalog.people_of_program(program)
+    if person:
+        found = _resolve_person(person, session.user_id, people)
+        if not found:
+            return {"matches": [], "note": f"Nobody called '{person}' has shared an analysis on this program.",
+                    "people_with_shared_analyses": [p["user_name"] for p in people]}
+        if len(found) > 1:
+            return {"ambiguous_people": [{"name": p["user_name"], "analyses": p["count"]} for p in found],
+                    "note": "More than one person matches. Ask the PM which one they mean; do not guess."}
+        owner_id = found[0]["user_id"]
+    listing = catalog.list_for_session(session, owner_id=owner_id, query=query or None, limit=MAX_TEAM_ITEMS)
+    cards = [c for p in listing.people for c in p.items]
+    items = [
+        {
+            "owner_id": c.owner_id, "key": c.key, "name": c.name, "made_by": c.owner_name, "also_by": c.also_by,
+            "description": _text(c.description, 300), "fits_this_data": c.fit.status == "ok",
+            "problem": c.fit.reason or None, "already_in_this_report": c.already_added_as,
+            "similar_to": c.similar_to,
+        }
+        for c in cards
+    ]
+    out: dict[str, Any] = {"matches": items, "total": listing.total}
+    if not items:
+        out["note"] = (
+            f"{found[0]['user_name']} has not shared an analysis of their own on this program."
+            if owner_id and not query else "No shared analysis matches."
+        )
+        if query:
+            out["people_with_shared_analyses"] = [p["user_name"] for p in people]
+    elif query and len(items) > 1:
+        out["note"] = "Several analyses match. If the PM asked for one specific analysis, ask which one; do not guess."
+    if owner_id and owner_id != session.user_id:
+        shared = {(s.owner_id, s.key) for s in store.list_summaries(program)}
+        used = _also_used(program, owner_id, shared)
+        if used:
+            out["also_used_from_others"] = used
+    return out
+
+
 def _column_stats(df: pd.DataFrame, column: str) -> dict:
     series = df[column]
     stats: dict[str, Any] = {"non_empty": int(series.notna().sum()), "empty": int(series.isna().sum())}
@@ -397,6 +492,7 @@ TOOLS: dict[str, Tool] = {t.name: t for t in (
     Tool("find_item", find_item, "Find an analysis or calculation by (part of) its name; returns ids.", '{"query": "name or words from it"}'),
     Tool("get_analysis", get_analysis, "One analysis: how it was calculated, what it shows, its top result rows.", '{"id": "analysis id"}'),
     Tool("get_drilldown_options", get_drilldown_options, "What a drill-down from an analysis (or a drill-down level) can use: values to focus on, columns to break them down by, measures, and AI suggestions. Call it before a drill_down action.", '{"id": "analysis id"}'),
+    Tool("list_team_analyses", list_team_analyses, "Analyses colleagues on this program shared with the team, grouped by who made them, with whether each fits this data. Read only. Call it before an import_analysis action.", '{"person": "optional: a name, or \\"me\\"", "query": "optional: words from the analysis name"}'),
     Tool("get_feature", get_feature, "One calculation: its formula, the columns it uses and how its values look.", '{"id": "calculation id"}'),
     Tool("get_dataset_summary", get_dataset_summary, "The loaded data: rows, every column (type, empty share, range, top values) and what stands out."),
     Tool("get_audit_summary", get_audit_summary, "The data audit: summary and each finding with its state."),

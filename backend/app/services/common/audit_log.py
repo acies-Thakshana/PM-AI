@@ -89,6 +89,10 @@ EVENT_CATALOG: dict[str, EventSpec] = {
     "analysis_accepted": EventSpec("analysis", 5, "ANALYSES#{entry_id}", "Approved analysis {name}"),
     "analysis_rejected": EventSpec("analysis", 5, "ANALYSES#{entry_id}", "Rejected analysis {name}"),
     "analysis_run": EventSpec("analysis", 5, "ANALYSES#{entry_id}", "Ran analysis {name}"),
+    # the team analysis library (services/library): published by a report download, imported by a teammate
+    "analysis_published": EventSpec("analysis", 6, None, "Shared {count} analyses with the team"),
+    "analysis_unpublished": EventSpec("analysis", 5, None, "Stopped sharing {key}"),
+    "analysis_imported": EventSpec("analysis", 5, "ANALYSES#{entry_id}", "Added team analysis {name} (from {owner_name})"),
     "drilldown_suggested": EventSpec("analysis", 5, "ANALYSES#{entry_id}", "Suggested drill-downs for {name}"),
     "drilldown_proposed": EventSpec("analysis", 5, "ANALYSES#{entry_id}", "Proposed guided drill-downs for {name}"),
     "drilldown_run": EventSpec("analysis", 5, "ANALYSES#{entry_id}", "Ran a drill-down of {name}"),

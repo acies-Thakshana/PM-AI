@@ -8,11 +8,14 @@ analysis lands, regardless of which of the five sources proposed it --
   drilldown  -- created by confirming a level of a guided drill-down chain
                 (see add_chain_entry)
 
+  shared     -- copied from a teammate's analysis in the team library (see
+                add_shared_entry)
+
 `predefined` and `planner` are derived, not stored -- they always reflect
 whatever is currently in the Analysis Profile store / that session's
 PLAN#<n> documents, so re-uploading a profile or re-approving planner
-recommendations is picked up automatically. `custom`, `ai_suggested`, and
-`drilldown` are the only entries actually persisted, inside the ANALYSES
+recommendations is picked up automatically. `custom`, `ai_suggested`,
+`drilldown` and `shared` are the only entries actually persisted, inside the ANALYSES
 document (their accept/reject state and PM-authored/
 PM-triggered content can't be re-derived from anywhere else). Every read
 rebuilds the full merged view.
@@ -25,7 +28,7 @@ from app.services.analysis import analysis_definitions_store as defs_store
 from app.services.common.entry_store import ANALYSES
 from app.services.planner import planner_store
 
-_PERSISTED_SOURCES = {"custom", "ai_suggested", "drilldown"}
+_PERSISTED_SOURCES = {"custom", "ai_suggested", "drilldown", "shared"}
 
 # Every analysis of the session is one record in the `ANALYSES` document (services/common/
 # entry_store.py); analysis_cache.py keeps the final code in the same record under "cache".
@@ -255,6 +258,32 @@ def add_chain_entry(
         "chart_recommendation": {"chart_type": chart_type, "reason": "Chosen for this drill-down level.", "alternatives": []},
         "filters": filters,
         "chain": chain,
+    }
+    _store(session_id, entry)
+    return entry
+
+
+def add_shared_entry(session_id: str, *, name: str, shared_from: dict, definition: dict) -> dict:
+    """Persists a team analysis imported into this session (see services/library/importer.py). `definition` carries the
+    recipe's fields (description, calculation_intent, input_columns, formula, template, chart_recommendation, filters,
+    required_features, kpi_dependencies); `shared_from` says who made it and which version was copied. Approved at once:
+    the user chose it. Run results are never copied -- it runs on this session's own data."""
+    entry = {
+        "id": f"shared_{uuid.uuid4().hex[:8]}",
+        "source": "shared",
+        "status": "approved",
+        "name": name,
+        "description": definition.get("description") or definition.get("calculation_intent") or "",
+        "calculation_intent": definition.get("calculation_intent") or "",
+        "input_columns": list(definition.get("input_columns") or []),
+        "formula": definition.get("formula"),
+        "parent_id": None,
+        "template": definition.get("template"),
+        "chart_recommendation": definition.get("chart_recommendation"),
+        "filters": list(definition.get("filters") or []),
+        "required_features": list(definition.get("required_features") or []),
+        "kpi_dependencies": list(definition.get("kpi_dependencies") or []),
+        "shared_from": shared_from,
     }
     _store(session_id, entry)
     return entry

@@ -101,6 +101,7 @@ export default function AnalysisCard({
       </div>
 
       <h3 className="analysis-card__name">{entry.name}</h3>
+      {entry.shared_from && <p className="analysis-card__description">From {entry.shared_from.user_name || "a colleague"}</p>}
       <p className="analysis-card__description">{tidyText(entry.description)}</p>
 
       {requiredFeatures.length > 0 && (

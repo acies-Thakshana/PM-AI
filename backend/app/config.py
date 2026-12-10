@@ -29,6 +29,10 @@ DDB_AUDIT = os.getenv("DDB_AUDIT", "")        # partition session_id, sort ts_ev
 
 USE_AWS_STORAGE = bool(DDB_DOCS)
 
+# The team analysis library (services/library). Its rows live in the profiles table under "LIB#<program id>" keys,
+# so it needs no table of its own. LIBRARY_ENABLED=0 switches the whole feature off.
+LIBRARY_ENABLED = os.getenv("LIBRARY_ENABLED", "1") == "1"
+
 # S3 holds only the two files the app produces for people to download: the outlier-comparison
 # (change log) Excel and the finished report (.pptx). Everything else is DynamoDB / memory. With
 # no bucket they are kept under data/sessions/<id>/files/ instead (local mode).

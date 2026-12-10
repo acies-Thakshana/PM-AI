@@ -134,6 +134,7 @@ async def get_user(authorization: str | None = Header(default=None)) -> User:
             email=str(claims.get("preferred_username") or claims.get("email") or ""),
         )
     request_context.current_user_id.set(user.id)
+    request_context.current_user_name.set(user.name)
     return user
 
 
