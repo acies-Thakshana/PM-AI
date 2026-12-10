@@ -15,7 +15,7 @@ import AnalysisToolbar, { type AnalysisSortKey, type AnalysisStatusFilter } from
 import AnalysisDetailModal from "../components/AnalysisDetailModal";
 import Modal from "../components/Modal";
 import AnalysisSuggestionCard from "../components/AnalysisSuggestionCard";
-import TeamAnalysesPanel from "../components/team/TeamAnalysesPanel";
+import TeamSidebar from "../components/team/TeamSidebar";
 import AddAnalysisForm from "../components/AddAnalysisForm";
 import OverallAnalysisCard from "../components/OverallAnalysisCard";
 import { ancestorTrail, buildLevelTree } from "../utils/drilldownTree";
@@ -582,6 +582,15 @@ export default function AnalysisPage({ files, auditReports }: AnalysisPageProps)
   return (
     <div className="analysis-page">
       <Header subtitle="Analysis" />
+      {slotsReady.length > 0 && (
+        <TeamSidebar
+          sessionId={auditReports[slotsReady[0]]!.session_id}
+          refreshKey={(repositories[slotsReady[0]] ?? []).length}
+          onChanged={() => {
+            refreshRepository(slotsReady[0], auditReports[slotsReady[0]]!.session_id).catch(() => undefined);
+          }}
+        />
+      )}
       <main className="analysis-page__main">
         <StepIndicator current={5} />
 
@@ -866,14 +875,6 @@ export default function AnalysisPage({ files, auditReports }: AnalysisPageProps)
                     + Add Custom Analysis
                   </button>
                 </div>
-
-                <TeamAnalysesPanel
-                  sessionId={auditReports[id]!.session_id}
-                  refreshKey={repo.length}
-                  onImported={() => {
-                    refreshRepository(id, auditReports[id]!.session_id).catch(() => undefined);
-                  }}
-                />
               </div>
 
               {showSuggestionsModal[id] && (

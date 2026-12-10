@@ -21,7 +21,6 @@ from app.services.analysis import analysis_cache, analysis_repository
 from app.services.audit.audit_store import store as session_store
 from app.services.common import audit_log, doc_store, file_store, request_context, session_repo
 from app.services.library import publisher, store
-from app.services.library.models import FeatureRef
 
 PROGRAM = "P-1042"
 CODE = "result_table = df.groupby('lane')['hours'].mean().reset_index()"
@@ -33,6 +32,7 @@ def isolated(tmp_path):
         mock.patch.object(doc_store, "_SESSIONS_DIR", tmp_path / "sessions"),
         mock.patch.object(session_repo, "_SESSIONS_DIR", tmp_path / "sessions"),
         mock.patch.object(file_store, "_LOCAL_DIR", tmp_path / "sessions"),
+        mock.patch.object(file_store, "_SHARED_LOCAL_DIR", tmp_path / "shared"),
         mock.patch.object(audit_log, "LOCAL_LOG_PATH", tmp_path / "audit_log.jsonl"),
         mock.patch.object(store, "_LIBRARY_DIR", tmp_path / "library"),
         mock.patch.object(store, "USE_AWS_STORAGE", False),
@@ -195,7 +195,7 @@ def test_fit_says_what_is_missing(client):
     publish(priya, add_run_analysis(priya))
     narrow = make_session("ashok", columns=("lane", "carrier"))            # no "hours"
     card = cards(rows(client, narrow.session_id, "ashok"))["Avg transit time by lane"]
-    assert card["fit"]["status"] == "missing_columns" and card["fit"]["missing_columns"] == ["hours"]
+    assert card["fit"]["status"] == "blocked" and card["fit"]["missing_columns"] == ["hours"]
     assert rows(client, narrow.session_id, "ashok")["applicable"] == 0
 
 
@@ -350,19 +350,6 @@ def test_an_imported_analysis_is_not_republished_by_the_importer():
     assert [s.owner_id for s in store.list_summaries(PROGRAM)] == ["priya"]
 
 
-def test_needs_features_is_reported_and_import_still_allowed(client):
-    priya = make_session("priya")
-    publish(priya, add_run_analysis(priya))
-    item = store.get(PROGRAM, "priya", "avg_transit_time_by_lane")
-    item.summary.required_features = [FeatureRef(name="Dwell Hours", output_column="dwell_hours")]
-    item.detail.definition.required_features = item.summary.required_features
-    store.put(PROGRAM, type(item).model_validate(item.model_dump()))
-    ashok = make_session("ashok")
-    fit_ = cards(rows(client, ashok.session_id, "ashok"))["Avg transit time by lane"]["fit"]
-    assert fit_["status"] == "needs_features" and fit_["needs_features"] == ["Dwell Hours"]
-    assert import_(client, ashok).status_code == 200
-
-
 # ------------------------------------------------------------------------------------------ unpublishing
 def test_only_the_owner_can_stop_sharing(client):
     priya = make_session("priya")
@@ -492,3 +479,267 @@ def test_the_ids_an_import_may_use_are_the_programs_real_rows():
 
 def test_the_import_tool_is_in_the_assistants_tool_list():
     assert "list_team_analyses" in chat_tools.TOOLS and "list_team_analyses" in chat_tools.describe_tools()
+
+
+# ------------------------------------------------------------------------------------------ features and columns
+import types                                                         # noqa: E402
+
+from app.routers import audit as audit_router                         # noqa: E402
+from app.services.audit.audit_store import get_or_404                 # noqa: E402
+from app.services.features import feature_cache, feature_repository   # noqa: E402
+from app.services.library import fit as library_fit, importer         # noqa: E402
+
+FORMULA = "df['arrive'] - df['depart']"
+
+
+def priya_with_feature(*, formula=FORMULA, sources=None):
+    """Priya has a computed feature 'Dwell Hours' and an analysis that reads it (and the lane)."""
+    priya = make_session("priya", columns=("lane", "dwell_hours", "arrive", "depart"))
+    feature = feature_repository.add_custom_entry(priya.session_id, "Dwell Hours", "dwell", "arrive minus depart", ["arrive", "depart"], formula=formula)
+    feature_cache.set(priya.session_id, feature, "plan", "result = df['arrive']")
+    if sources:
+        priya.column_sources = sources
+    entry = add_run_analysis(priya, "Dwell by lane", intent="mean dwell per lane", columns=("lane", "dwell_hours"))
+    publish(priya, entry)
+    return priya
+
+
+def raj_session(columns=("lane", "arrive", "depart")):
+    return make_session("raj", columns=columns)
+
+
+def fake_compute(add=True):
+    """Stands in for the Features step's apply: adds the feature column to the session's data."""
+    def compute(session_id):
+        session = get_or_404(session_id)
+        if add:
+            session.df = session.df.assign(dwell_hours=1.0)
+            session_store.save(session)
+    return compute
+
+
+def test_the_features_recipe_is_stored_and_its_code_only_in_the_detail():
+    priya_with_feature()
+    item = store.get(PROGRAM, "priya", "dwell_by_lane")
+    recipe = item.detail.definition.required_features[0]
+    assert (recipe.name, recipe.output_column, recipe.formula) == ("Dwell Hours", "dwell_hours", FORMULA)
+    assert recipe.input_columns == ["arrive", "depart"] and recipe.generated_code == "result = df['arrive']"
+    lean = item.summary.required_features[0]
+    assert lean.formula == FORMULA and lean.generated_code is None and lean.plan_text is None
+
+
+def test_a_missing_feature_with_its_columns_present_can_be_created(client):
+    priya_with_feature()
+    card = cards(rows(client, raj_session().session_id, "raj"))["Dwell by lane"]
+    assert card["fit"]["status"] == "creates_features" and card["fit"]["needs_features"] == ["Dwell Hours"]
+    states = {(r["kind"], r["name"]): r["state"] for r in card["fit"]["requirements"]}
+    assert states == {("column", "lane"): "ok", ("feature", "Dwell Hours"): "creatable"}
+    assert card["fit"]["status"] != "blocked"                          # so Add stays enabled
+
+
+def test_a_feature_whose_columns_are_missing_blocks_and_names_the_source_file(client):
+    priya_with_feature(sources={"depart": "alarm data"})
+    card = cards(rows(client, raj_session(columns=("lane", "arrive")).session_id, "raj"))["Dwell by lane"]
+    assert card["fit"]["status"] == "blocked"
+    feature = next(r for r in card["fit"]["requirements"] if r["kind"] == "feature")
+    assert feature["state"] == "blocked" and "depart (comes from the alarm data file)" in feature["note"]
+
+
+def test_a_missing_column_says_which_extra_file_it_came_from(client):
+    priya = make_session("priya", columns=("lane", "hours", "alarm_type"))
+    priya.column_sources = {"alarm_type": "alarm data"}
+    publish(priya, add_run_analysis(priya, columns=("lane", "alarm_type")))
+    card = cards(rows(client, make_session("raj", columns=("lane", "hours")).session_id, "raj"))["Avg transit time by lane"]
+    column = next(r for r in card["fit"]["requirements"] if r["name"] == "alarm_type")
+    assert card["fit"]["status"] == "blocked" and column["state"] == "missing" and column["source"] == "alarm data"
+    assert "alarm data" in column["note"]
+
+
+def test_a_feature_the_session_already_has_is_fine_and_a_different_one_with_the_same_name_clashes(client):
+    priya_with_feature()
+    same = raj_session(columns=("lane", "arrive", "depart", "dwell_hours"))
+    feature_repository.add_custom_entry(same.session_id, "Dwell Hours", "d", "x", ["arrive", "depart"], formula=FORMULA)
+    assert cards(rows(client, same.session_id, "raj"))["Dwell by lane"]["fit"]["status"] == "ok"
+    other = make_session("sam", columns=("lane", "arrive", "depart", "dwell_hours"))
+    feature_repository.add_custom_entry(other.session_id, "Dwell Hours", "d", "x", ["arrive"], formula="df['arrive'] * 2")
+    card = cards(rows(client, other.session_id, "sam"))["Dwell by lane"]
+    assert card["fit"]["status"] == "blocked"
+    assert next(r for r in card["fit"]["requirements"] if r["kind"] == "feature")["state"] == "clash"
+
+
+def test_a_feature_without_a_formula_is_blocked(client):
+    priya_with_feature(formula=None)
+    assert cards(rows(client, raj_session().session_id, "raj"))["Dwell by lane"]["fit"]["status"] == "blocked"
+
+
+def test_importing_builds_the_feature_first_and_then_adds_the_analysis(client):
+    priya_with_feature()
+    raj = raj_session()
+    with mock.patch.object(audit_router, "apply_features", fake_compute()):
+        r = import_(client, raj, user="raj", key="dwell_by_lane")
+    assert r.status_code == 200, r.text
+    built = [e for e in feature_repository.get_repository(raj.session_id) if e["output_column"] == "dwell_hours"]
+    assert len(built) == 1 and built[0]["status"] == "approved" and built[0]["formula"] == FORMULA
+    assert feature_cache.get(raj.session_id, built[0])["generated_code"] == "result = df['arrive']"     # seeded: no model call
+    assert any(e["source"] == "shared" for e in analysis_repository.get_repository(raj.session_id))
+    events = [e for e in audit_log.events_for_user("raj", limit=20) if e["event_type"] == "analysis_imported"]
+    assert events[0]["payload"]["features_built"] == ["Dwell Hours"]
+
+
+def test_a_feature_that_cannot_be_built_leaves_nothing_behind():
+    priya_with_feature()
+    raj = raj_session()
+    as_user("raj")
+    with pytest.raises(importer.ImportRefused) as refused:
+        importer.import_item(raj, "priya", "dwell_by_lane", compute_features=fake_compute(add=False))
+    assert refused.value.status == 422 and "Dwell Hours" in refused.value.message
+    assert [e for e in feature_repository.get_repository(raj.session_id) if e["output_column"] == "dwell_hours" and e["status"] == "approved"] == []
+    assert [e for e in analysis_repository.get_repository(raj.session_id) if e["source"] == "shared"] == []
+
+
+def test_a_blocked_analysis_is_refused_on_import(client):
+    priya = make_session("priya")
+    publish(priya, add_run_analysis(priya))
+    r = import_(client, make_session("raj", columns=("lane", "carrier")), user="raj")
+    assert r.status_code == 422 and "hours" in r.json()["detail"]
+
+
+def test_extra_file_columns_are_remembered_with_the_session():
+    session = make_session("priya")
+    merges = [types.SimpleNamespace(added_columns=["Alarm Type: Critical", "alarms: rows per shipment"])]
+    audit_router._record_column_sources(session, [("alarms.csv", pd.DataFrame({"alarm type": ["x"], "severity": ["y"]}))], merges)
+    assert session.column_sources["Alarm Type: Critical"] == "alarm data"
+    assert session_store.get(session.session_id).column_sources == session.column_sources
+
+
+# ------------------------------------------------------------------------------------------ shared reports
+PPTX = b"PK-fake-pptx-bytes"
+
+
+def report_for(user="priya", *, with_feature=False):
+    """A user who downloaded a report with one analysis in it."""
+    session = priya_with_feature() if with_feature else make_session(user)
+    entry = add_run_analysis(session) if not with_feature else analysis_repository.get_repository(session.session_id)[-1]
+    request_context.current_user_name.set(user.capitalize())
+    slide = {"id": entry["id"], "name": entry["name"], "chart_type": "bar", "chart_spec": {"data": [1]},
+             "interpretation": "text", "result_table": [{"a": i} for i in range(300)], "result_columns": ["a"]}
+    publisher.publish_report(session, [slide], PPTX, language="en")
+    return session
+
+
+def report_url(session_id, owner="priya", suffix=""):
+    return f"/api/analysis-library/{session_id}/reports/{owner}/{REPORT_SESSION[0]}{suffix}"
+
+
+REPORT_SESSION: list = [""]
+
+
+def shared_report(user="priya", **kw):
+    session = report_for(user, **kw)
+    REPORT_SESSION[0] = session.session_id
+    return session
+
+
+def test_a_downloaded_report_is_shared_with_its_file_slides_and_a_default_name(client):
+    priya = shared_report()
+    r = client.get(f"/api/analysis-library/{make_session('raj').session_id}/reports", headers={"X-Test-User": "raj"}).json()
+    [row] = r["reports"]
+    assert row["report_id"] == priya.session_id and row["owner_name"] == "Priya" and row["is_mine"] is False
+    assert row["name"].startswith("f - ") and row["has_file"] and row["has_snapshot"]
+    assert row["analysis_keys"] == ["avg_transit_time_by_lane"] and r["people"][0]["user_name"] == "Priya"
+
+
+def test_another_user_can_download_and_view_the_report_and_it_is_logged(client):
+    priya = shared_report()
+    raj = make_session("raj")
+    base = f"/api/analysis-library/{raj.session_id}/reports/priya/{priya.session_id}"
+    d = client.get(base + "/download", headers={"X-Test-User": "raj"})
+    assert d.status_code == 200 and d.content == PPTX and ".pptx" in d.headers["content-disposition"]
+    v = client.get(base + "/view", headers={"X-Test-User": "raj"}).json()
+    assert v["slides"][0]["chart_spec"] == {"data": [1]} and len(v["slides"][0]["result_table"]) == 100      # trimmed
+    assert v["slides"][0]["result_rows_total"] == 300
+    kinds = {e["event_type"] for e in audit_log.events_for_user("raj", limit=20)}
+    assert {"report_downloaded_by_other", "report_opened_by_other"} <= kinds
+
+
+def test_a_second_download_replaces_the_report_instead_of_adding_one(client):
+    priya = shared_report()
+    publisher.publish_report(priya, [{"id": analysis_repository.get_repository(priya.session_id)[-1]["id"], "chart_type": "bar"}], PPTX + b"2")
+    assert len(store.list_reports(PROGRAM)) == 1
+    assert store.list_reports(PROGRAM)[0].created_at <= store.list_reports(PROGRAM)[0].updated_at
+
+
+def test_the_file_sharing_switch_shares_only_the_analyses(client):
+    with mock.patch.object(publisher, "LIBRARY_SHARE_REPORT_FILES", False):
+        priya = shared_report()
+    [row] = store.list_reports(PROGRAM)
+    assert not row.has_file and not row.has_snapshot and store.get(PROGRAM, "priya", "avg_transit_time_by_lane")
+    assert client.get(f"/api/analysis-library/{make_session('raj').session_id}/reports/priya/{priya.session_id}/download",
+                      headers={"X-Test-User": "raj"}).status_code == 404
+
+
+def test_the_expanded_report_lists_its_analyses_with_how_each_fits(client):
+    shared_report()
+    raj = make_session("raj", columns=("lane", "carrier"))                    # no hours
+    body = client.get(report_url(raj.session_id, suffix=""), headers={"X-Test-User": "raj"}).json()
+    [item] = body["items"]
+    assert item["fit"]["status"] == "blocked" and body["report"]["name"]
+
+
+def test_use_the_whole_report_adds_what_fits_and_says_why_it_skipped_the_rest(client):
+    priya = priya_with_feature()
+    request_context.current_user_name.set("Priya")
+    second = add_run_analysis(priya, "Needs hours", intent="needs hours", columns=("lane", "hours_missing"))
+    publisher.publish_report(priya, [{"id": e["id"], "chart_type": "bar"} for e in analysis_repository.get_repository(priya.session_id) if e["name"] in ("Dwell by lane",)], PPTX)
+    store.put_report(PROGRAM, store.get_report(PROGRAM, "priya", priya.session_id).model_copy(update={"analysis_keys": ["dwell_by_lane", "ghost"]}))
+    raj = raj_session()
+    with mock.patch.object(audit_router, "apply_features", fake_compute()):
+        out = client.post(f"/api/analysis-library/{raj.session_id}/reports/priya/{priya.session_id}/import", headers={"X-Test-User": "raj"}).json()
+    assert [a["name"] for a in out["added"]] == ["Dwell by lane"] and out["skipped"] == []
+    with mock.patch.object(audit_router, "apply_features", fake_compute()):
+        again = client.post(f"/api/analysis-library/{raj.session_id}/reports/priya/{priya.session_id}/import", headers={"X-Test-User": "raj"}).json()
+    assert again["added"] == [] and "already" in again["skipped"][0]["reason"]
+    assert second["id"]
+
+
+def test_only_the_owner_can_stop_sharing_a_report(client):
+    priya = shared_report()
+    raj = make_session("raj")
+    assert client.delete(f"/api/analysis-library/{raj.session_id}/reports/{priya.session_id}", headers={"X-Test-User": "raj"}).status_code == 404
+    assert len(store.list_reports(PROGRAM)) == 1
+    assert client.delete(f"/api/analysis-library/{priya.session_id}/reports/{priya.session_id}", headers={"X-Test-User": "priya"}).status_code == 204
+    assert store.list_reports(PROGRAM) == [] and file_store.shared_get(PROGRAM, f"{priya.session_id}.pptx") is None
+    assert store.get(PROGRAM, "priya", "avg_transit_time_by_lane") is not None          # the analysis stays
+
+
+def test_reports_stay_inside_their_program(client):
+    shared_report()
+    other = make_session("raj", program="P-9")
+    assert client.get(f"/api/analysis-library/{other.session_id}/reports", headers={"X-Test-User": "raj"}).json()["reports"] == []
+    assert client.get(f"/api/analysis-library/{other.session_id}/reports/priya/{REPORT_SESSION[0]}", headers={"X-Test-User": "raj"}).status_code == 404
+
+
+def test_reports_do_not_show_up_as_analyses_and_a_missing_program_shares_nothing(client):
+    shared_report()
+    assert [s.name for s in store.list_summaries(PROGRAM)] == ["Avg transit time by lane"]
+    plain = make_session("priya", program="")
+    publisher.publish_report(plain, [], PPTX)
+    assert store.list_reports("") == []
+
+
+def test_a_failure_while_sharing_the_report_never_raises():
+    priya = make_session("priya")
+    with mock.patch.object(publisher, "_share_report", side_effect=RuntimeError("boom")):
+        publisher.publish_report(priya, [], PPTX)         # must not raise
+
+
+def test_a_merged_upload_remembers_which_file_each_extra_column_came_from(client):
+    shipments = b"lane,hours,trip_id\na,1.0,1\nb,2.0,2\n"
+    alarms = b"trip_id,alarm type\n1,high\n1,low\n2,high\n"
+    r = client.post("/api/audit/upload-merged", files=[("file", ("s.csv", shipments)), ("extra_files", ("alarms.csv", alarms))],
+                    data={"source": "sensiwatch", "program_id": "p-1042"}, headers={"X-Test-User": "priya"})
+    assert r.status_code == 200, r.text
+    session = session_store.get(r.json()["session_id"])
+    assert session.program_id == "P-1042"
+    assert session.column_sources and set(session.column_sources.values()) == {"alarm data"}
+    assert "lane" not in session.column_sources            # the main file's own columns are not listed

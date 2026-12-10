@@ -198,6 +198,27 @@ def add_custom_entry(
     return entry
 
 
+def add_imported_entry(
+    session_id: str, name: str, description: str, calculation_intent: str, input_columns: list[str], formula: str,
+    output_column: str,
+) -> dict:
+    """A feature rebuilt from a colleague's recipe (see services/library/importer.py). Like a custom one, but it keeps the
+    colleague's output column, because the analysis that needs it reads that exact column."""
+    entry = {
+        "id": f"custom_{uuid.uuid4().hex[:8]}",
+        "source": "custom",
+        "status": "approved",
+        "name": name,
+        "description": description or calculation_intent,
+        "output_column": output_column,
+        "calculation_intent": calculation_intent or description,
+        "input_columns": input_columns,
+        "formula": formula,
+    }
+    FEATURES.add(session_id, [entry], _derived(session_id))
+    return entry
+
+
 def add_ai_suggested_entries(session_id: str, suggestions: list[dict]) -> list[dict]:
     """Appends new AI-suggested candidates (status=pending), skipping any
     whose output_column already exists in the repository (predefined,

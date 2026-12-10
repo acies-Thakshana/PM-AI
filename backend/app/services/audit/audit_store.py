@@ -148,6 +148,9 @@ class AuditSession:
         # The project this session belongs to (see services/common/program_id.py); "" for a session that was
         # made without one. It decides which team analyses the session can see and share (services/library).
         self.program_id = program_id
+        # Which extra file each added column came from (column -> label such as "alarm data"); columns of the main file
+        # are not listed. Set when extra files are merged at upload.
+        self.column_sources: dict[str, str] = {}
         self.issues: list[AuditIssue] = issues if issues is not None else []
         self.summary = summary
         # Size of the dataset as uploaded (the Planner reads these; the column profiles are the single
@@ -344,6 +347,7 @@ class AuditSession:
             "session_id": self.session_id,
             "user_id": self.user_id,
             "program_id": self.program_id,
+            "column_sources": self.column_sources,
             "source": self.source,
             "filename": self.filename,
             "summary": self.summary,
@@ -387,6 +391,7 @@ class AuditSession:
             user_id=header.get("user_id") or "local",
             program_id=header.get("program_id") or "",
         )
+        session.column_sources = dict(header.get("column_sources") or {})
         session.summary = header.get("summary", "")
         session.row_count = int(header.get("row_count", 0) or 0)
         session.column_count = int(header.get("column_count", 0) or 0)

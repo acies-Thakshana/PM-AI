@@ -76,6 +76,32 @@ def _merge(summaries: list[LibrarySummary], me: str) -> list[tuple[LibrarySummar
     return merged
 
 
+def cards_for(session: Any, pairs: list[tuple[LibrarySummary, list[LibrarySummary]]]) -> list[LibraryCard]:
+    """A card for each (row, the other people's rows that do the same): the session's own view of it (already added? does it
+    fit? what looks alike?). The data's columns and the feature library are read once for all of them."""
+    view = fit.SessionView(session.session_id, session.df)
+    index = SessionIndex(analysis_repository.get_repository(session.session_id), view.columns)
+    cards: list[LibraryCard] = []
+    for s, others in pairs:
+        have = index.already_has(s)
+        similar = [
+            t.name for t, _ in pairs
+            if t is not s and t.signature != s.signature and _overlap(_words(s.name), _words(t.name)) >= SIMILAR_NAME_OVERLAP
+        ]
+        cards.append(LibraryCard(
+            key=s.key, owner_id=s.owner_id, owner_name=names.display_name(s.owner_id, s.owner_name),
+            is_mine=s.owner_id == session.user_id,
+            name=s.name, description=s.description, origin=s.origin, chart_type=s.chart_type,
+            input_columns=s.input_columns, has_code=s.has_code, published_at=s.published_at, updated_at=s.updated_at,
+            derived_from=s.derived_from,
+            also_by=sorted({names.display_name(o.owner_id, o.owner_name) for o in others}),
+            already_added=have is not None, already_added_as=have,
+            similar_to=similar, name_clash=have is None and index.name_clash(s),
+            fit=fit.check(s.input_columns, s.input_column_types, s.required_features, view, s.column_sources),
+        ))
+    return cards
+
+
 def list_for_session(
     session: Any, *, owner_id: str | None = None, query: str | None = None, limit: int = MAX_CARDS
 ) -> LibraryListResponse:
@@ -92,27 +118,7 @@ def list_for_session(
     total = len(merged)
     kept = merged[: max(1, limit)]
 
-    view = fit.SessionView(session.session_id, session.df, [f for s, _ in kept for f in s.required_features])
-    index = SessionIndex(analysis_repository.get_repository(session.session_id), view.columns)
-
-    cards: list[LibraryCard] = []
-    for s, others in kept:
-        have = index.already_has(s)
-        mine = s.owner_id == session.user_id
-        similar = [
-            t.name for t, _ in kept
-            if t is not s and t.signature != s.signature and _overlap(_words(s.name), _words(t.name)) >= SIMILAR_NAME_OVERLAP
-        ]
-        cards.append(LibraryCard(
-            key=s.key, owner_id=s.owner_id, owner_name=names.display_name(s.owner_id, s.owner_name), is_mine=mine,
-            name=s.name, description=s.description, origin=s.origin, chart_type=s.chart_type,
-            input_columns=s.input_columns, has_code=s.has_code, published_at=s.published_at, updated_at=s.updated_at,
-            derived_from=s.derived_from,
-            also_by=sorted({names.display_name(o.owner_id, o.owner_name) for o in others}),
-            already_added=have is not None, already_added_as=have,
-            similar_to=similar, name_clash=have is None and index.name_clash(s),
-            fit=fit.check(s.input_columns, s.input_column_types, s.required_features, view),
-        ))
+    cards = cards_for(session, kept)
 
     people: dict[str, LibraryPerson] = {}
     for card in cards:
@@ -124,7 +130,7 @@ def list_for_session(
         # what can be added first, what fits before what needs something, what is already in the session last
         person.items.sort(key=lambda c: (c.already_added, c.fit.status != "ok"))
     ordered = sorted(people.values(), key=lambda p: (not p.is_me, p.user_name.lower()))
-    applicable = sum(1 for c in cards if not c.already_added and c.fit.status != "missing_columns")
+    applicable = sum(1 for c in cards if not c.already_added and c.fit.status != "blocked")
     return LibraryListResponse(
         enabled=True, program_id=program, total=total, truncated=total > len(kept), applicable=applicable, people=ordered,
     )

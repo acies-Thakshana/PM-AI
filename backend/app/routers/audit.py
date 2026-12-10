@@ -3,6 +3,7 @@ import json
 from typing import Literal
 
 import logging
+import re
 
 import pandas as pd
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
@@ -193,6 +194,22 @@ def _keep_alarm_rows(session_id: str, extras: list[tuple[str, pd.DataFrame]], me
         logger.exception("Could not keep the alarm rows for session %s", session_id)
 
 
+def _record_column_sources(session, extras: list[tuple[str, pd.DataFrame]], merges: list) -> None:
+    """Remember which extra file each added column came from, so a colleague's analysis that needs it can say "this comes
+    from the alarm data file" when your data lacks it. Best effort: the upload never fails because of it."""
+    try:
+        from app.services.analysis import alarm_dashboard
+
+        for (name, frame), merge in zip(extras, merges):
+            label = "alarm data" if alarm_dashboard.looks_like_alarm_file(frame, name) else re.sub(r"\.[A-Za-z0-9]+$", "", name)
+            for column in merge.added_columns:
+                session.column_sources[str(column)] = label
+        if session.column_sources:
+            store.save(session)
+    except Exception:
+        logger.exception("Could not record the column sources for session %s", session.session_id)
+
+
 @router.get("/{session_id}/alarm-dashboard")
 def alarm_dashboard_panels(session_id: str) -> dict:
     """The alarm dashboard's panels (Plotly figures and one table), or {"available": false} when no alarm file was added."""
@@ -232,6 +249,7 @@ async def upload_with_extra_files(
         source=source, filename=file.filename or "upload", df=merged, user_id=request_context.user_id(),
         program_id=program,
     )
+    _record_column_sources(session, extras, merges)
     _save_column_meta(session)
     _keep_alarm_rows(session.session_id, extras, merges)
     details = [m.__dict__ for m in merges]

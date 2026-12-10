@@ -156,7 +156,7 @@ def download_report(
         lambda: report_generator.build_report(session.filename, session.df, entries, summary_bullets, language),
         cacheable=summary_ok,
     )
-    library_publisher.publish_report_entries(session, entries)   # share the report's analyses with the team (never raises)
+    library_publisher.publish_report(session, entries, pptx_bytes, language=language)   # share it with the team (never raises)
     log_event(session_id, session.user_id, "report_downloaded", {"language": language, "entry_count": len(entries)})
     filename = f"{report_generator.REPORT_NAME}.pptx"
     return Response(
@@ -218,7 +218,7 @@ def export_report(session_id: str, body: ReportExportRequest):
         ),
         cacheable=summary_ok,
     )
-    library_publisher.publish_report_entries(session, entries)   # share the report's analyses with the team (never raises)
+    library_publisher.publish_report(session, entries, pptx_bytes, language=body.language)   # share it with the team (never raises)
     log_event(session_id, session.user_id, "report_downloaded", {"language": body.language, "entry_count": len(entries)})
     filename = f"{report_generator.REPORT_NAME}.pptx"
     return Response(

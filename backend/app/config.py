@@ -32,6 +32,9 @@ USE_AWS_STORAGE = bool(DDB_DOCS)
 # The team analysis library (services/library). Its rows live in the profiles table under "LIB#<program id>" keys,
 # so it needs no table of its own. LIBRARY_ENABLED=0 switches the whole feature off.
 LIBRARY_ENABLED = os.getenv("LIBRARY_ENABLED", "1") == "1"
+# Also share the finished report file (.pptx) and its slides with the program, so colleagues can view and download it.
+# 0 shares only the analyses (recipes), never a report file.
+LIBRARY_SHARE_REPORT_FILES = os.getenv("LIBRARY_SHARE_REPORT_FILES", "1") == "1"
 
 # S3 holds only the two files the app produces for people to download: the outlier-comparison
 # (change log) Excel and the finished report (.pptx). Everything else is DynamoDB / memory. With

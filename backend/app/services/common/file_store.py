@@ -101,3 +101,68 @@ def delete(session_id: str, name: str) -> None:
             path.unlink(missing_ok=True)
     except Exception as exc:  # noqa: BLE001
         log.warning("could not delete %s for session %s: %s", name, session_id, exc)
+
+
+# ----------------------------------------------------------------------------------------------- shared files
+# Files a whole program may read (a report shared with the team). They sit under their own prefix, not a user's, and are
+# written and read only through services/library. The S3 lifecycle rule on `users/` does not cover them: they stay until the
+# owner stops sharing.
+_SHARED_LOCAL_DIR = DATA_DIR / "shared"
+
+
+def _shared_key(program_id: str, name: str) -> str:
+    return f"shared/{_name(program_id)}/{_name(name)}"
+
+
+def _shared_path(program_id: str, name: str) -> Path:
+    return _SHARED_LOCAL_DIR / _name(program_id) / _name(name)
+
+
+def shared_put(program_id: str, name: str, data: bytes, content_type: str = "application/octet-stream") -> bool:
+    """Store a program-wide file; True if it was stored."""
+    try:
+        if S3_BUCKET:
+            from app.services.common import aws_clients
+
+            aws_clients.s3().put_object(Bucket=S3_BUCKET, Key=_shared_key(program_id, name), Body=data, ContentType=content_type)
+            return True
+        path = _shared_path(program_id, name)
+        with _lock:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        return True
+    except Exception as exc:  # noqa: BLE001
+        log.warning("could not store shared file %s/%s: %s", program_id, name, exc)
+        return False
+
+
+def shared_get(program_id: str, name: str) -> bytes | None:
+    try:
+        if S3_BUCKET:
+            from app.services.common import aws_clients
+
+            s3 = aws_clients.s3()
+            try:
+                return s3.get_object(Bucket=S3_BUCKET, Key=_shared_key(program_id, name))["Body"].read()
+            except s3.exceptions.NoSuchKey:
+                return None
+        path = _shared_path(program_id, name)
+        with _lock:
+            return path.read_bytes() if path.is_file() else None
+    except Exception as exc:  # noqa: BLE001
+        log.warning("could not read shared file %s/%s: %s", program_id, name, exc)
+        return None
+
+
+def shared_delete(program_id: str, name: str) -> None:
+    try:
+        if S3_BUCKET:
+            from app.services.common import aws_clients
+
+            aws_clients.s3().delete_object(Bucket=S3_BUCKET, Key=_shared_key(program_id, name))
+            return
+        path = _shared_path(program_id, name)
+        with _lock:
+            path.unlink(missing_ok=True)
+    except Exception as exc:  # noqa: BLE001
+        log.warning("could not delete shared file %s/%s: %s", program_id, name, exc)

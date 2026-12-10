@@ -20,7 +20,7 @@ from typing import Any
 from app.config import DATA_DIR, DDB_PROFILES, LIBRARY_ENABLED, USE_AWS_STORAGE
 from app.services.common.doc_store import ANY, VersionConflict, blob_delete, blob_get, blob_put, blob_query, dumps
 from app.services.library import keys
-from app.services.library.models import LibraryItem, LibrarySummary
+from app.services.library.models import LibraryItem, LibrarySummary, ReportSummary
 
 _LIBRARY_DIR = DATA_DIR / "library"
 _lock = threading.RLock()
@@ -31,6 +31,9 @@ _RECORD_TYPE = "analysis_library"
 # even when they only reused other people's analyses and published none of their own. One tiny row per person, under a
 # sort key no real owner id can have; list_summaries ignores them (they carry no summary).
 _MEMBER = "~member"
+# A shared report: one row per (owner, session) under a sort key that starts with this, so a list of reports is a prefix
+# query and the analysis list (which reads only rows that have a summary) never sees them.
+_REPORT = "~report"
 
 
 def _use_ddb() -> bool:
@@ -175,4 +178,71 @@ def list_summaries(program_id: str, owner_id: str | None = None) -> list[Library
                 if not owner_id or parsed.owner_id == owner_id:
                     out.append(parsed)
     out.sort(key=lambda s: s.updated_at, reverse=True)
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ reports
+def _report_sk(owner_id: str, report_id: str) -> str:
+    return f"{_REPORT}{keys._SEP}{owner_id}{keys._SEP}{report_id}"
+
+
+def put_report(program_id: str, report: ReportSummary) -> None:
+    sk = _report_sk(report.owner_id, report.report_id)
+    body = report.model_dump(mode="json")
+    if _use_ddb():
+        blob_put(
+            DDB_PROFILES, _ddb_key(program_id, sk), body, ttl_days=_TTL_DAYS,
+            extra={"report_summary": report.model_dump_json(), "record_type": "analysis_library_report"},
+        )
+        return
+    path = _local_path(program_id, sk)
+    with _lock:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(dumps({"report": body}), encoding="utf-8")
+
+
+def get_report(program_id: str, owner_id: str, report_id: str) -> ReportSummary | None:
+    sk = _report_sk(owner_id, report_id)
+    try:
+        if _use_ddb():
+            body, _ = blob_get(DDB_PROFILES, _ddb_key(program_id, sk))
+        else:
+            body = (_read_local(_local_path(program_id, sk)) or {}).get("report")
+        return ReportSummary.model_validate(body) if body else None
+    except Exception:
+        return None
+
+
+def delete_report(program_id: str, owner_id: str, report_id: str) -> None:
+    sk = _report_sk(owner_id, report_id)
+    if _use_ddb():
+        blob_delete(DDB_PROFILES, _ddb_key(program_id, sk))
+        return
+    with _lock:
+        _local_path(program_id, sk).unlink(missing_ok=True)
+
+
+def list_reports(program_id: str, owner_id: str | None = None) -> list[ReportSummary]:
+    """Every shared report of a program (only one person's when `owner_id` is given), newest first."""
+    out: list[ReportSummary] = []
+    if _use_ddb():
+        prefix = f"{_REPORT}{keys._SEP}{owner_id}{keys._SEP}" if owner_id else f"{_REPORT}{keys._SEP}"
+        rows = blob_query(DDB_PROFILES, "user_id", keys.hash_key(program_id), "profile", prefix=prefix, fields=("report_summary",))
+        for row in rows:
+            try:
+                out.append(ReportSummary.model_validate_json(row.get("report_summary")))
+            except Exception:
+                continue
+    else:
+        folder = _LIBRARY_DIR / _SAFE.sub("_", program_id)
+        with _lock:
+            for path in sorted(folder.glob("*.json")) if folder.exists() else []:
+                body = (_read_local(path) or {}).get("report")
+                try:
+                    parsed = ReportSummary.model_validate(body)
+                except Exception:
+                    continue
+                if not owner_id or parsed.owner_id == owner_id:
+                    out.append(parsed)
+    out.sort(key=lambda r: r.updated_at, reverse=True)
     return out

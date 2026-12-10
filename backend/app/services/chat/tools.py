@@ -323,7 +323,7 @@ def list_team_analyses(ctx: ToolContext, person: str = "", query: str = "") -> d
     items = [
         {
             "owner_id": c.owner_id, "key": c.key, "name": c.name, "made_by": c.owner_name, "also_by": c.also_by,
-            "description": _text(c.description, 300), "fits_this_data": c.fit.status == "ok",
+            "description": _text(c.description, 300), "fits_this_data": c.fit.status != "blocked", "adding_also_builds": c.fit.needs_features or None,
             "problem": c.fit.reason or None, "already_in_this_report": c.already_added_as,
             "similar_to": c.similar_to,
         }

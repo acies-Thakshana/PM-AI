@@ -20,7 +20,11 @@ from pydantic import BaseModel, ConfigDict, Field
 SCHEMA_VERSION = 1
 
 Origin = Literal["custom", "ai_suggested", "planner"]
-FitStatus = Literal["ok", "needs_features", "missing_columns"]
+# ok: addable as it is. creates_features: addable, and adding also builds the calculations it needs (from columns this
+# data has). blocked: a column, or the columns a calculation is built from, are not in this data.
+FitStatus = Literal["ok", "creates_features", "blocked"]
+RequirementKind = Literal["column", "feature"]
+RequirementState = Literal["ok", "missing", "creatable", "blocked", "clash"]
 
 
 class _Model(BaseModel):
@@ -36,6 +40,20 @@ class FeatureRef(_Model):
 
     name: str = ""
     output_column: str = ""
+
+
+class FeatureRecipe(FeatureRef):
+    """A feature an analysis consumes, with enough of its recipe to build it again for someone who does not have it: the
+    formula, the columns it is built from, and the code that was cached for it. No values, no result."""
+
+    description: str = ""
+    calculation_intent: str = ""
+    formula: str | None = None
+    input_columns: list[str] = Field(default_factory=list)          # real columns it reads
+    input_column_types: dict[str, str] = Field(default_factory=dict)
+    depends_on: list[str] = Field(default_factory=list)             # output columns of other recipes it reads
+    plan_text: str | None = None
+    generated_code: str | None = None
 
 
 class DerivedFrom(_Model):
@@ -70,7 +88,8 @@ class LibrarySummary(_Model):
     calculation_intent: str = ""
     input_columns: list[str] = Field(default_factory=list)
     input_column_types: dict[str, str] = Field(default_factory=dict)   # column -> "number" | "date" | "text"
-    required_features: list[FeatureRef] = Field(default_factory=list)
+    required_features: list[FeatureRecipe] = Field(default_factory=list)    # without the cached code (that is in the detail)
+    column_sources: dict[str, str] = Field(default_factory=dict)       # column -> the extra file it came from (if any)
     chart_type: str | None = None
     signature: str = ""                        # what the analysis does, as a hash (keys.signature): finds duplicates
     content_hash: str = ""                     # definition + code, as a hash: a repeat publish with no change is skipped
@@ -92,7 +111,8 @@ class LibraryDefinition(_Model):
     template: dict[str, Any] | None = None
     chart_recommendation: dict[str, Any] | None = None
     filters: list[dict[str, Any]] = Field(default_factory=list)
-    required_features: list[FeatureRef] = Field(default_factory=list)
+    required_features: list[FeatureRecipe] = Field(default_factory=list)
+    column_sources: dict[str, str] = Field(default_factory=dict)
     kpi_dependencies: list[dict[str, Any]] = Field(default_factory=list)
 
 
@@ -131,12 +151,23 @@ class LibraryItem(_Model):
 
 
 # ------------------------------------------------------------------------------------------------- API
+class Requirement(_Model):
+    """One input of an analysis (a column or a feature) and how THIS session stands on it."""
+
+    kind: RequirementKind
+    name: str
+    state: RequirementState = "ok"
+    note: str = ""
+    source: str = ""                           # the extra file the column came from, when known
+
+
 class Fit(_Model):
-    """Whether an analysis can run on THIS session's data."""
+    """Whether an analysis can be added to THIS session, and why not."""
 
     status: FitStatus = "ok"
+    requirements: list[Requirement] = Field(default_factory=list)
     missing_columns: list[str] = Field(default_factory=list)
-    needs_features: list[str] = Field(default_factory=list)
+    needs_features: list[str] = Field(default_factory=list)       # the calculations adding it would build
     type_warnings: list[str] = Field(default_factory=list)    # a warning only: Add stays possible
     reason: str = ""
 
@@ -178,7 +209,7 @@ class LibraryListResponse(_Model):
     program_id: str = ""
     total: int = 0
     truncated: bool = False
-    applicable: int = 0                        # cards that can be added right now (ok or needs_features, not yet added)
+    applicable: int = 0                        # cards that can be added right now (not blocked, not yet added)
     people: list[LibraryPerson] = Field(default_factory=list)
 
 
@@ -191,3 +222,52 @@ class LibraryPreview(_Model):
     summary: LibrarySummary
     definition: LibraryDefinition
     fit: Fit
+
+
+# ------------------------------------------------------------------------------------------------ reports
+class ReportSummary(_Model):
+    """A report someone downloaded, as the program sees it: one per session (a new download replaces it). The file and the
+    slides are kept apart (services/common/file_store.py, shared files); this row only points at them."""
+
+    schema_version: int = SCHEMA_VERSION
+    report_id: str                             # the session the report came from
+    owner_id: str
+    owner_name: str = ""
+    name: str
+    created_at: str = ""
+    updated_at: str = ""
+    language: str = "en"
+    analysis_keys: list[str] = Field(default_factory=list)     # the published analyses in it, in slide order
+    slide_count: int = 0
+    has_file: bool = False
+    has_snapshot: bool = False
+    file_hash: str = ""
+    scenario: str = ""                         # reserved: a scenario filter is shown but does nothing yet
+
+
+class ReportCard(ReportSummary):
+    is_mine: bool = False
+
+
+class ReportPerson(_Model):
+    user_id: str
+    user_name: str
+    is_me: bool = False
+    count: int = 0
+
+
+class ReportListResponse(_Model):
+    enabled: bool = True
+    program_id: str = ""
+    people: list[ReportPerson] = Field(default_factory=list)
+    reports: list[ReportCard] = Field(default_factory=list)
+
+
+class ReportDetail(_Model):
+    report: ReportCard
+    items: list[LibraryCard] = Field(default_factory=list)
+
+
+class BulkImportResult(_Model):
+    added: list[dict[str, str]] = Field(default_factory=list)      # {key, name, entry_id}
+    skipped: list[dict[str, str]] = Field(default_factory=list)    # {key, name, reason}
