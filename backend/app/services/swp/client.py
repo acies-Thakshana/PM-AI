@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import contextvars
 import logging
+import random
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -122,32 +123,40 @@ def _checked(response: requests.Response, method: str, path: str) -> dict:
     return response.json()
 
 
+def _swp_backoff(attempt: int) -> float:
+    cap = min(config.SWP_RETRY_MAX_SECONDS, config.SWP_RETRY_BASE_SECONDS * (2 ** attempt))
+    wait = random.uniform(0, max(0.0, cap))
+    time.sleep(wait)
+    return wait
+
+
 def _trip_call(method: str, path: str, token: str, **kwargs) -> dict:
     """A trip call on whichever key is free; if a key is told to slow down it rests and the call goes to the next free one."""
     missing = missing_settings(need_program=False)
     if missing:
         raise SwpError("The SWP API is not configured. Set in backend/.env: " + ", ".join(missing))
-    for attempt in range(4):
+    max_attempts = max(config.SWP_RETRY_ATTEMPTS, 1)
+    for attempt in range(max_attempts):
         pacer = _reserve()
         try:
             response = _send(method, path, pacer.key, token, **kwargs)
         except SwpError as exc:
             # the request got no answer at all (timed out, connection dropped): try again a little later
-            if attempt < 3:
+            if attempt + 1 < max_attempts:
                 log.warning("SWP %s %s got no answer (%s); trying again", method, path.split("?")[0], exc)
-                time.sleep(_RETRY_PAUSE_SECONDS * (attempt + 1))
+                _swp_backoff(attempt)
                 continue
             raise
         log.info("SWP %s %s -> %s (key %d)", method, path.split("?")[0], response.status_code, trip_keys().index(pacer.key) + 1)
         progress.tick()
-        if response.status_code in (429, 403) and attempt < 3:
+        if response.status_code in (429, 403) and attempt + 1 < max_attempts:
             log.warning("SWP rate limit on a key; resting it for %s s", _RATE_LIMIT_WAIT_SECONDS)
             _rest(pacer)
             continue
-        if response.status_code in _GATEWAY_ERRORS and attempt < 3:
+        if response.status_code in _GATEWAY_ERRORS and attempt + 1 < max_attempts:
             # SWP's gateway gave up waiting for its own backend (a 504 can come at random on a busy search): usually gone on a retry
             log.warning("SWP gateway error %s on %s; trying again", response.status_code, path.split("?")[0])
-            time.sleep(_RETRY_PAUSE_SECONDS * (attempt + 1))
+            _swp_backoff(attempt)
             continue
         return _checked(response, method, path)
     raise SwpError("unreachable")
@@ -171,13 +180,29 @@ def get_token() -> str:
         if missing:
             raise SwpError("The SWP API is not configured. Set in backend/.env: " + ", ".join(missing))
         path = "/api/security-external/external/auth/connect/token"
-        response = _send(
-            "POST", path, config.SWP_SECURITY_KEY, None,
-            data={"grant_type": "password", "client_id": config.SWP_CLIENT_ID,
-                  "client_secret": config.SWP_CLIENT_SECRET, "scope": "rtweb.api offline_access",
-                  "username": config.SWP_USER, "password": config.SWP_PASS},
-        )
-        progress.tick()
+        max_attempts = max(config.SWP_RETRY_ATTEMPTS, 1)
+        response = None
+        for attempt in range(max_attempts):
+            try:
+                response = _send(
+                    "POST", path, config.SWP_SECURITY_KEY, None,
+                    data={"grant_type": "password", "client_id": config.SWP_CLIENT_ID,
+                          "client_secret": config.SWP_CLIENT_SECRET, "scope": "rtweb.api offline_access",
+                          "username": config.SWP_USER, "password": config.SWP_PASS},
+                )
+            except SwpError as exc:
+                if attempt + 1 < max_attempts:
+                    log.warning("SWP token request failed on attempt %d/%d (%s); retrying", attempt + 1, max_attempts, exc)
+                    _swp_backoff(attempt)
+                    continue
+                raise
+            progress.tick()
+            if response.status_code in _GATEWAY_ERRORS and attempt + 1 < max_attempts:
+                log.warning("SWP token endpoint gateway error %s on attempt %d/%d; retrying", response.status_code, attempt + 1, max_attempts)
+                _swp_backoff(attempt)
+                continue
+            break
+        assert response is not None
         data = _checked(response, "POST", path)
         _token["value"] = data["access_token"]
         _token["expires"] = time.time() + max(int(data.get("expires_in") or 3600) - 120, 60)

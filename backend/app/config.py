@@ -18,6 +18,17 @@ LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
 LOG_FORMAT = os.getenv("LOG_FORMAT", "json").lower()
 
 # =====================================================================================
+# RETRIES
+# =====================================================================================
+LLM_RETRY_ATTEMPTS = int(os.getenv("LLM_RETRY_ATTEMPTS", "3"))
+LLM_RETRY_BASE_SECONDS = float(os.getenv("LLM_RETRY_BASE_SECONDS", "1.0"))
+LLM_RETRY_MAX_SECONDS = float(os.getenv("LLM_RETRY_MAX_SECONDS", "16.0"))
+
+SWP_RETRY_ATTEMPTS = int(os.getenv("SWP_RETRY_ATTEMPTS", "4"))
+SWP_RETRY_BASE_SECONDS = float(os.getenv("SWP_RETRY_BASE_SECONDS", "2.0"))
+SWP_RETRY_MAX_SECONDS = float(os.getenv("SWP_RETRY_MAX_SECONDS", "20.0"))
+
+# =====================================================================================
 # AWS (DynamoDB)
 #
 # DynamoDB mode is on only when the docs table is configured (DDB_DOCS); otherwise

@@ -19,10 +19,12 @@ from __future__ import annotations
 
 import json
 import logging
+import random
 import re
 import threading
 import time
 
+from app import config
 from app.config import (
     BEDROCK_PROMPT_IDS,
     DEFAULT_MAX_TOKENS,
@@ -114,6 +116,52 @@ class LLMError(RuntimeError):
     content filter / guardrail, or cut off mid-JSON)."""
 
 
+_BEDROCK_RETRYABLE_CODES = {
+    "ThrottlingException",
+    "TooManyRequestsException",
+    "ServiceUnavailableException",
+    "InternalServerException",
+    "ModelTimeoutException",
+    "RequestLimitExceeded",
+}
+_HTTP_RETRYABLE_STATUSES = {429, 500, 502, 503, 504}
+
+
+def _backoff_sleep(attempt: int, base: float, max_s: float, retry_after: float | None = None) -> float:
+    """Sleep for jittered exponential backoff (or Retry-After + small jitter) and return wait seconds."""
+    if retry_after is not None:
+        wait = min(max_s, max(0.0, retry_after) + random.uniform(0, min(1.0, max(0.0, base))))
+    else:
+        cap = min(max_s, max(0.0, base) * (2 ** attempt))
+        wait = random.uniform(0, max(0.0, cap))
+    time.sleep(wait)
+    return wait
+
+
+def _parse_retry_after(headers) -> float | None:
+    raw = headers.get("retry-after") if headers else None
+    if not raw:
+        return None
+    try:
+        val = float(raw)
+    except (TypeError, ValueError):
+        return None
+    return val if val >= 0 else None
+
+
+def _is_retryable_bedrock(exc: BaseException) -> bool:
+    """True only for transient Bedrock throttling, 5xx, and connection/timeout errors."""
+    from botocore.exceptions import ClientError, ConnectTimeoutError, EndpointConnectionError, ReadTimeoutError
+
+    if isinstance(exc, (EndpointConnectionError, ConnectTimeoutError, ReadTimeoutError)):
+        return True
+    if isinstance(exc, ClientError):
+        code = (exc.response.get("Error") or {}).get("Code", "")
+        status = (exc.response.get("ResponseMetadata") or {}).get("HTTPStatusCode")
+        return code in _BEDROCK_RETRYABLE_CODES or status in _HTTP_RETRYABLE_STATUSES
+    return False
+
+
 def _groq(system_prompt: str, user_prompt: str, temperature: float, max_tokens: int, call_name: str) -> tuple[str, str | None]:
     """One Groq chat-completions call (OpenAI-compatible). Returns (text, stopReason) like _converse."""
     import requests
@@ -124,29 +172,63 @@ def _groq(system_prompt: str, user_prompt: str, temperature: float, max_tokens: 
         "temperature": temperature,
         "max_tokens": max_tokens,
     }
+    started = time.monotonic()
+    max_attempts = max(config.LLM_RETRY_ATTEMPTS, 4)
+    response = None
     # The free tier limits tokens per minute and says how long to wait ("try again in 21.4s"): wait that
-    # long and retry rather than failing the step.
-    for attempt in range(4):
-        response = requests.post(
-            "https://api.groq.com/openai/v1/chat/completions",
-            headers={"Authorization": f"Bearer {GROQ_API_KEY}"},
-            json=body,
-            timeout=120,
-        )
-        if response.status_code != 429 or attempt == 3:
-            break
-        found = re.search(r"try again in ([0-9.]+)s", response.text)
-        wait = float(found.group(1)) + 1 if found else float(response.headers.get("retry-after") or 10)
-        log.warning("%s: Groq rate limit, retrying in %.0fs", call_name, min(wait, 60))
-        time.sleep(min(wait, 60))
+    # long and retry rather than failing the step. Also retry transient 5xx and network/timeout errors.
+    for attempt in range(max_attempts):
+        try:
+            response = requests.post(
+                "https://api.groq.com/openai/v1/chat/completions",
+                headers={"Authorization": f"Bearer {GROQ_API_KEY}"},
+                json=body,
+                timeout=120,
+            )
+        except (requests.Timeout, requests.ConnectionError) as exc:
+            if attempt + 1 < max_attempts:
+                wait_s = _backoff_sleep(attempt, config.LLM_RETRY_BASE_SECONDS, config.LLM_RETRY_MAX_SECONDS)
+                log.warning(
+                    "%s: Groq network error on attempt %d/%d; retried after %.2fs: %s",
+                    call_name, attempt + 1, max_attempts, wait_s, exc,
+                )
+                continue
+            raise LLMError(f"{call_name}: Groq request failed: {exc}") from exc
+
+        if response.status_code == 429 and attempt + 1 < max_attempts:
+            found = re.search(r"try again in ([0-9.]+)s", response.text)
+            base_wait = float(found.group(1)) + 1 if found else (_parse_retry_after(response.headers) or 10.0)
+            wait = min(base_wait + random.uniform(0, 1.0), 60.0)
+            log.warning(
+                "%s: Groq rate limit (attempt %d/%d), retrying in %.1fs",
+                call_name, attempt + 1, max_attempts, wait,
+            )
+            time.sleep(wait)
+            continue
+        if response.status_code in {500, 502, 503, 504} and attempt + 1 < max_attempts:
+            wait_s = _backoff_sleep(
+                attempt,
+                config.LLM_RETRY_BASE_SECONDS,
+                config.LLM_RETRY_MAX_SECONDS,
+                retry_after=_parse_retry_after(response.headers),
+            )
+            log.warning(
+                "%s: Groq %s on attempt %d/%d; retried after %.2fs",
+                call_name, response.status_code, attempt + 1, max_attempts, wait_s,
+            )
+            continue
+        break
+
+    assert response is not None
     if response.status_code != 200:
         raise LLMError(f"{call_name}: Groq returned {response.status_code}: {response.text[:300]}")
     data = response.json()
     usage = data.get("usage") or {}
+    latency_ms = int((time.monotonic() - started) * 1000)
     token_usage.record(call_name, GROQ_MODEL, {
         "inputTokens": usage.get("prompt_tokens", 0), "outputTokens": usage.get("completion_tokens", 0),
         "totalTokens": usage.get("total_tokens", 0),
-    })
+    }, latency_ms=latency_ms)
     choice = (data.get("choices") or [{}])[0]
     stop = "max_tokens" if choice.get("finish_reason") == "length" else choice.get("finish_reason")
     return (choice.get("message") or {}).get("content") or "", stop
@@ -162,22 +244,53 @@ def _openrouter(system_prompt: str, user_prompt: str, temperature: float, max_to
         "temperature": temperature,
         "max_tokens": max_tokens,
     }
-    response = requests.post(
-        "https://openrouter.ai/api/v1/chat/completions",
-        headers={"Authorization": f"Bearer {OPENROUTER_API_KEY}", "X-Title": "Program Manager AI"},
-        json=body,
-        timeout=90,
-    )
+    started = time.monotonic()
+    max_attempts = max(config.LLM_RETRY_ATTEMPTS, 1)
+    response = None
+    for attempt in range(max_attempts):
+        try:
+            response = requests.post(
+                "https://openrouter.ai/api/v1/chat/completions",
+                headers={"Authorization": f"Bearer {OPENROUTER_API_KEY}", "X-Title": "Program Manager AI"},
+                json=body,
+                timeout=90,
+            )
+        except (requests.Timeout, requests.ConnectionError) as exc:
+            if attempt + 1 < max_attempts:
+                wait_s = _backoff_sleep(attempt, config.LLM_RETRY_BASE_SECONDS, config.LLM_RETRY_MAX_SECONDS)
+                log.warning(
+                    "%s: OpenRouter network error on attempt %d/%d; retried after %.2fs: %s",
+                    call_name, attempt + 1, max_attempts, wait_s, exc,
+                )
+                continue
+            raise LLMError(f"{call_name}: OpenRouter request failed: {exc}") from exc
+
+        if response.status_code in _HTTP_RETRYABLE_STATUSES and attempt + 1 < max_attempts:
+            wait_s = _backoff_sleep(
+                attempt,
+                config.LLM_RETRY_BASE_SECONDS,
+                config.LLM_RETRY_MAX_SECONDS,
+                retry_after=_parse_retry_after(response.headers),
+            )
+            log.warning(
+                "%s: OpenRouter %s on attempt %d/%d; retried after %.2fs",
+                call_name, response.status_code, attempt + 1, max_attempts, wait_s,
+            )
+            continue
+        break
+
+    assert response is not None
     if response.status_code != 200:
         raise LLMError(f"{call_name}: OpenRouter returned {response.status_code}: {response.text[:300]}")
     data = response.json()
     if data.get("error"):
         raise LLMError(f"{call_name}: OpenRouter error: {str(data['error'])[:300]}")
     usage = data.get("usage") or {}
+    latency_ms = int((time.monotonic() - started) * 1000)
     token_usage.record(call_name, OPENROUTER_MODEL, {
         "inputTokens": usage.get("prompt_tokens", 0), "outputTokens": usage.get("completion_tokens", 0),
         "totalTokens": usage.get("total_tokens", 0),
-    })
+    }, latency_ms=latency_ms)
     choice = (data.get("choices") or [{}])[0]
     stop = "max_tokens" if choice.get("finish_reason") == "length" else choice.get("finish_reason")
     return (choice.get("message") or {}).get("content") or "", stop
@@ -208,19 +321,36 @@ def _converse(
         messages=[{"role": "user", "content": [{"text": user_prompt}]}],
         inferenceConfig=inference,
     )
-    try:
-        response = client.converse(**request)
-    except Exception as exc:  # noqa: BLE001 - inspected below, re-raised unless it is the temperature case
-        # Some reasoning models (e.g. OpenAI's) accept only their default temperature and reject
-        # the field. Remember that for the model and retry once without it.
-        if "temperature" in inference and "temperature" in str(exc).lower() and "validation" in str(exc).lower():
-            log.warning("%s rejects the temperature setting; retrying without it", model)
-            _NO_TEMPERATURE.add(model)
-            inference.pop("temperature")
+    started = time.monotonic()
+    max_attempts = max(config.LLM_RETRY_ATTEMPTS, 1)
+    response = None
+    for attempt in range(max_attempts):
+        try:
             response = client.converse(**request)
-        else:
+            break
+        except Exception as exc:  # noqa: BLE001 - inspected below, re-raised unless retryable or temperature case
+            # Some reasoning models (e.g. OpenAI's) accept only their default temperature and reject
+            # the field. Remember that for the model and retry once without it.
+            if "temperature" in inference and "temperature" in str(exc).lower() and "validation" in str(exc).lower():
+                log.warning("%s rejects the temperature setting; retrying without it", model)
+                _NO_TEMPERATURE.add(model)
+                inference.pop("temperature")
+                try:
+                    response = client.converse(**request)
+                    break
+                except Exception as inner_exc:  # noqa: BLE001
+                    exc = inner_exc
+            if _is_retryable_bedrock(exc) and attempt + 1 < max_attempts:
+                wait_s = _backoff_sleep(attempt, config.LLM_RETRY_BASE_SECONDS, config.LLM_RETRY_MAX_SECONDS)
+                log.warning(
+                    "%s (%s): Bedrock transient error on attempt %d/%d; retried after %.2fs: %s",
+                    call_name, model, attempt + 1, max_attempts, wait_s, exc,
+                )
+                continue
             raise
-    token_usage.record(call_name, model, response.get("usage"))
+    assert response is not None
+    latency_ms = int((time.monotonic() - started) * 1000)
+    token_usage.record(call_name, model, response.get("usage"), latency_ms=latency_ms)
     stop = response.get("stopReason")
     if stop in ("content_filtered", "guardrail_intervened"):
         raise LLMError(f"{call_name}: the model's answer was blocked ({stop}).")
