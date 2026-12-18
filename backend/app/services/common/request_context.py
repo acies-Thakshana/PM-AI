@@ -8,10 +8,12 @@ a ThreadPoolExecutor do NOT inherit these automatically; wrap the submitted func
 from __future__ import annotations
 
 import contextvars
+import uuid
 from typing import Callable, TypeVar
 
 T = TypeVar("T")
 
+current_trace_id: contextvars.ContextVar[str | None] = contextvars.ContextVar("current_trace_id", default=None)
 current_user_id: contextvars.ContextVar[str | None] = contextvars.ContextVar("current_user_id", default=None)
 current_session_id: contextvars.ContextVar[str | None] = contextvars.ContextVar("current_session_id", default=None)
 
@@ -29,6 +31,11 @@ current_turn_id: contextvars.ContextVar[str | None] = contextvars.ContextVar("cu
 
 # Every request is this one user until sign-in is added (the profiles table is keyed by user id).
 LOCAL_USER_ID = "local"
+
+
+def new_trace_id() -> str:
+    """Generate a short correlation ID for one request and its worker tasks."""
+    return uuid.uuid4().hex[:16]
 
 
 def user_id() -> str:

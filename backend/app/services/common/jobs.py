@@ -21,6 +21,8 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import Awaitable, Callable
 
+from app.services.common import request_context
+
 log = logging.getLogger(__name__)
 
 MAX_WORKERS = 8
@@ -69,8 +71,11 @@ def start(path: str, work: Callable[[], Awaitable[tuple[StoredResponse, str | No
         _cleanup(time.time())
         _jobs[job.id] = job
 
+    trace_id = request_context.current_trace_id.get()
+
     def run() -> None:
         owner = None
+        token = request_context.current_trace_id.set(trace_id)
         try:
             response, owner = asyncio.run(work())
         except BaseException:  # noqa: BLE001 - a job must always end in an answer
@@ -78,6 +83,8 @@ def start(path: str, work: Callable[[], Awaitable[tuple[StoredResponse, str | No
             response = StoredResponse(
                 500, {"content-type": "application/json"}, b'{"detail":"Internal Server Error"}'
             )
+        finally:
+            request_context.current_trace_id.reset(token)
         job.owner = owner
         job.finished = time.time()
         job.result = response  # last: this is what flips the status to "done"

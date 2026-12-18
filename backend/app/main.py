@@ -1,13 +1,22 @@
+import logging
+import re
+import time
+
 from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import config
+from app.logging_config import configure_logging
 from app.routers import analysis, analysis_paths, audit, brief, chat, chat_turns, features, jobs, planner, report, swp
 from app.routers.deps import User, get_user
 from app.services.audit.audit_store import SessionConflict
-from app.services.common import doc_store, session_repo, token_usage
+from app.services.common import doc_store, request_context, session_repo, token_usage
+
+configure_logging()
+_http_log = logging.getLogger("app.http")
+_REQUEST_ID_RE = re.compile(r"[^A-Za-z0-9._-]")
 
 app = FastAPI(
     title="Cold Chain Data Audit API",
@@ -30,6 +39,25 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def _trace_and_log_middleware(request: Request, call_next):
+    raw_id = _REQUEST_ID_RE.sub("", request.headers.get("X-Request-Id", "").strip())[:64]
+    trace_id = raw_id or request_context.new_trace_id()
+    token = request_context.current_trace_id.set(trace_id)
+    started = time.monotonic()
+    try:
+        response = await call_next(request)
+    finally:
+        request_context.current_trace_id.reset(token)
+    duration_ms = int((time.monotonic() - started) * 1000)
+    if request.url.path == "/health":
+        _http_log.debug("%s %s -> %s (%dms)", request.method, request.url.path, response.status_code, duration_ms)
+    else:
+        _http_log.info("%s %s -> %s (%dms)", request.method, request.url.path, response.status_code, duration_ms)
+    response.headers["X-Request-Id"] = trace_id
+    return response
 
 
 @app.exception_handler(SessionConflict)

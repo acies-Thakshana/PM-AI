@@ -79,8 +79,8 @@ def _save_column_meta(session: AuditSession) -> None:
     """The single COLUMNS document (best effort: it must not fail the upload)."""
     try:
         column_meta.save(session.session_id, session.df)
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.warning("column_meta save failed for %s: %s", session.session_id, exc)
 
 
 CHANGE_LOG_FILE = "change_log.xlsx"

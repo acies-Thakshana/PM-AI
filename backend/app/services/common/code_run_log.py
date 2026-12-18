@@ -40,19 +40,22 @@ def attempt(
     """One generation attempt. `kind` is "feature" or "analysis"; `path` is "fixed_formula" or
     "generated_plan"; `status` is "ok" or "failed"; `stage` is where it failed: "generate",
     "execute", "validate" or "plausibility"."""
+    payload: dict[str, Any] = {
+        "kind": kind,
+        "entry_id": entry.get("id"),
+        "entry_name": entry.get("name"),
+        "path": path,
+        "attempt": attempt_no,
+        "status": status,
+        "stage": stage,
+    }
+    if error:
+        payload["error"] = _clip(error, _MAX_TEXT_CHARS)
     audit_log.log_event(
         request_context.current_session_id.get(),
         request_context.current_user_id.get(),
         "code_attempt",
-        {
-            "kind": kind,
-            "entry_id": entry.get("id"),
-            "entry_name": entry.get("name"),
-            "path": path,
-            "attempt": attempt_no,
-            "status": status,
-            "stage": stage,
-        },
+        payload,
     )
 
 

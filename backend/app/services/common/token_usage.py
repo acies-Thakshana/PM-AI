@@ -34,6 +34,8 @@ class TokenUsage:
     total_tokens: int
     timestamp: float
     user_id: str | None = None
+    latency_ms: int | None = None
+    trace_id: str | None = None
 
 
 # Where the output of each kind of call is stored. `{e}` is the feature / analysis entry being
@@ -72,7 +74,12 @@ def output_ref(call_name: str) -> str | None:
     return template
 
 
-def record(call_name: str, model: str, usage: dict[str, Any] | None) -> TokenUsage | None:
+def record(
+    call_name: str,
+    model: str,
+    usage: dict[str, Any] | None,
+    latency_ms: int | None = None,
+) -> TokenUsage | None:
     """Store the usage block of a Bedrock Converse response (`inputTokens`, `outputTokens`,
     `totalTokens`). Returns None if there is no usage block -- callers must not fail on that."""
     if not usage:
@@ -81,6 +88,7 @@ def record(call_name: str, model: str, usage: dict[str, Any] | None) -> TokenUsa
     output_tokens = int(usage.get("outputTokens", 0) or 0)
     total_tokens = int(usage.get("totalTokens", 0) or 0) or (input_tokens + output_tokens)
     user_id = request_context.current_user_id.get()
+    trace_id = request_context.current_trace_id.get()
     entry = TokenUsage(
         call_name=call_name,
         model=model,
@@ -88,6 +96,9 @@ def record(call_name: str, model: str, usage: dict[str, Any] | None) -> TokenUsa
         output_tokens=output_tokens,
         total_tokens=total_tokens,
         timestamp=time.time(),
+        user_id=user_id,
+        latency_ms=latency_ms,
+        trace_id=trace_id,
     )
 
     with _lock:
@@ -96,15 +107,22 @@ def record(call_name: str, model: str, usage: dict[str, Any] | None) -> TokenUsa
         with LOG_PATH.open("a", encoding="utf-8") as f:
             f.write(json.dumps(asdict(entry)) + "\n")
 
-    if call_name in CHAT_CALLS:
-        # Only the chat's calls reach the audit log for now, so a chat turn shows what it cost (never raises).
-        audit_log.log_event(
-            request_context.current_session_id.get(),
-            user_id,
-            "llm_call",
-            {"call_name": call_name, "model": model, "input_tokens": input_tokens,
-             "output_tokens": output_tokens, "total_tokens": total_tokens},
-        )
+    audit_log.log_event(
+        request_context.current_session_id.get(),
+        user_id,
+        "llm_call",
+        {
+            "call_name": call_name,
+            "call_kind": "chat" if call_name in CHAT_CALLS else "pipeline",
+            "model": model,
+            "input_tokens": input_tokens,
+            "output_tokens": output_tokens,
+            "total_tokens": total_tokens,
+            "latency_ms": latency_ms,
+            "trace_id": trace_id,
+            "output_ref": output_ref(call_name),
+        },
+    )
 
     return entry
 

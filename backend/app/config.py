@@ -12,6 +12,12 @@ BACKEND_DIR = APP_DIR.parent
 DATA_DIR = Path(os.environ["PMAI_DATA_DIR"]) if os.getenv("PMAI_DATA_DIR") else BACKEND_DIR / "data"
 
 # =====================================================================================
+# LOGGING
+# =====================================================================================
+LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
+LOG_FORMAT = os.getenv("LOG_FORMAT", "json").lower()
+
+# =====================================================================================
 # AWS (DynamoDB)
 #
 # DynamoDB mode is on only when the docs table is configured (DDB_DOCS); otherwise

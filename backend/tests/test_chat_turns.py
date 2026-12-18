@@ -222,11 +222,31 @@ class TokenUsageTest(unittest.TestCase):
         self.assertEqual(self.events.call_count, 1)
         event_type, payload = self.events.call_args.args[2:4]
         self.assertEqual(event_type, "llm_call")
-        self.assertEqual(payload, {"call_name": "chat_agent", "model": "model-x", "input_tokens": 10, "output_tokens": 5, "total_tokens": 15})
+        self.assertEqual(
+            payload,
+            {
+                "call_name": "chat_agent",
+                "call_kind": "chat",
+                "model": "model-x",
+                "input_tokens": 10,
+                "output_tokens": 5,
+                "total_tokens": 15,
+                "latency_ms": None,
+                "trace_id": None,
+                "output_ref": None,
+            },
+        )
 
-    def test_the_other_calls_are_not_logged_as_before(self):
-        token_usage.record("planner_agent", "model-x", {"inputTokens": 10, "outputTokens": 5})
-        self.events.assert_not_called()
+    def test_pipeline_calls_are_also_logged_and_differentiated_from_chat(self):
+        token_usage.record("planner_agent", "model-x", {"inputTokens": 10, "outputTokens": 5}, latency_ms=123)
+        self.assertEqual(self.events.call_count, 1)
+        event_type, payload = self.events.call_args.args[2:4]
+        self.assertEqual(event_type, "llm_call")
+        self.assertEqual(payload["call_name"], "planner_agent")
+        self.assertEqual(payload["call_kind"], "pipeline")
+        self.assertEqual(payload["total_tokens"], 15)
+        self.assertEqual(payload["latency_ms"], 123)
+        self.assertEqual(payload["output_ref"], "PLAN")
 
 
 class TurnEndpointTest(_Env):
