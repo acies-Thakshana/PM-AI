@@ -32,6 +32,7 @@ from app.services.chat import orchestrator
 from app.services.chat import tools as chat_tools
 from app.services.chat.turn_recorder import TurnRecorder
 from app.services.common import audit_log, brief_rules, column_meta, doc_store, llm
+from app.services.common.circuit_breaker import CircuitOpenError
 from app.services.features import feature_repository
 from app.services.planner.planner import _build_columns_block
 
@@ -706,6 +707,9 @@ def _answer(req: ChatTurnRequest, audited: bool, pending: int | None, recorder: 
         log.warning("chat turn failed: %s", exc)
         recorder.fail("LLM_ERROR", 502, str(exc))
         raise upstream_error(502, "The assistant could not answer right now. Please try again.", exc) from exc
+    except CircuitOpenError as exc:
+        recorder.fail("CIRCUIT_OPEN", 503, str(exc))
+        raise upstream_error(503, "The assistant is not available right now.", exc) from exc
     except RuntimeError as exc:
         recorder.fail("UNAVAILABLE", 503, str(exc))
         raise upstream_error(503, "The assistant is not available right now.", exc) from exc

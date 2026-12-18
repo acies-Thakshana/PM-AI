@@ -23,6 +23,7 @@ from app.routers._errors import upstream_error
 from app.routers.job_route import JobRoute
 from app.services.audit.audit_store import get_or_404, store
 from app.services.common import audit_log, column_meta, file_store, request_context
+from app.services.common.circuit_breaker import CircuitOpenError
 from app.services.swp import cache, client, prefetch, preprocess, progress
 from app.services.swp.transform import (
     ROUTE_COLUMNS, SENSOR_COLUMNS, TIMEZONE, build_tables, record_table,
@@ -54,7 +55,7 @@ def _guard(program_id: str | None = None) -> None:
 def _swp_call(fn, *args):
     try:
         return fn(*args)
-    except client.SwpError as exc:
+    except (client.SwpError, CircuitOpenError) as exc:
         raise upstream_error(502, "The SWP service could not be reached or refused the request. Please try again.", exc) from exc
 
 

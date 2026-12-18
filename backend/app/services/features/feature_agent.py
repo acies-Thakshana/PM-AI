@@ -19,6 +19,7 @@ import pandas as pd
 
 from app.config import FEATURE_AGENT_MODEL, model_for
 from app.services.common import ai_code_executor, code_run_log, llm
+from app.services.common.circuit_breaker import CircuitOpenError
 from app.prompts import feature_agent as _prompts
 
 MAX_ATTEMPTS = 3
@@ -246,6 +247,8 @@ def _compute_with_fixed_plan(entry: dict, df: pd.DataFrame, columns_block: str, 
             last_feedback = verdict.get("reason") or "Validation failed for an unspecified reason."
             code_run_log.attempt("feature", entry, path="fixed_formula", attempt_no=attempt, status="failed",
                                  stage="validate", code=code, validation=last_feedback)
+        except CircuitOpenError:
+            raise
         except Exception as exc:
             last_feedback = str(exc)
             code_run_log.attempt("feature", entry, path="fixed_formula", attempt_no=attempt, status="failed",
@@ -300,6 +303,8 @@ def _compute_with_generated_plan(
             last_feedback = verdict.get("reason") or "Validation failed for an unspecified reason."
             code_run_log.attempt("feature", entry, path="generated_plan", attempt_no=attempt, status="failed",
                                  stage="validate", code=code, validation=last_feedback)
+        except CircuitOpenError:
+            raise
         except Exception as exc:
             last_feedback = str(exc)
             code_run_log.attempt("feature", entry, path="generated_plan", attempt_no=attempt, status="failed",

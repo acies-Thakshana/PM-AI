@@ -13,6 +13,7 @@ from app.routers import analysis, analysis_paths, audit, brief, chat, chat_turns
 from app.routers.deps import User, get_user
 from app.services.audit.audit_store import SessionConflict
 from app.services.common import doc_store, request_context, session_repo, token_usage
+from app.services.common.circuit_breaker import CircuitOpenError
 
 configure_logging()
 _http_log = logging.getLogger("app.http")
@@ -79,6 +80,15 @@ async def _doc_conflict_handler(request: Request, exc: doc_store.VersionConflict
     return JSONResponse(
         status_code=409,
         content={"detail": "This data was changed by another request. Reload and try again."},
+    )
+
+
+@app.exception_handler(CircuitOpenError)
+async def _circuit_open_handler(request: Request, exc: CircuitOpenError):
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "This AI or external service is temporarily unavailable. Please try again shortly."},
+        headers={"Retry-After": str(max(1, int(exc.retry_after)))},
     )
 
 

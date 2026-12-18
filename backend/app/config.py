@@ -18,7 +18,7 @@ LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
 LOG_FORMAT = os.getenv("LOG_FORMAT", "json").lower()
 
 # =====================================================================================
-# RETRIES
+# RETRIES, CIRCUIT BREAKER & AI KILL SWITCH
 # =====================================================================================
 LLM_RETRY_ATTEMPTS = int(os.getenv("LLM_RETRY_ATTEMPTS", "3"))
 LLM_RETRY_BASE_SECONDS = float(os.getenv("LLM_RETRY_BASE_SECONDS", "1.0"))
@@ -27,6 +27,11 @@ LLM_RETRY_MAX_SECONDS = float(os.getenv("LLM_RETRY_MAX_SECONDS", "16.0"))
 SWP_RETRY_ATTEMPTS = int(os.getenv("SWP_RETRY_ATTEMPTS", "4"))
 SWP_RETRY_BASE_SECONDS = float(os.getenv("SWP_RETRY_BASE_SECONDS", "2.0"))
 SWP_RETRY_MAX_SECONDS = float(os.getenv("SWP_RETRY_MAX_SECONDS", "20.0"))
+
+CB_FAILURE_THRESHOLD = int(os.getenv("CB_FAILURE_THRESHOLD", "5"))
+CB_COOLDOWN_SECONDS = float(os.getenv("CB_COOLDOWN_SECONDS", "60.0"))
+CB_HALF_OPEN_MAX_CALLS = int(os.getenv("CB_HALF_OPEN_MAX_CALLS", "1"))
+AI_KILL_SWITCH = os.getenv("AI_KILL_SWITCH", "0") == "1"
 
 # =====================================================================================
 # AWS (DynamoDB)

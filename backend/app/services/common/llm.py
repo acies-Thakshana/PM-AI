@@ -40,7 +40,7 @@ from app.config import (
     uses_groq,
     uses_openrouter,
 )
-from app.services.common import aws_clients, prompt_files, token_usage
+from app.services.common import aws_clients, circuit_breaker, prompt_files, token_usage
 
 log = logging.getLogger(__name__)
 
@@ -193,6 +193,7 @@ def _groq(system_prompt: str, user_prompt: str, temperature: float, max_tokens: 
                     call_name, attempt + 1, max_attempts, wait_s, exc,
                 )
                 continue
+            circuit_breaker.record_failure("groq", str(exc))
             raise LLMError(f"{call_name}: Groq request failed: {exc}") from exc
 
         if response.status_code == 429 and attempt + 1 < max_attempts:
@@ -221,7 +222,10 @@ def _groq(system_prompt: str, user_prompt: str, temperature: float, max_tokens: 
 
     assert response is not None
     if response.status_code != 200:
+        if response.status_code in _HTTP_RETRYABLE_STATUSES:
+            circuit_breaker.record_failure("groq", f"HTTP {response.status_code}")
         raise LLMError(f"{call_name}: Groq returned {response.status_code}: {response.text[:300]}")
+    circuit_breaker.record_success("groq")
     data = response.json()
     usage = data.get("usage") or {}
     latency_ms = int((time.monotonic() - started) * 1000)
@@ -263,6 +267,7 @@ def _openrouter(system_prompt: str, user_prompt: str, temperature: float, max_to
                     call_name, attempt + 1, max_attempts, wait_s, exc,
                 )
                 continue
+            circuit_breaker.record_failure("openrouter", str(exc))
             raise LLMError(f"{call_name}: OpenRouter request failed: {exc}") from exc
 
         if response.status_code in _HTTP_RETRYABLE_STATUSES and attempt + 1 < max_attempts:
@@ -281,10 +286,13 @@ def _openrouter(system_prompt: str, user_prompt: str, temperature: float, max_to
 
     assert response is not None
     if response.status_code != 200:
+        if response.status_code in _HTTP_RETRYABLE_STATUSES:
+            circuit_breaker.record_failure("openrouter", f"HTTP {response.status_code}")
         raise LLMError(f"{call_name}: OpenRouter returned {response.status_code}: {response.text[:300]}")
     data = response.json()
     if data.get("error"):
         raise LLMError(f"{call_name}: OpenRouter error: {str(data['error'])[:300]}")
+    circuit_breaker.record_success("openrouter")
     usage = data.get("usage") or {}
     latency_ms = int((time.monotonic() - started) * 1000)
     token_usage.record(call_name, OPENROUTER_MODEL, {
@@ -305,9 +313,11 @@ def _converse(
     call_name: str,
 ) -> tuple[str, str | None]:
     """One Converse call. Returns (text, stopReason)."""
-    if uses_openrouter(call_name):
+    provider = "openrouter" if uses_openrouter(call_name) else "groq" if uses_groq(call_name) else "bedrock"
+    circuit_breaker.before_call(provider)
+    if provider == "openrouter":
         return _openrouter(system_prompt, user_prompt, temperature, max_tokens, call_name)
-    if uses_groq(call_name):
+    if provider == "groq":
         return _groq(system_prompt, user_prompt, temperature, max_tokens, call_name)
     if "amazon.nova" in model:
         max_tokens = min(max_tokens, NOVA_MAX_OUTPUT_TOKENS)  # Nova rejects longer answers
@@ -340,15 +350,18 @@ def _converse(
                     break
                 except Exception as inner_exc:  # noqa: BLE001
                     exc = inner_exc
-            if _is_retryable_bedrock(exc) and attempt + 1 < max_attempts:
-                wait_s = _backoff_sleep(attempt, config.LLM_RETRY_BASE_SECONDS, config.LLM_RETRY_MAX_SECONDS)
-                log.warning(
-                    "%s (%s): Bedrock transient error on attempt %d/%d; retried after %.2fs: %s",
-                    call_name, model, attempt + 1, max_attempts, wait_s, exc,
-                )
-                continue
+            if _is_retryable_bedrock(exc):
+                if attempt + 1 < max_attempts:
+                    wait_s = _backoff_sleep(attempt, config.LLM_RETRY_BASE_SECONDS, config.LLM_RETRY_MAX_SECONDS)
+                    log.warning(
+                        "%s (%s): Bedrock transient error on attempt %d/%d; retried after %.2fs: %s",
+                        call_name, model, attempt + 1, max_attempts, wait_s, exc,
+                    )
+                    continue
+                circuit_breaker.record_failure("bedrock", str(exc))
             raise
     assert response is not None
+    circuit_breaker.record_success("bedrock")
     latency_ms = int((time.monotonic() - started) * 1000)
     token_usage.record(call_name, model, response.get("usage"), latency_ms=latency_ms)
     stop = response.get("stopReason")

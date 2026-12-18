@@ -29,6 +29,7 @@ from app.services.analysis import analysis_charts
 from app.services.analysis.analysis_charts import ChartRoles
 from app.services.analysis.analysis_columns import column_catalog
 from app.services.common import ai_code_executor, code_run_log, llm
+from app.services.common.circuit_breaker import CircuitOpenError
 from app.prompts import analysis_agent as _prompts
 
 MAX_ATTEMPTS = 3
@@ -209,6 +210,8 @@ def ensure_chart(entry: dict, plan: dict, options: dict) -> None:
         return
     try:
         recommendation = suggest_chart(entry, plan)
+    except CircuitOpenError:
+        raise
     except Exception:
         return
     options["chart_type"] = recommendation["chart_type"]
@@ -344,6 +347,8 @@ def finish_computation(
     if narrate:
         try:
             computation.interpretation = interpret(entry, plan, sample, computation.chart_type)
+        except CircuitOpenError:
+            raise
         except Exception as exc:
             computation.error = computation.error or f"Computed the table but couldn't interpret it: {exc}"
     return computation
@@ -397,6 +402,8 @@ def _compute_with_fixed_plan(entry: dict, df: pd.DataFrame, columns_block: str, 
             last_feedback = reason
             code_run_log.attempt("analysis", entry, path="fixed_formula", attempt_no=attempt, status="failed",
                                  stage="plausibility", code=code, validation=reason)
+        except CircuitOpenError:
+            raise
         except Exception as exc:
             last_feedback = str(exc)
             code_run_log.attempt("analysis", entry, path="fixed_formula", attempt_no=attempt, status="failed",
@@ -441,6 +448,8 @@ def _compute_with_generated_plan(
             last_feedback = reason
             code_run_log.attempt("analysis", entry, path="generated_plan", attempt_no=attempt, status="failed",
                                  stage="plausibility", code=code, validation=reason)
+        except CircuitOpenError:
+            raise
         except Exception as exc:
             last_feedback = str(exc)
             code_run_log.attempt("analysis", entry, path="generated_plan", attempt_no=attempt, status="failed",

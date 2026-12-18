@@ -41,6 +41,7 @@ from app.services.analysis.analysis_agent import AnalysisComputation
 from app.services.analysis.analysis_filters import FilterSelection
 from app.services.analysis.analysis_templates import TemplateError
 from app.services.common import ai_code_executor, request_context, code_run_log
+from app.services.common.circuit_breaker import CircuitOpenError
 
 logger = logging.getLogger(__name__)
 
@@ -109,6 +110,8 @@ def _replay_cached(session_id: str, entry: dict, df: pd.DataFrame, cached: dict,
         if options["chart_recommendation"] and not cached_chart:
             analysis_cache.set(session_id, entry, cached["plan_text"], cached["generated_code"], options["chart_recommendation"], filters=cached.get("filters"))
         return computation
+    except CircuitOpenError:
+        raise
     except Exception as exc:
         logger.info("cached computation for %s no longer fits the data: %s", entry["id"], exc)
         code_run_log.fallback("analysis", entry, reason="cache_replay_failed", detail=str(exc))
@@ -144,6 +147,8 @@ def _design_and_run(session_id: str, entry: dict, df: pd.DataFrame, chart_type: 
     columns_block = analysis_agent.describe_columns(df)
     try:
         plan = {"plan": entry["formula"]} if entry.get("formula") else analysis_agent.think(entry, columns_block)
+    except CircuitOpenError:
+        raise
     except Exception as exc:
         # Can't even plan (LLM down / unparseable): the agent's own retrying
         # think -> code loop takes it from here.
@@ -170,6 +175,8 @@ def _design_and_run(session_id: str, entry: dict, df: pd.DataFrame, chart_type: 
         options["filters"] = chart_result["filters"]
         try:
             match = match_job.result()
+        except CircuitOpenError:
+            raise
         except Exception as exc:
             logger.info("template match failed for %s, using code generation: %s", entry["id"], exc)
             match = {"template": None, "output": None, "reason": ""}

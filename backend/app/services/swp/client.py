@@ -17,6 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 import requests
 
 from app import config
+from app.services.common import circuit_breaker
 from app.services.swp import cache, progress
 
 log = logging.getLogger(__name__)
@@ -135,6 +136,7 @@ def _trip_call(method: str, path: str, token: str, **kwargs) -> dict:
     missing = missing_settings(need_program=False)
     if missing:
         raise SwpError("The SWP API is not configured. Set in backend/.env: " + ", ".join(missing))
+    circuit_breaker.before_call("swp")
     max_attempts = max(config.SWP_RETRY_ATTEMPTS, 1)
     for attempt in range(max_attempts):
         pacer = _reserve()
@@ -146,6 +148,7 @@ def _trip_call(method: str, path: str, token: str, **kwargs) -> dict:
                 log.warning("SWP %s %s got no answer (%s); trying again", method, path.split("?")[0], exc)
                 _swp_backoff(attempt)
                 continue
+            circuit_breaker.record_failure("swp", str(exc))
             raise
         log.info("SWP %s %s -> %s (key %d)", method, path.split("?")[0], response.status_code, trip_keys().index(pacer.key) + 1)
         progress.tick()
@@ -153,12 +156,16 @@ def _trip_call(method: str, path: str, token: str, **kwargs) -> dict:
             log.warning("SWP rate limit on a key; resting it for %s s", _RATE_LIMIT_WAIT_SECONDS)
             _rest(pacer)
             continue
-        if response.status_code in _GATEWAY_ERRORS and attempt + 1 < max_attempts:
-            # SWP's gateway gave up waiting for its own backend (a 504 can come at random on a busy search): usually gone on a retry
-            log.warning("SWP gateway error %s on %s; trying again", response.status_code, path.split("?")[0])
-            _swp_backoff(attempt)
-            continue
-        return _checked(response, method, path)
+        if response.status_code in _GATEWAY_ERRORS:
+            if attempt + 1 < max_attempts:
+                # SWP's gateway gave up waiting for its own backend (a 504 can come at random on a busy search): usually gone on a retry
+                log.warning("SWP gateway error %s on %s; trying again", response.status_code, path.split("?")[0])
+                _swp_backoff(attempt)
+                continue
+            circuit_breaker.record_failure("swp", f"HTTP {response.status_code}")
+        data = _checked(response, method, path)
+        circuit_breaker.record_success("swp")
+        return data
     raise SwpError("unreachable")
 
 
@@ -179,6 +186,7 @@ def get_token() -> str:
         missing = missing_settings(need_program=False)
         if missing:
             raise SwpError("The SWP API is not configured. Set in backend/.env: " + ", ".join(missing))
+        circuit_breaker.before_call("swp")
         path = "/api/security-external/external/auth/connect/token"
         max_attempts = max(config.SWP_RETRY_ATTEMPTS, 1)
         response = None
@@ -195,15 +203,19 @@ def get_token() -> str:
                     log.warning("SWP token request failed on attempt %d/%d (%s); retrying", attempt + 1, max_attempts, exc)
                     _swp_backoff(attempt)
                     continue
+                circuit_breaker.record_failure("swp", str(exc))
                 raise
             progress.tick()
-            if response.status_code in _GATEWAY_ERRORS and attempt + 1 < max_attempts:
-                log.warning("SWP token endpoint gateway error %s on attempt %d/%d; retrying", response.status_code, attempt + 1, max_attempts)
-                _swp_backoff(attempt)
-                continue
+            if response.status_code in _GATEWAY_ERRORS:
+                if attempt + 1 < max_attempts:
+                    log.warning("SWP token endpoint gateway error %s on attempt %d/%d; retrying", response.status_code, attempt + 1, max_attempts)
+                    _swp_backoff(attempt)
+                    continue
+                circuit_breaker.record_failure("swp", f"HTTP {response.status_code}")
             break
         assert response is not None
         data = _checked(response, "POST", path)
+        circuit_breaker.record_success("swp")
         _token["value"] = data["access_token"]
         _token["expires"] = time.time() + max(int(data.get("expires_in") or 3600) - 120, 60)
         return _token["value"]
@@ -439,6 +451,21 @@ def plan_time_writes(detail: dict, trip_guid: str, departure_utc: str | None, ar
     return steps
 
 
+def _send_write(method: str, path: str, key: str, token: str | None, **kwargs) -> requests.Response:
+    """One non-retried mutating SWP call wrapped with circuit-breaker checks and failure accounting."""
+    circuit_breaker.before_call("swp")
+    try:
+        response = _send(method, path, key, token, **kwargs)
+    except SwpError as exc:
+        circuit_breaker.record_failure("swp", str(exc))
+        raise
+    if 200 <= response.status_code < 300:
+        circuit_breaker.record_success("swp")
+    elif response.status_code >= 500:
+        circuit_breaker.record_failure("swp", f"HTTP {response.status_code}")
+    return response
+
+
 def write_trip_times(trip_guid: str, departure_utc: str | None, arrival_utc: str | None,
                      program_id: str | None = None, execute: bool = True) -> dict:
     """Send the new times to SWP, then read the trip back to show what SWP now holds. With execute=False only the
@@ -462,7 +489,7 @@ def write_trip_times(trip_guid: str, departure_utc: str | None, arrival_utc: str
             time.sleep(WRITE_GAP_SECONDS)
         path = f"{WRITE_BASE}/programId/{program}/tripId/{trip_guid}" + (f"/{step['suffix']}" if step["suffix"] else "")
         step["path"] = path
-        response = _send(step["method"], path, key, token, json=step["body"])
+        response = _send_write(step["method"], path, key, token, json=step["body"])
         log.info("SWP write %s %s (%s) -> %s", step["method"], path, step["label"], response.status_code)
         if 200 <= response.status_code < 300:
             step["status"] = f"done ({response.status_code})"
@@ -524,7 +551,7 @@ def disable_trip(trip_guid: str, program_id: str | None = None, execute: bool = 
     response = None
     for verb in verbs:
         step["method"] = verb
-        response = _send(verb, path, key, token)
+        response = _send_write(verb, path, key, token)
         log.info("SWP disable %s %s -> %s", verb, path, response.status_code)
         if response.status_code != 405:
             break
@@ -642,7 +669,7 @@ def arrive_trip(trip_guid: str, arrival_utc: str | None, program_id: str | None 
             time.sleep(WRITE_GAP_SECONDS)
         path = f"{WRITE_BASE}/programId/{program}/tripId/{trip_guid}" + (f"/{step['suffix']}" if step["suffix"] else "")
         step["path"] = path
-        response = _send(step["method"], path, key, token, json=step["body"])
+        response = _send_write(step["method"], path, key, token, json=step["body"])
         log.info("SWP arrive %s %s (%s) -> %s", step["method"], path, step["label"], response.status_code)
         progress.tick("Writing the arrival to SWP")
         if 200 <= response.status_code < 300:
